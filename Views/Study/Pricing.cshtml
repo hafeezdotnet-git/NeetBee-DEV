@@ -14,7 +14,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-pricing.css?v=6">
+    <link rel="stylesheet" href="/css/neetbee-pricing.css?v=7">
 }
 
 <div class="nb-pricing-page" role="region" aria-labelledby="nb-pricing-title">
@@ -63,15 +63,46 @@
                     <div class="nb-plan-art" aria-hidden="true">
                         @if (plan.Key == "starter")
                         {
-                            <svg viewBox="0 0 112 86"><path d="M12 62h83v12H12z"/><path d="M17 49h73v11H17z"/><path d="M20 35h67v12H20z"/><path d="M20 32h67l13-8v13l-13 8H20z"/><path d="M12 62h83M17 49h73M20 35h67M27 38h47m-46 14h51m-51 14h60"/></svg>
+                            <svg class="art-books" viewBox="0 0 112 86">
+                                <ellipse class="book-shadow" cx="58" cy="76" rx="46" ry="5"/>
+                                <path class="book-side" d="M15 64h68l15-9v12l-15 9H15z"/>
+                                <path class="book-cover" d="M15 60h68v13H15z"/>
+                                <path class="book-pages" d="M20 62h58v8H20z"/>
+                                <path class="book-side" d="M21 50h62l14-8v11l-14 9H21z"/>
+                                <path class="book-cover" d="M21 46h62v13H21z"/>
+                                <path class="book-pages" d="M26 48h52v8H26z"/>
+                                <path class="book-side" d="M27 36h56l14-8v11l-14 9H27z"/>
+                                <path class="book-cover" d="M27 32h56v13H27z"/>
+                                <path class="book-pages" d="M32 34h47v8H32z"/>
+                                <path class="book-detail" d="M17 65h11m-5-16h12m-5-16h12M87 35l8-5m-8 21 8-5m-8 21 8-5"/>
+                            </svg>
                         }
                         else if (plan.Key == "premium")
                         {
-                            <svg viewBox="0 0 112 86"><path d="m42 31-23-20h18l15 18m18 2 22-20H74L57 30"/><path d="M35 28h45l-6 35H41l-6-35Zm10 35v8h25v-8m-20 8v7h15v-7"/><path d="m57 34 3 6 7 .9-5 4.8 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.8 7-.9 3-6Z"/><path d="M15 24c6-9 11-11 17-12m65 12c-6-9-11-11-17-12"/></svg>
+                            <svg class="art-trophy" viewBox="0 0 112 86">
+                                <path class="trophy-leaf" d="M25 46c-8-4-11-10-10-17 6 1 11 5 14 11m-5-1c-6-7-7-14-4-20 6 3 9 8 10 15M87 46c8-4 11-10 10-17-6 1-11 5-14 11m5-1c6-7 7-14 4-20-6 3-9 8-10 15"/>
+                                <path class="trophy-handle" d="M34 25H21v9c0 10 6 16 16 17m41-26h13v9c0 10-6 16-16 17"/>
+                                <path class="trophy-cup" d="M33 19h46l-5 30c-2 12-9 18-18 18s-16-6-18-18l-5-30Z"/>
+                                <path class="trophy-rim" d="M30 19h52"/>
+                                <path class="trophy-star" d="m56 27 3.6 7.3 8 .9-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-.9L56 27Z"/>
+                                <path class="trophy-stem" d="M56 67v8m-12 0h24v5H44z"/>
+                                <path class="trophy-laurel" d="M19 57c-6-5-9-11-9-18m83 18c6-5 9-11 9-18"/>
+                            </svg>
                         }
                         else
                         {
-                            <svg viewBox="0 0 112 86"><path d="M76 10c-19 3-34 14-43 32l18 18c18-9 29-24 32-43l-7-7Z"/><circle cx="67" cy="28" r="7"/><path d="m43 40-20 2-12 13 23 2m19 0-2 19 13 10 2-23"/><path d="m33 50-7 15 15-7m22 3 8 13 1-18"/><path d="M51 60 42 74l14-6 8 10 2-15"/><path d="m78 10 7-7m-3 14 11-1m-18-3 1-10"/></svg>
+                            <svg class="art-rocket" viewBox="0 0 112 86">
+                                <path class="rocket-trail" d="M27 67c-5 3-9 7-11 12m18-10c-2 4-3 7-3 11"/>
+                                <path class="rocket-cloud" d="M20 64c-5-5 1-11 7-9 1-8 12-9 15-2 7-2 12 5 8 10H20Z"/>
+                                <g transform="rotate(42 61 41)">
+                                    <path class="rocket-body" d="M61 9c-11 11-16 25-15 42l15 17 15-17c1-17-4-31-15-42Z"/>
+                                    <path class="rocket-fin" d="m47 39-13 7 8 15 7-4m26-18 13 7-8 15-7-4"/>
+                                    <circle class="rocket-window" cx="61" cy="34" r="7"/>
+                                    <path class="rocket-window-glint" d="M58 34a3 3 0 0 1 3-3"/>
+                                    <path class="rocket-flame" d="M54 66c1 8 3 12 7 17 4-5 6-9 7-17l-7 3-7-3Z"/>
+                                </g>
+                                <path class="rocket-spark" d="m91 17 4-5m-3 13 7 1m-75 18-5-3"/>
+                            </svg>
                         }
                     </div>
                     <div class="nb-plan-price">

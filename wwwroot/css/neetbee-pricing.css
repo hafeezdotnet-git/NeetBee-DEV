@@ -85,15 +85,29 @@
 .nb-plan h2 { margin: 0; color: var(--price-ink); font-size: clamp(22px, 2vw, 29px); font-weight: 900; line-height: 1.1; }
 .nb-plan-sub { margin: 5px 0 0; color: var(--price-muted); font-size: 17px; font-weight: 600; line-height: 1.25; }
 .nb-plan-art { position: absolute; top: 17px; right: 12px; display: grid; width: 112px; height: 86px; place-items: center; pointer-events: none; }
-.nb-plan-art svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #11bada; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 3px 5px rgba(5, 167, 213, .24)); }
-.nb-plan-starter .nb-plan-art svg path:nth-child(-n+4) { fill: rgba(9, 194, 225, .2); }
-.nb-plan-premium .nb-plan-art svg { stroke: #f5a900; filter: drop-shadow(0 3px 5px rgba(243, 161, 0, .22)); }
-.nb-plan-premium .nb-plan-art svg path:nth-child(3) { fill: rgba(255, 197, 26, .72); }
-.nb-plan-premium .nb-plan-art svg path:nth-child(6) { fill: #ffca1a; }
-.nb-plan-advance .nb-plan-art svg { stroke: #5525df; filter: drop-shadow(0 3px 5px rgba(98, 56, 226, .2)); }
-.nb-plan-advance .nb-plan-art svg path:first-child { fill: #9270ff; }
-.nb-plan-advance .nb-plan-art svg circle { fill: #fff; }
-.nb-plan-advance .nb-plan-art svg path:nth-child(6) { fill: rgba(180, 155, 255, .9); }
+.nb-plan-art svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art-books { filter: drop-shadow(0 3px 5px rgba(5, 167, 213, .2)); }
+.art-books .book-shadow { fill: rgba(22, 184, 222, .13); stroke: none; }
+.art-books .book-cover { fill: #8ce9f5; stroke: #04bcd8; }
+.art-books .book-side { fill: #c4f5fa; stroke: #04bcd8; }
+.art-books .book-pages { fill: #f5feff; stroke: #43d1e2; stroke-width: 1.3; }
+.art-books .book-detail { fill: none; stroke: #00aecb; stroke-width: 1.5; }
+.art-trophy { filter: drop-shadow(0 3px 5px rgba(243, 161, 0, .22)); }
+.art-trophy .trophy-cup { fill: #ffc72e; stroke: #efa400; stroke-width: 2.4; }
+.art-trophy .trophy-handle, .art-trophy .trophy-rim, .art-trophy .trophy-stem { fill: none; stroke: #efa400; stroke-width: 3; }
+.art-trophy .trophy-star { fill: #ffe886; stroke: #e99900; stroke-width: 1.6; }
+.art-trophy .trophy-stem { stroke-width: 2.5; }
+.art-trophy .trophy-stem:last-of-type { fill: #ffbf12; }
+.art-trophy .trophy-leaf { fill: rgba(255, 211, 66, .42); stroke: #ffbd10; stroke-width: 2; }
+.art-trophy .trophy-laurel { fill: none; stroke: #ffc629; stroke-width: 1.5; }
+.art-rocket { filter: drop-shadow(0 3px 5px rgba(98, 56, 226, .2)); }
+.art-rocket .rocket-body { fill: #a98aff; stroke: #5525df; stroke-width: 2.4; }
+.art-rocket .rocket-fin { fill: #7d54ed; stroke: #5525df; }
+.art-rocket .rocket-window { fill: #e7fbff; stroke: #5728d9; stroke-width: 2.5; }
+.art-rocket .rocket-window-glint { fill: none; stroke: #fff; stroke-width: 1.7; }
+.art-rocket .rocket-flame { fill: #d1c1ff; stroke: #7748ef; stroke-width: 1.6; }
+.art-rocket .rocket-cloud { fill: #eee8ff; stroke: #cbbdff; stroke-width: 1.5; }
+.art-rocket .rocket-trail, .art-rocket .rocket-spark { fill: none; stroke: #7b4be9; stroke-width: 2.2; }
 .nb-plan-price { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; min-height: 94px; margin: 4px -2px 8px; padding: 10px 3px 3px; color: var(--price-ink); }
 .nb-plan-premium .nb-plan-price { margin: 0 -12px 8px; padding: 10px 15px 6px; border-radius: 17px; background: linear-gradient(110deg, #fff7e4, #fff2cf); }
 .nb-plan-old { color: #65748f; font-size: 22px; font-weight: 800; text-decoration-color: #ef4d51; text-decoration-thickness: 3px; }
