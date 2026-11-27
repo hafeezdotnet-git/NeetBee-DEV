@@ -1,21 +1,17 @@
-using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using NeetBee.Web.Models;
-using NeetBee.Web.Services;
+using iTutor.Web.Models;
+using iTutor.Web.Services;
 
-namespace NeetBee.Web.Controllers;
+namespace iTutor.Web.Controllers;
 
 /// <summary>
 /// The study pages linked from the dashboard sidebar. Each action renders a Razor view in Views/Study
-/// inside the dashboard layout.
+/// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(
-    ILogger<StudyController> logger,
-    IVoiceQuestionService voiceQuestions,
-    AzureSpeechService speech) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
@@ -28,7 +24,7 @@ public sealed class StudyController(
     public async Task<IActionResult> VoiceQa(int? page = null, string? subject = null, int? year = null, bool all = false,
         int? size = null, CancellationToken cancellationToken = default)
     {
-        var knownSubject = voiceQuestions.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
 
         // Rows per page: from the URL, else the remembered choice, else the default. Only offered sizes are accepted.
         var cookieSize = int.TryParse(Request.Cookies[VoiceQaSizeCookie], out var remembered) ? remembered : (int?)null;
@@ -36,14 +32,16 @@ public sealed class StudyController(
 
         try
         {
+            var meta = await tutorial.GetMetaAsync(accessToken, cancellationToken);
+
             // Only known subjects and years are accepted; anything else means "all".
-            var years = await voiceQuestions.GetYearsAsync(cancellationToken);
+            var knownSubject = meta.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
+            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
             var knownYear = year is not null && years.Contains(year.Value) ? year : null;
             var filter = new VoiceQaFilter(knownSubject, knownYear, all, rows);
 
             VoiceQaResume? resume = null;
-            if (CurrentUserId is int userId
-                && await voiceQuestions.GetProgressAsync(userId, filter, cancellationToken) is { } progress)
+            if (await tutorial.GetProgressAsync(accessToken, filter, cancellationToken) is { } progress)
             {
                 resume = new VoiceQaResume(progress.LastHeardNumber, progress.Total, rows, all);
             }
@@ -53,24 +51,24 @@ public sealed class StudyController(
                 filter.Describe(), requestedPage, all, resume?.NextNumber, User.Identity?.Name);
 
             int? pageSize = all ? null : rows;
-            var (questions, total) = await voiceQuestions.GetPageAsync(filter, requestedPage, pageSize, cancellationToken);
+            var result = await tutorial.GetQuestionsAsync(accessToken, filter, requestedPage, pageSize, cancellationToken);
 
             // A page number outside the list (typed in, or after a filter change) shows the nearest page instead.
-            var totalPages = all ? 1 : Math.Max(1, (int)Math.Ceiling(total / (double)rows));
+            var totalPages = all ? 1 : Math.Max(1, (int)Math.Ceiling(result.Total / (double)rows));
             var shownPage = Math.Clamp(requestedPage, 1, totalPages);
             if (shownPage != requestedPage)
             {
-                (questions, total) = await voiceQuestions.GetPageAsync(filter, shownPage, pageSize, cancellationToken);
+                result = await tutorial.GetQuestionsAsync(accessToken, filter, shownPage, pageSize, cancellationToken);
             }
 
-            return View(new VoiceQaPage(questions, shownPage, rows, total, filter,
-                voiceQuestions.Subjects, years, AzureSpeechService.Voices, speech.IsConfigured, Resume: resume));
+            return View(new VoiceQaPage(result.Questions, shownPage, rows, result.Total, filter,
+                meta.Subjects, years, meta.Voices, meta.SpeechConfigured, Resume: resume));
         }
-        catch (SqlException ex)
+        catch (HttpRequestException ex)
         {
-            logger.LogError(ex, "Voice Q&A could not read questions from the database");
-            return View(new VoiceQaPage([], 1, rows, 0, new VoiceQaFilter(knownSubject, null, all, rows),
-                voiceQuestions.Subjects, [], AzureSpeechService.Voices, speech.IsConfigured,
+            logger.LogError(ex, "Voice Q&A could not load from the tutorial service");
+            return View(new VoiceQaPage([], 1, rows, 0, new VoiceQaFilter(null, null, all, rows),
+                [], [], [], false,
                 LoadError: "Questions could not be loaded right now. Please try again in a moment."));
         }
     }
@@ -80,11 +78,12 @@ public sealed class StudyController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> VoiceQaProgress([FromBody] VoiceQaProgressRequest request, CancellationToken cancellationToken)
     {
-        if (CurrentUserId is not int userId) return Unauthorized();
+        if (await AccessTokenAsync() is not { } accessToken) return Unauthorized();
         if (request.QuestionId <= 0) return BadRequest();
 
-        var filter = await ProgressFilterAsync(request, cancellationToken);
-        await voiceQuestions.SaveProgressAsync(userId, filter, request.QuestionId, cancellationToken);
+        // TutorialService checks the subject and year against its own lists.
+        var filter = new VoiceQaFilter(request.Subject, request.Year, false);
+        await tutorial.SaveProgressAsync(accessToken, filter, request.QuestionId, cancellationToken);
         return NoContent();
     }
 
@@ -93,48 +92,36 @@ public sealed class StudyController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> VoiceQaProgressReset([FromBody] VoiceQaProgressRequest request, CancellationToken cancellationToken)
     {
-        if (CurrentUserId is not int userId) return Unauthorized();
+        if (await AccessTokenAsync() is not { } accessToken) return Unauthorized();
 
-        var filter = await ProgressFilterAsync(request, cancellationToken);
-        await voiceQuestions.ResetProgressAsync(userId, filter, cancellationToken);
-        logger.LogInformation("Voice Q&A progress reset for {Scope} by {UserName}", filter.ProgressScope, User.Identity?.Name);
+        var filter = new VoiceQaFilter(request.Subject, request.Year, false);
+        await tutorial.ResetProgressAsync(accessToken, filter, cancellationToken);
+        logger.LogInformation("Voice Q&A progress reset for {Filter} by {UserName}", filter.Describe(), User.Identity?.Name);
         return NoContent();
     }
 
-    /// <summary>The signed-in user's Users.Id, from the NameIdentifier claim set at sign-in.</summary>
-    private int? CurrentUserId =>
-        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
-
-    /// <summary>Builds the progress filter from a request, accepting only known subjects and years.</summary>
-    private async Task<VoiceQaFilter> ProgressFilterAsync(VoiceQaProgressRequest request, CancellationToken cancellationToken)
-    {
-        var subject = voiceQuestions.Subjects.FirstOrDefault(s => string.Equals(s, request.Subject, StringComparison.OrdinalIgnoreCase));
-        var years = await voiceQuestions.GetYearsAsync(cancellationToken);
-        var year = request.Year is not null && years.Contains(request.Year.Value) ? request.Year : null;
-        return new VoiceQaFilter(subject, year, false);
-    }
-
     /// <summary>
-    /// Returns MP3 audio for one piece of text in the chosen Azure voice.
+    /// Returns MP3 audio for one piece of text in the chosen Azure voice, read from TutorialService.
     /// 503 means Azure is not configured, so the page uses browser speech instead.
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Speak([FromBody] SpeakRequest request, CancellationToken cancellationToken)
     {
-        var text = request.Text?.Trim();
-        if (string.IsNullOrEmpty(text) || text.Length > AzureSpeechService.MaxTextLength
-            || !AzureSpeechService.IsKnownVoice(request.Voice) || !AzureSpeechService.IsKnownRate(request.Rate))
+        if (await AccessTokenAsync() is not { } accessToken) return Unauthorized();
+
+        try
         {
-            return BadRequest();
+            var result = await tutorial.SpeakAsync(accessToken, request.Text ?? "", request.Voice ?? "", request.Rate, cancellationToken);
+            if (result.Audio is null) return StatusCode(result.StatusCode);
+
+            return File(result.Audio, "audio/mpeg");
         }
-
-        if (!speech.IsConfigured) return StatusCode(StatusCodes.Status503ServiceUnavailable);
-
-        var audio = await speech.SynthesizeAsync(text, request.Voice!, request.Rate, cancellationToken);
-        if (audio is null) return StatusCode(StatusCodes.Status502BadGateway);
-
-        return File(audio, "audio/mpeg");
+        catch (HttpRequestException ex)
+        {
+            logger.LogWarning(ex, "Speech request could not reach the tutorial service");
+            return StatusCode(StatusCodes.Status502BadGateway);
+        }
     }
 
     public IActionResult Courses()
@@ -182,6 +169,9 @@ public sealed class StudyController(
     public IActionResult Settings() => ComingSoon("Settings");
 
     public IActionResult HelpSupport() => ComingSoon("Help & Support");
+
+    /// <summary>The access token saved in the session cookie. The cookie check refreshes it before it expires.</summary>
+    private Task<string?> AccessTokenAsync() => HttpContext.GetTokenAsync("access_token");
 
     /// <summary>Shows a placeholder page for a sidebar link whose content is not built yet.</summary>
     private ViewResult ComingSoon(string title)

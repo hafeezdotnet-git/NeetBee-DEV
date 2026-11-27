@@ -4,10 +4,12 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>NotificationService</RootNamespace>
+    <RootNamespace>iTutor.PaymentService</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
     <!-- Logging: console plus a daily log file. Levels come from the "Serilog" section of appsettings.json. -->
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
@@ -16,7 +18,7 @@
 
   <ItemGroup>
     <!-- Shared logging setup and NotificationService contract/client. -->
-    <ProjectReference Include="..\..\Common\NeetBee.Common\NeetBee.Common.csproj" />
+    <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
   </ItemGroup>
 
 </Project>

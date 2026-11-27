@@ -1,6 +1,6 @@
-using AuthenticationService.Models;
+using iTutor.AuthenticationService.Models;
 
-namespace AuthenticationService.Services;
+namespace iTutor.AuthenticationService.Services;
 
 public interface IAuthService
 {
@@ -18,6 +18,18 @@ public interface IAuthService
 
     /// <summary>Checks an emailed code and signs the user in, creating the account on first use.</summary>
     Task<AuthOutcome> VerifyEmailCodeAsync(string email, string code, string? ipAddress, CancellationToken cancellationToken);
+
+    /// <summary>Emails a password-reset code if the address belongs to an active account. Always reports success.</summary>
+    Task<AuthOutcome> RequestPasswordResetAsync(string emailAddress, CancellationToken cancellationToken);
+
+    /// <summary>Checks a password-reset code, sets the new password and signs the user out everywhere.</summary>
+    Task<AuthOutcome> ResetPasswordAsync(string emailAddress, string code, string newPassword, CancellationToken cancellationToken);
+
+    /// <summary>Step 1 of sign-up: checks the details, keeps them until the email code is confirmed, and emails the code.</summary>
+    Task<AuthOutcome> RequestRegistrationCodeAsync(RegisterRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Step 2 of sign-up: checks the emailed code, creates the account and signs the user in.</summary>
+    Task<AuthOutcome> VerifyRegistrationAsync(string emailAddress, string code, string? ipAddress, CancellationToken cancellationToken);
 
     Task LogoutAsync(string refreshToken, string? ipAddress, CancellationToken cancellationToken);
 }

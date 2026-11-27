@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace NeetBee.Web.Controllers;
+namespace iTutor.Web.Controllers;
 
 /// <summary>
 /// "System Under Maintenance" page. Switched on by App:SystemInMaintenance = "Y" in appsettings.json

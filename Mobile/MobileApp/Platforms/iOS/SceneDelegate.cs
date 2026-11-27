@@ -1,6 +1,6 @@
 using Foundation;
 
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 [Register("SceneDelegate")]
 public class SceneDelegate : MauiUISceneDelegate

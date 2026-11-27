@@ -1,4 +1,4 @@
-namespace NotificationService.Configuration;
+namespace iTutor.NotificationService.Configuration;
 
 /// <summary>
 /// Outgoing email settings used to send notifications. Set Email:Password through an environment

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace NeetBee.Web.Controllers;
+namespace iTutor.Web.Controllers;
 
 [AllowAnonymous]
 public sealed class ErrorController(ILogger<ErrorController> logger) : Controller

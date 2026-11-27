@@ -1,6 +1,6 @@
-using NeetBee.Web.Models;
+using iTutor.Web.Models;
 
-namespace NeetBee.Web.Services;
+namespace iTutor.Web.Services;
 
 /// <summary>Supplies the learning progress shown on the dashboard.</summary>
 public interface IStudentProgressService

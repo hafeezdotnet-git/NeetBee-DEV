@@ -1,4 +1,4 @@
-namespace PaymentService.Payments;
+namespace iTutor.PaymentService.Payments;
 
 public enum PaymentMethod
 {

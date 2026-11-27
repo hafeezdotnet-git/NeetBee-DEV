@@ -1,4 +1,4 @@
-namespace AuthenticationService.Entities;
+namespace iTutor.AuthenticationService.Entities;
 
 public sealed class User
 {

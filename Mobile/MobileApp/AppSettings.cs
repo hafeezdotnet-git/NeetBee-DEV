@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 /// <summary>
 /// Settings read from the embedded appsettings.json at startup.
@@ -9,7 +9,7 @@ namespace NeetBee.Mobile;
 /// </summary>
 public sealed class AppSettings
 {
-	const string ResourceName = "NeetBee.Mobile.appsettings.json";
+	const string ResourceName = "iTutor.Mobile.appsettings.json";
 
 	public required Uri StartUrl { get; init; }
 

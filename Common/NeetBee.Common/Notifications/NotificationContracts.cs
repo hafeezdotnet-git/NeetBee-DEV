@@ -1,4 +1,4 @@
-namespace NeetBee.Common.Notifications;
+namespace iTutor.Common.Notifications;
 
 /// <summary>Every kind of message NEET BEE sends. NotificationService has a template for each type (NotificationTemplates.cs).</summary>
 public enum NotificationType
@@ -16,7 +16,13 @@ public enum NotificationType
     PaymentFailed,
 
     /// <summary>An update on the learner's progress. Uses <see cref="NotificationData.LearningStatus"/>.</summary>
-    LearningStatusUpdate
+    LearningStatusUpdate,
+
+    /// <summary>A password-reset code. Needs <see cref="NotificationData.Code"/> and <see cref="NotificationData.ExpiresInMinutes"/>.</summary>
+    PasswordReset,
+
+    /// <summary>A sign-up verification code. Needs <see cref="NotificationData.Code"/> and <see cref="NotificationData.ExpiresInMinutes"/>.</summary>
+    RegistrationCode
 }
 
 /// <summary>How a notification is delivered. Any <see cref="NotificationType"/> can go over any channel.</summary>

@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace NeetBee.Common.Notifications;
+namespace iTutor.Common.Notifications;
 
 /// <summary>Where NotificationService is ("NotificationService" section) and the key it expects in X-Api-Key.</summary>
 public sealed class NotificationClientOptions

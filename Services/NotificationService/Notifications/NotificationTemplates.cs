@@ -1,8 +1,8 @@
 using System.Globalization;
 
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Notifications;
+namespace iTutor.NotificationService.Notifications;
 
 /// <summary>A rendered message: the email subject and body, and the short text used for SMS and WhatsApp.</summary>
 public sealed record RenderedNotification(string Subject, string EmailBody, string ShortText);
@@ -31,6 +31,28 @@ public static class NotificationTemplates
                     $"Your NEET BEE sign-in code is {code}. It expires in {minutes} minutes. "
                     + "If you did not ask for this code, you can ignore this email.",
                     $"{code} is your NEET BEE sign-in code. It expires in {minutes} minutes. Do not share it with anyone.");
+            }
+
+            case NotificationType.PasswordReset:
+            {
+                var code = Require(data.Code, nameof(data.Code), type);
+                var minutes = data.ExpiresInMinutes ?? 10;
+                return new RenderedNotification(
+                    "Your NEET BEE password reset code",
+                    $"Your NEET BEE password reset code is {code}. It expires in {minutes} minutes. "
+                    + "If you did not ask to reset your password, you can ignore this email. Your password will not change.",
+                    $"{code} is your NEET BEE password reset code. It expires in {minutes} minutes. Do not share it with anyone.");
+            }
+
+            case NotificationType.RegistrationCode:
+            {
+                var code = Require(data.Code, nameof(data.Code), type);
+                var minutes = data.ExpiresInMinutes ?? 10;
+                return new RenderedNotification(
+                    "Verify your NEET BEE email",
+                    $"Your NEET BEE verification code is {code}. Enter it to finish creating your account. "
+                    + $"It expires in {minutes} minutes. If you did not sign up for NEET BEE, you can ignore this email.",
+                    $"{code} is your NEET BEE verification code. It expires in {minutes} minutes. Do not share it with anyone.");
             }
 
             case NotificationType.EnrollmentSuccess:

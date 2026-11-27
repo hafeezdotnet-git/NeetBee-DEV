@@ -348,3 +348,73 @@ body.dark .app-promo { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 @media (max-width: 999px) {
   .app-promo { display: none !important; }
 }
+
+/* Registration page, matched to the account creation reference. */
+.page-main:has(.register-layout) { min-height: calc(100vh - 86px); padding: 16px 24px 28px; place-items: center; background: radial-gradient(ellipse at 54% 72%, #28d9ef 0, #7ee8fa 28%, transparent 59%), linear-gradient(135deg, #e8f9ff 0%, #d3f5fc 48%, #c9f1fb 100%); }
+.register-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(470px, 600px); align-items: center; gap: clamp(28px, 5vw, 82px); width: min(1320px, 100%); min-height: 740px; }
+.register-promo { position: relative; align-self: stretch; min-width: 0; padding: 52px 12px 0 20px; overflow: hidden; color: #0d1b4b; }
+.register-badge { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 22px; border-radius: 24px; background: linear-gradient(90deg, #258fff, #36c1f3); color: #fff; font-size: 16px; font-weight: 900; }
+.register-promo h1 { margin: 14px 0 8px; color: #0d1b4b; font-size: clamp(38px, 3vw, 48px); line-height: 1.08; letter-spacing: -.8px; font-weight: 900; }
+.register-promo h1 span { color: #078fbd; }
+.register-tagline { margin: 0; color: #354a72; font-size: 21px; }
+.register-benefits { position: relative; z-index: 2; display: grid; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
+.register-benefits li { display: flex; align-items: center; gap: 13px; color: #0d1b4b; font-size: 16px; font-weight: 800; }
+.register-benefits li::before { content: "✓"; display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #08b5d0; color: #fff; font-size: 19px; }
+.register-art { position: absolute; z-index: 1; right: -5%; bottom: 30px; width: min(100%, 680px); height: auto; object-fit: contain; object-position: right bottom; }
+.register-promo > :not(.register-art) { position: relative; z-index: 2; }
+.register-card { width: 100%; max-width: 600px; padding: 30px 40px 28px; border: 0; border-radius: 30px; box-shadow: 0 18px 38px rgba(26, 95, 138, .18); }
+.register-heading { display: flex; align-items: center; justify-content: center; gap: 17px; margin: 0 0 16px; }
+.register-heading-icon { display: grid; flex: 0 0 66px; width: 66px; height: 66px; place-items: center; border-radius: 50%; background: #d8f8fc; color: #06b5d0; }
+.register-heading-icon svg { width: 42px; height: 42px; fill: currentColor; }
+.register-heading-icon svg path:last-child { fill: none; stroke: white; stroke-width: 4; stroke-linecap: round; }
+.register-heading h2 { margin: 0 0 5px; color: #0d1b4b; font-size: 29px; line-height: 1.15; font-weight: 900; }
+.register-heading p { margin: 0; color: #53627f; font-size: 14px; line-height: 1.45; }
+.register-card .alert { margin: 6px 0; }
+.register-card .field { margin-bottom: 14px; }
+.register-card .field label { margin-bottom: 3px; color: #0d1b4b; font-size: 14px; }
+.register-card .field input { height: 44px; padding: 9px 14px 9px 48px; border-color: #cfd6e1; border-radius: 12px; box-shadow: inset 0 1px 2px #15264a0a; }
+.register-card #UserName, .register-card #Email { background-repeat: no-repeat; background-position: 15px center; background-size: 19px; }
+.register-card #UserName { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+.register-card #Email { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E"); }
+.register-card .field .pw-wrap { position: relative; }
+.register-card .field .pw-wrap::before { content: ""; position: absolute; z-index: 1; left: 15px; top: 12px; width: 18px; height: 18px; pointer-events: none; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.register-card .pw-toggle { z-index: 2; }
+.register-card .field-error { min-height: 0; }
+.password-rules { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 4px; margin: -3px 0 12px; padding: 14px 18px; list-style: none; border-radius: 15px; background: #f0f9fa; }
+.password-rules li { position: relative; padding-left: 24px; color: #101b32; font-size: 12px; font-weight: 700; line-height: 1.65; white-space: nowrap; }
+.password-rules li::before { content: "✓"; position: absolute; left: 0; top: 2px; display: grid; width: 15px; height: 15px; place-items: center; border-radius: 50%; background: #b7dd48; color: #fff; font-size: 10px; }
+.password-rules li.is-met::before { background: #71bd29; }
+.register-card .btn-primary { min-height: 48px; border-radius: 13px; background: linear-gradient(90deg, #08b8d3, #079fca); color: #fff; font-size: 18px; font-weight: 900; }
+.register-card .divider { margin: 14px 0; }
+.register-card .btn-google { min-height: 44px; margin-bottom: 8px; border-radius: 13px; }
+.register-card .auth-switch { margin-top: 10px; font-size: 15px; }
+.register-app-promo { position: fixed; z-index: 5; left: 16px; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 202px; padding: 14px 16px 16px; border: 1px solid #e3eff8; border-radius: 28px; background: rgba(255,255,255,.96); box-shadow: 0 10px 25px rgba(24,85,137,.2); }
+.register-app-badge { width: 100%; padding: 8px 6px; border-radius: 11px; background: #ff2867; color: #fff; text-align: center; font-size: 14px; font-weight: 900; }
+.register-app-qr { display: block; width: 132px; height: 132px; padding: 3px; background: white; }
+.register-app-qr img, .register-app-qr canvas { display: block; width: 126px; height: 126px; }
+.register-store-badge { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; border-radius: 9px; background: #050505; color: #fff; font-size: 15px; line-height: 1; }
+.register-store-badge strong { font-size: 21px; }
+.register-store-badge span { display: flex; flex-direction: column; gap: 2px; }
+.register-store-badge small { font-size: 8px; }
+.topbar:has(+ .page-main .register-layout) { height: 86px; padding-inline: 2%; gap: 20px; }
+.topbar:has(+ .page-main .register-layout) .brand-logo { display: block; width: clamp(160px, 12.5vw, 220px); height: 82px; max-width: none; object-fit: contain; }
+.topbar:has(+ .page-main .register-layout) .nav > a { font-size: 14px; }
+.topbar:has(+ .page-main .register-layout) .tools { gap: 12px; }
+.register-layout { width: min(1400px, 100%); grid-template-columns: minmax(0, 680px) minmax(470px, 640px); gap: 80px; transform: translate(-3.5vw, -20px); }
+.register-promo { padding-left: 0; }
+body.dark .register-promo h1,
+body.dark .register-benefits li { color: #edf5ff; }
+body.dark .register-promo h1 span { color: #33c9ed; }
+body.dark .register-tagline { color: #bdcde7; }
+body.dark .register-card { background: #122951; border-color: #2b416a; color: #edf5ff; }
+body.dark .register-heading h2 { color: #f4f8ff; }
+body.dark .register-heading p { color: #c1d0e8; }
+body.dark .register-card .field label { color: #edf5ff; }
+body.dark .register-card .field input { background-color: #0b1b3d; border-color: #40577d; color: #f4f8ff; }
+body.dark .register-card .field input::placeholder { color: #b2c1d8; opacity: 1; }
+body.dark .register-card .field-error { color: #ff9a9a; }
+body.dark .register-card .auth-switch { color: #c1d0e8; }
+@media (max-width: 900px) { .page-main:has(.register-layout) { padding: 22px 16px; } .register-layout { grid-template-columns: minmax(0, 560px); justify-content: center; min-height: 0; } .register-promo { display: none; } }
+@media (max-width: 1100px) { .topbar:has(+ .page-main .register-layout) { height: 70px; } .topbar:has(+ .page-main .register-layout) .brand-logo { width: 150px; height: 66px; } .topbar:has(+ .page-main .register-layout) .nav > a { font-size: 11px; } .register-layout { width: min(1120px, 100%); grid-template-columns: minmax(0, 1fr) minmax(400px, 560px); gap: 32px; transform: translateY(-10px); } .register-art { width: min(100%, 560px); bottom: 12px; } }
+@media (max-width: 900px) { .register-layout { grid-template-columns: minmax(0, 560px); gap: 0; transform: none; } }
+@media (max-width: 560px) { .register-app-promo { display: none; } .register-card { padding: 22px 20px; border-radius: 22px; } .register-heading { gap: 11px; } .register-heading-icon { flex-basis: 52px; width: 52px; height: 52px; } .register-heading-icon svg { width: 34px; height: 34px; } .register-heading h2 { font-size: 23px; } .register-heading p { font-size: 12px; } .password-rules { grid-template-columns: 1fr; } }

@@ -4,8 +4,13 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>WebApplication</RootNamespace>
+    <RootNamespace>iTutor.WebApplication</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- TutorialService is its own app (Services\TutorialService); keep its sources out of this build. -->
+    <Compile Remove="Services\TutorialService\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Google (Gmail) sign-in. Used by the Login with Gmail and Register with Gmail buttons. -->

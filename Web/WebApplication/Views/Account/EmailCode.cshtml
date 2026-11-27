@@ -3,21 +3,69 @@
     ViewData["Title"] = "Email code";
 }
 
-<section class="auth-card" aria-labelledby="code-title">
-    <h1 id="code-title">Continue with email</h1>
-    <p class="sub">Enter your email address and we will send you a 6-digit code. The same code signs you in, or creates your account the first time.</p>
+<div class="auth-layout email-code-layout">
+    <aside class="email-code-hero" aria-hidden="true">
+        <img src="/img/email-code-hero.png" alt="" />
+    </aside>
+
+<section class="auth-card email-code-card" aria-labelledby="code-title">
+    <div class="email-code-heading">
+        <span class="email-code-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="4"/><path d="m7 13 17 13 17-13"/></svg></span>
+        <h1 id="code-title">Continue with email</h1>
+        <p class="sub">Enter your email address and we will send you a 6-digit code. The same code signs you in, or creates your account the first time.</p>
+    </div>
 
     <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
 
     <form asp-action="EmailCode" method="post" novalidate>
-        <div class="field">
+        <div class="field email-code-email">
             <label asp-for="Email"></label>
-            <input asp-for="Email" type="email" autocomplete="email" autofocus />
+            <input asp-for="Email" type="email" autocomplete="email" autofocus placeholder="Enter your email address" />
             <span asp-validation-for="Email" class="field-error"></span>
+        </div>
+
+        <div class="field captcha-field">
+            <label asp-for="CaptchaAnswer">Security check</label>
+            <div class="captcha-row">
+                <img class="captcha-image" src="@Model.CaptchaImage" alt="Security check" />
+                <button type="button" class="captcha-refresh" id="captcha-refresh" aria-label="Get a new security check" title="Get a new security check">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+            </div>
+            <input asp-for="CaptchaId" type="hidden" />
+            <input asp-for="CaptchaAnswer" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Enter the code shown above" />
+            <span asp-validation-for="CaptchaAnswer" class="field-error"></span>
+            <span id="captcha-status" class="captcha-status" role="status" aria-live="polite"></span>
         </div>
 
         <button type="submit" class="btn-primary" data-loading="Sending code">Send code</button>
     </form>
 
-    <p class="auth-switch"><a asp-action="Login">Back to sign in</a></p>
+    <p class="email-code-back"><a asp-action="Login"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Back to sign in</a></p>
 </section>
+</div>
+
+<script>
+    (function () {
+        var button = document.getElementById('captcha-refresh');
+        if (!button) return;
+        button.addEventListener('click', async function () {
+            var status = document.getElementById('captcha-status');
+            button.disabled = true;
+            status.textContent = 'Loading a new security check…';
+            try {
+                var response = await fetch('@Url.Action("NewCaptcha", "Account")', { headers: { 'Accept': 'application/json' } });
+                var challenge = await response.json();
+                if (!response.ok) throw new Error(challenge.error || 'Could not load a new security check. Try again.');
+                document.getElementById('CaptchaId').value = challenge.id;
+                document.querySelector('.captcha-image').src = challenge.image;
+                document.getElementById('CaptchaAnswer').value = '';
+                status.textContent = 'New security check loaded.';
+            } catch (error) {
+                status.textContent = error.message || 'Could not load a new security check. Try again.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    })();
+</script>

@@ -1,4 +1,4 @@
-namespace PaymentService.Payments;
+namespace iTutor.PaymentService.Payments;
 
 /// <summary>
 /// Stand-in gateway for development and testing (Payments:Gateway = "Fake"). No money moves.

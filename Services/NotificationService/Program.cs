@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
-using NotificationService.Configuration;
-using NotificationService.Email;
-using NeetBee.Common.Logging;
-using NotificationService.Notifications;
+using iTutor.NotificationService.Configuration;
+using iTutor.NotificationService.Email;
+using iTutor.Common.Logging;
+using iTutor.NotificationService.Notifications;
 using Serilog;
 using Serilog.Context;
 

@@ -1,4 +1,4 @@
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 /// <summary>
 /// Full-screen WebView showing the NEET BEE website, with:

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace NeetBee.Common.Notifications;
+namespace iTutor.Common.Notifications;
 
 /// <summary>
 /// Request body for NotificationService's POST api/notifications. Enums are sent as strings, e.g.

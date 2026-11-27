@@ -1,6 +1,6 @@
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Notifications;
+namespace iTutor.NotificationService.Notifications;
 
 /// <summary>
 /// Sends NEET BEE notifications. Pick a <see cref="NotificationType"/> and a <see cref="NotificationChannel"/> and pass

@@ -1,4 +1,4 @@
-namespace NeetBee.Web.Models;
+namespace iTutor.Web.Models;
 
 /// <summary>
 /// Learning progress shown on the dashboard. Values come from IStudentProgressService, never from sample data in the views.

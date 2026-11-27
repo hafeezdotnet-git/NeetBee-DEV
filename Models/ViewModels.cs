@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace NeetBee.Web.Models;
+namespace iTutor.Web.Models;
 
 public sealed class LoginViewModel
 {

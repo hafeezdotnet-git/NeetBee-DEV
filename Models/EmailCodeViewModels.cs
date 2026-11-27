@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace NeetBee.Web.Models;
+namespace iTutor.Web.Models;
 
 /// <summary>Step 1 of email-code sign-in: the address to send the code to.</summary>
 public sealed class EmailCodeViewModel

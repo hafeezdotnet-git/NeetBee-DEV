@@ -1,4 +1,4 @@
-namespace PaymentService.Entities;
+namespace iTutor.PaymentService.Entities;
 
 /// <summary>The columns of dbo.Users this service reads. Never written here; AuthenticationService owns users.</summary>
 public sealed class PaymentUser

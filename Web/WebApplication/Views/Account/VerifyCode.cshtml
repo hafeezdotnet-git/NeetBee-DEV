@@ -1,6 +1,10 @@
 @model VerifyCodeViewModel
 @{
     ViewData["Title"] = "Enter code";
+    if (string.IsNullOrEmpty(Model.Code) && TempData.Peek("DevOtp") is string devOtp)
+    {
+        Model.Code = devOtp; // only set when SHOW_OTP_IN_UI is YES or Y
+    }
 }
 
 <section class="auth-card" aria-labelledby="verify-title">

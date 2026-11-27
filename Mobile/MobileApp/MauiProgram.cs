@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Handlers;
 
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 public static class MauiProgram
 {

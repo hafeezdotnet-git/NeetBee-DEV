@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace NeetBee.Web.Services;
+namespace iTutor.Web.Services;
 
 public sealed record TokenResponse(string AccessToken, string RefreshToken, string TokenType, int ExpiresIn);
 
@@ -135,20 +135,21 @@ public sealed class GatewayClient(HttpClient http)
         }
     }
 
-    /// <summary>Asks the auth service to email a 6-digit sign-in code.</summary>
-    public async Task<GatewayResult<bool>> RequestEmailCodeAsync(string email, CancellationToken ct)
+    /// <summary>
+    /// Asks the auth service to email a 6-digit sign-in code. Value is the code only in developer testing, otherwise null.
+    /// </summary>
+    public async Task<GatewayResult<string?>> RequestEmailCodeAsync(string email, string captchaId, string captchaAnswer, CancellationToken ct)
     {
         try
         {
-            using var response = await http.PostAsJsonAsync("api/auth/otp/request", new { email }, JsonOptions, ct);
-
+            using var response = await http.PostAsJsonAsync("api/auth/otp/request", new { email, captchaId, captchaAnswer }, JsonOptions, ct);
             return response.StatusCode == HttpStatusCode.Accepted
-                ? new GatewayResult<bool>(true, true, null)
-                : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
+                ? new GatewayResult<string?>(true, await ReadDevCodeAsync(response, ct), null)
+                : new GatewayResult<string?>(false, null, await ReadErrorAsync(response, ct));
         }
         catch (HttpRequestException)
         {
-            return new GatewayResult<bool>(false, false, Unreachable);
+            return new GatewayResult<string?>(false, null, Unreachable);
         }
     }
 
@@ -158,6 +159,86 @@ public sealed class GatewayClient(HttpClient http)
         try
         {
             using var response = await http.PostAsJsonAsync("api/auth/otp/verify", new { email, code }, JsonOptions, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GatewayResult<TokenResponse>(false, default, await ReadErrorAsync(response, ct));
+
+            var tokens = await response.Content.ReadFromJsonAsync<TokenResponse>(JsonOptions, ct);
+            return tokens is null
+                ? new GatewayResult<TokenResponse>(false, default, Unexpected)
+                : new GatewayResult<TokenResponse>(true, tokens, null);
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<TokenResponse>(false, default, Unreachable);
+        }
+    }
+
+    /// <summary>
+    /// Asks the auth service to email a password-reset code. Needs the solved CAPTCHA.
+    /// Value is the code only in developer testing, otherwise null.
+    /// </summary>
+    public async Task<GatewayResult<string?>> RequestPasswordResetAsync(string email, string captchaId, string captchaAnswer, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync(
+                "api/auth/password/forgot", new { email, captchaId, captchaAnswer }, JsonOptions, ct);
+
+            return response.StatusCode == HttpStatusCode.Accepted
+                ? new GatewayResult<string?>(true, await ReadDevCodeAsync(response, ct), null)
+                : new GatewayResult<string?>(false, null, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<string?>(false, null, Unreachable);
+        }
+    }
+
+    /// <summary>Checks the emailed reset code and sets the new password.</summary>
+    public async Task<GatewayResult<bool>> ResetPasswordAsync(string email, string code, string newPassword, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync(
+                "api/auth/password/reset", new { email, code, newPassword }, JsonOptions, ct);
+
+            return response.StatusCode == HttpStatusCode.NoContent
+                ? new GatewayResult<bool>(true, true, null)
+                : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<bool>(false, false, Unreachable);
+        }
+    }
+
+    /// <summary>
+    /// Step 1 of sign-up: the auth service checks the details and emails a code. Nothing is created yet.
+    /// Value is the code only in developer testing, otherwise null.
+    /// </summary>
+    public async Task<GatewayResult<string?>> RequestRegistrationCodeAsync(string userName, string email, string password, string captchaId, string captchaAnswer, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync(
+                "api/auth/register/request", new { userName, email, password, captchaId, captchaAnswer }, JsonOptions, ct);
+
+            return response.StatusCode == HttpStatusCode.Accepted
+                ? new GatewayResult<string?>(true, await ReadDevCodeAsync(response, ct), null)
+                : new GatewayResult<string?>(false, null, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<string?>(false, null, Unreachable);
+        }
+    }
+
+    /// <summary>Step 2 of sign-up: checks the emailed code. The account is created and the user is signed in.</summary>
+    public async Task<GatewayResult<TokenResponse>> VerifyRegistrationAsync(string email, string code, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync("api/auth/register/verify", new { email, code }, JsonOptions, ct);
             if (!response.IsSuccessStatusCode)
                 return new GatewayResult<TokenResponse>(false, default, await ReadErrorAsync(response, ct));
 
@@ -182,6 +263,24 @@ public sealed class GatewayClient(HttpClient http)
         catch (HttpRequestException)
         {
             // The refresh token will expire on its own; the local cookie is cleared regardless.
+        }
+    }
+
+    /// <summary>Reads the developer-only code from an accepted response. Null when the response has none.</summary>
+    private static async Task<string?> ReadDevCodeAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        try
+        {
+            var body = await response.Content.ReadFromJsonAsync<DevCodeResponse>(JsonOptions, ct);
+            return body?.DevCode;
+        }
+        catch (JsonException)
+        {
+            return null; // empty body, as in production
+        }
+        catch (NotSupportedException)
+        {
+            return null;
         }
     }
 
@@ -212,6 +311,8 @@ public sealed class GatewayClient(HttpClient http)
     }
 
     private sealed record ProblemResponse(string? Title, string? Detail);
+
+    private sealed record DevCodeResponse(string? DevCode);
 
     private sealed record MeResponse(string? Id, string? UserName);
 }

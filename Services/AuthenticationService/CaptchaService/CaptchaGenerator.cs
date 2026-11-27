@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace AuthenticationService.CaptchaService;
+namespace iTutor.AuthenticationService.CaptchaService;
 
 public sealed class CaptchaGenerator
 {

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication;
 
-namespace NeetBee.Web.Services;
+namespace iTutor.Web.Services;
 
 /// <summary>Builds the token values stored inside the session cookie.</summary>
 public static class SessionTokens

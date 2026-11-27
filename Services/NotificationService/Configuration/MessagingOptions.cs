@@ -1,4 +1,4 @@
-namespace NotificationService.Configuration;
+namespace iTutor.NotificationService.Configuration;
 
 /// <summary>
 /// SMS / WhatsApp provider settings ("Messaging" section). Set Messaging:AuthToken through an environment

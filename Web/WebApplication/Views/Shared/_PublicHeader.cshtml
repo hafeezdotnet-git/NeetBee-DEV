@@ -1,12 +1,12 @@
 <header class="topbar">
-    <a class="brand" href="/" aria-label="NEET BEE home">
+    <a class="brand" href="/index.html" aria-label="NEET BEE home">
         <img class="brand-logo" src="/img/neetbee-logo.png" alt="NEET BEE - Learn Smarter. Practise Better. Crack NEET." width="1752" height="897">
     </a>
 
     <button class="hamburger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="site-nav">☰</button>
 
     <nav class="nav" id="site-nav" aria-label="Primary">
-        <a href="/">Home</a>
+        <a href="/index.html">Home</a>
         <a href="/courses.html">Courses</a>
         <a href="/previous-year-papers.html">Previous Year Papers</a>
         <a href="/mcq-practice.html">MCQ Practice</a>
@@ -17,6 +17,14 @@
     <div class="tools">
         <input id="site-search" class="site-search" type="search" placeholder="Search NEET BEE..." aria-label="Search" hidden>
         <button class="search-trigger" type="button" aria-label="Search" aria-expanded="false" aria-controls="site-search">⌕</button>
+        <div class="app-qr-menu-wrap">
+            <button class="app-qr-trigger" type="button" data-app-qr-toggle aria-label="Show app download QR code" title="Download the NEET BEE app" aria-expanded="false" aria-controls="nb-app-qr-menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm5 0h2m-7 5h2m3-2v4m2-3h1"/></svg>
+            </button>
+            <div class="app-qr-menu" id="nb-app-qr-menu" hidden>
+                <img src="/img/app-download-card.png" alt="Download the app: scan the QR code or get it on Google Play or the App Store" width="201" height="295">
+            </div>
+        </div>
         <button class="install-app-button" type="button" data-install-app aria-label="Install NEET BEE app" title="Install NEET BEE app" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
         </button>

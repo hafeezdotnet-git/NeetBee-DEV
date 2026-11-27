@@ -11,7 +11,7 @@
         "Action": "Start"
       },
       {
-        "Path": "Web\\WebApplication\\WebApplication.csproj",
+        "Path": "Web\\WebApplication\\iTutor.WebApplication.csproj",
         "Action": "Start"
       },
       {

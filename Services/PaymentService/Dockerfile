@@ -1,12 +1,12 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-COPY ["Services/PaymentService/PaymentService.csproj", "Services/PaymentService/"]
-COPY ["Common/NeetBee.Common/NeetBee.Common.csproj", "Common/NeetBee.Common/"]
-RUN dotnet restore "Services/PaymentService/PaymentService.csproj"
+COPY ["Services/PaymentService/iTutor.PaymentService.csproj", "Services/PaymentService/"]
+COPY ["Common/NeetBee.Common/iTutor.Common.csproj", "Common/NeetBee.Common/"]
+RUN dotnet restore "Services/PaymentService/iTutor.PaymentService.csproj"
 
 COPY . .
-RUN dotnet publish "Services/PaymentService/PaymentService.csproj" \
+RUN dotnet publish "Services/PaymentService/iTutor.PaymentService.csproj" \
     --configuration Release \
     --output /app/publish \
     --no-restore \
@@ -17,4 +17,4 @@ WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=5003
 EXPOSE 5003
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "PaymentService.dll"]
+ENTRYPOINT ["dotnet", "iTutor.PaymentService.dll"]

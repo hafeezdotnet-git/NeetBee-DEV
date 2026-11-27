@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "NEET BEE",
-  "short_name": "NEET BEE",
+  "name": "iTutor",
+  "short_name": "iTutor",
   "description": "Your NEET preparation companion",
   "start_url": "/",
   "scope": "/",

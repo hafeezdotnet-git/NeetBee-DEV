@@ -1,4 +1,4 @@
-@model NeetBee.Web.Models.VoiceQaPage
+@model iTutor.Web.Models.VoiceQaPage
 @{
     ViewData["Title"] = "Voice Q&A";
     Layout = "_DashboardLayout";
@@ -15,7 +15,7 @@
     }
     var progressPercent = Model.TotalPages == 0 ? 0 : Model.Page * 100 / Model.TotalPages;
 
-    var hasPager = !Model.Filter.ShowAll && Model.TotalQuestions > NeetBee.Web.Models.VoiceQaFilter.SizeOptions[0];
+    var hasPager = !Model.Filter.ShowAll && Model.TotalQuestions > iTutor.Web.Models.VoiceQaFilter.SizeOptions[0];
 
     // The pager, shown above and below the questions. "where" ("top" / "bottom") keeps element ids unique.
     async Task Pager(string where)
@@ -69,7 +69,7 @@
                 <label for="vqa-rows-@where">Rows:</label>
                 <span class="vqa-select-wrap">
                     <select id="vqa-rows-@where" class="vqa-rows-select" name="size" data-first="@Model.FirstNumber">
-                        @foreach (var option in NeetBee.Web.Models.VoiceQaFilter.SizeOptions)
+                        @foreach (var option in iTutor.Web.Models.VoiceQaFilter.SizeOptions)
                         {
                             <option value="@option" selected="@(option == Model.PageSize)">@option</option>
                         }
@@ -210,7 +210,7 @@
                 {
                     <input type="hidden" name="all" value="true">
                 }
-                @if (Model.PageSize != NeetBee.Web.Models.VoiceQaFilter.DefaultSize)
+                @if (Model.PageSize != iTutor.Web.Models.VoiceQaFilter.DefaultSize)
                 {
                     <input type="hidden" name="size" value="@Model.PageSize">
                 }

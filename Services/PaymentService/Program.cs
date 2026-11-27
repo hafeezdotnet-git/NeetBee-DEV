@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using PaymentService.Configuration;
-using PaymentService.Data;
-using NeetBee.Common.Logging;
-using NeetBee.Common.Notifications;
-using PaymentService.Payments;
+using iTutor.PaymentService.Configuration;
+using iTutor.PaymentService.Data;
+using iTutor.Common.Logging;
+using iTutor.Common.Notifications;
+using iTutor.PaymentService.Payments;
 using Serilog;
 using Serilog.Context;
 

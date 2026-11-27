@@ -3,12 +3,12 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using NotificationService.Configuration;
-using NotificationService.Notifications;
+using iTutor.NotificationService.Configuration;
+using iTutor.NotificationService.Notifications;
 
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Controllers;
+namespace iTutor.NotificationService.Controllers;
 
 /// <summary>
 /// Sends one notification. Internal endpoint for other NEET BEE services: it needs the shared key in X-Api-Key,

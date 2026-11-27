@@ -75,7 +75,7 @@ curl.exe -s http://localhost:5000/api/auth/me -H "Authorization: Bearer <accessT
 ## Notes and known gaps
 
 - Tests are not written yet (unit and integration tests are required by the spec).
-- Solution file: `backend\NeetBee.sln` contains all three projects. See `CONFIGURATION.md` for every setting.
+- Solution file: `backend\iTutor.sln` contains all three projects. See `CONFIGURATION.md` for every setting.
 - Database schema is created by the SQL script, not EF migrations. Changing the model means changing the script.
 - Refresh tokens are returned in the JSON body. The spec leaves browser storage open. An HttpOnly cookie is the safer choice and needs a decision.
 - The gateway's rate limit is global (100 requests per minute per IP). A stricter limit on login is recommended.

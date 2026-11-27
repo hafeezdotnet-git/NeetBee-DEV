@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace PaymentService.Payments;
+namespace iTutor.PaymentService.Payments;
 
 /// <summary>
 /// Optional fields shared by all payment requests.

@@ -1,4 +1,4 @@
-namespace AuthenticationService.Services;
+namespace iTutor.AuthenticationService.Services;
 
 public static class PasswordPolicy
 {

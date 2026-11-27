@@ -1,4 +1,4 @@
-namespace NeetBee.Web.Models;
+namespace iTutor.Web.Models;
 
 /// <summary>
 /// One multiple-choice question shown on the Voice Q&amp;A page. <see cref="Id"/> is stable;

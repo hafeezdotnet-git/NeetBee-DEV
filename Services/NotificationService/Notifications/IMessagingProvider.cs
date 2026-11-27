@@ -1,6 +1,6 @@
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Notifications;
+namespace iTutor.NotificationService.Notifications;
 
 /// <summary>
 /// An SMS / WhatsApp provider. Selected by "Messaging:Provider" in appsettings.json.

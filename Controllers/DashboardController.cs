@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NeetBee.Web.Models;
-using NeetBee.Web.Services;
+using iTutor.Web.Models;
+using iTutor.Web.Services;
 
-namespace NeetBee.Web.Controllers;
+namespace iTutor.Web.Controllers;
 
 [Authorize]
 public sealed class DashboardController(IStudentProgressService progress, ILogger<DashboardController> logger) : Controller

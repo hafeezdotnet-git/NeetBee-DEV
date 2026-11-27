@@ -1,6 +1,6 @@
 using Serilog;
 
-namespace NeetBee.Web.Logging;
+namespace iTutor.Web.Logging;
 
 /// <summary>
 /// Logging for the web application.

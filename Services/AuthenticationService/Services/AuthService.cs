@@ -5,22 +5,24 @@ using System.Net.Http.Json;
 using System.Net.Mail;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using AuthenticationService.Configuration;
-using AuthenticationService.Data;
-using AuthenticationService.Entities;
-using AuthenticationService.Models;
-using NeetBee.Common.Notifications;
+using iTutor.AuthenticationService.Configuration;
+using iTutor.AuthenticationService.Data;
+using iTutor.AuthenticationService.Entities;
+using iTutor.AuthenticationService.Models;
+using iTutor.Common.Notifications;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace AuthenticationService.Services;
+namespace iTutor.AuthenticationService.Services;
 
 public sealed class AuthService(
     AppDbContext db,
     ITokenService tokens,
     IPasswordHasher<User> passwordHasher,
     IOptions<AuthOptions> options,
+    IConfiguration configuration,
     IHttpClientFactory httpClientFactory,
     INotificationClient notifications,
     ILogger<AuthService> logger) : IAuthService
@@ -38,6 +40,15 @@ public sealed class AuthService(
 
     /// <summary>Wrong guesses allowed per code before it stops working.</summary>
     private const int OtpMaxAttempts = 5;
+
+    /// <summary>Purpose of a sign-in code (the original email-code sign-in).</summary>
+    private const string SignInPurpose = "SignIn";
+
+    /// <summary>Purpose of a password-reset code. Kept apart from sign-in codes so neither can be used for the other.</summary>
+    private const string PasswordResetPurpose = "PasswordReset";
+
+    /// <summary>Purpose of a sign-up code. A sign-up is only completed with a code of this purpose.</summary>
+    private const string RegistrationPurpose = "Register";
 
     private readonly JwtOptions _jwt = options.Value.Jwt;
 
@@ -332,7 +343,7 @@ public sealed class AuthService(
 
         var now = DateTime.UtcNow;
         var lastRequested = await db.EmailOtpCodes
-            .Where(c => c.Email == email)
+            .Where(c => c.Email == email && c.Purpose == SignInPurpose)
             .OrderByDescending(c => c.CreatedAt)
             .Select(c => (DateTime?)c.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -347,7 +358,8 @@ public sealed class AuthService(
         db.EmailOtpCodes.Add(new EmailOtpCode
         {
             Email = email,
-            CodeHash = HashOtp(email, code),
+            Purpose = SignInPurpose,
+            CodeHash = HashOtp(email, code, SignInPurpose),
             CreatedAt = now,
             ExpiresAt = now.AddMinutes(OtpLifetimeMinutes),
             Attempts = 0
@@ -367,7 +379,7 @@ public sealed class AuthService(
         }
 
         logger.LogInformation("Email code sent to {Email}", MaskEmail(email));
-        return new AuthOutcome(AuthStatus.Ok);
+        return new AuthOutcome(AuthStatus.Ok, DevCode: DevCodeFor(code));
     }
 
     /// <summary>
@@ -382,7 +394,7 @@ public sealed class AuthService(
         logger.LogInformation("Email code verification for {Email} from {IpAddress}", MaskEmail(email), ipAddress);
 
         var entry = await db.EmailOtpCodes
-            .Where(c => c.Email == email && c.ConsumedAt == null && c.ExpiresAt > now)
+            .Where(c => c.Email == email && c.Purpose == SignInPurpose && c.ConsumedAt == null && c.ExpiresAt > now)
             .OrderByDescending(c => c.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -400,7 +412,7 @@ public sealed class AuthService(
 
         var matches = CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(entry.CodeHash),
-            Encoding.UTF8.GetBytes(HashOtp(email, code)));
+            Encoding.UTF8.GetBytes(HashOtp(email, code, SignInPurpose)));
 
         if (!matches)
         {
@@ -465,11 +477,324 @@ public sealed class AuthService(
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
-    /// <summary>Keyed hash of a sign-in code. The signing key is the secret, so a leaked table alone cannot be brute-forced.</summary>
-    private string HashOtp(string email, string code) =>
+    /// <summary>
+    /// Emails a password-reset code to an active account. The response is always the same, whether or not the
+    /// address has an account or a code was just sent, so the form cannot be used to find out which emails are registered.
+    /// The code is valid for 10 minutes, can be tried 5 times, and a new one can be requested once every 60 seconds.
+    /// </summary>
+    public async Task<AuthOutcome> RequestPasswordResetAsync(string emailAddress, CancellationToken cancellationToken)
+    {
+        var email = emailAddress.Trim().ToLowerInvariant();
+        logger.LogInformation("Password reset requested for {Email}", MaskEmail(email));
+
+        if (!IsValidEmail(email))
+        {
+            logger.LogWarning("Password reset ignored: address is not valid ({Email})", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.Ok);
+        }
+
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+        if (user is null || !user.IsActive)
+        {
+            logger.LogWarning("Password reset ignored for {Email}: no active account", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.Ok);
+        }
+
+        var now = DateTime.UtcNow;
+        var lastRequested = await db.EmailOtpCodes
+            .Where(c => c.Email == email && c.Purpose == PasswordResetPurpose)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => (DateTime?)c.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (lastRequested is not null && lastRequested > now.AddSeconds(-OtpCooldownSeconds))
+        {
+            logger.LogWarning("Password reset code rate-limited for {Email}", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.Ok);
+        }
+
+        var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+        db.EmailOtpCodes.Add(new EmailOtpCode
+        {
+            Email = email,
+            Purpose = PasswordResetPurpose,
+            CodeHash = HashOtp(email, code, PasswordResetPurpose),
+            CreatedAt = now,
+            ExpiresAt = now.AddMinutes(OtpLifetimeMinutes),
+            Attempts = 0
+        });
+        await db.SaveChangesAsync(cancellationToken);
+
+        var sent = await notifications.SendAsync(
+            NotificationChannel.Email, email, NotificationType.PasswordReset,
+            new NotificationData { Code = code, ExpiresInMinutes = OtpLifetimeMinutes }, cancellationToken);
+
+        if (sent)
+            logger.LogInformation("Password reset code sent to {Email}", MaskEmail(email));
+        else
+            logger.LogWarning("Password reset code could not be sent to {Email}", MaskEmail(email));
+
+        return new AuthOutcome(AuthStatus.Ok, DevCode: DevCodeFor(code));
+    }
+
+    /// <summary>
+    /// Checks an emailed password-reset code, sets the new password and revokes every refresh token for the account,
+    /// so sessions created with the old password stop working. The code works once. The password is never logged.
+    /// </summary>
+    public async Task<AuthOutcome> ResetPasswordAsync(string emailAddress, string code, string newPassword, CancellationToken cancellationToken)
+    {
+        var email = emailAddress.Trim().ToLowerInvariant();
+        var now = DateTime.UtcNow;
+        logger.LogInformation("Password reset attempt for {Email}", MaskEmail(email));
+
+        var passwordError = PasswordPolicy.Validate(newPassword);
+        if (passwordError is not null)
+        {
+            logger.LogWarning("Password reset rejected for {Email}: password policy failed", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.ValidationFailed, Message: passwordError);
+        }
+
+        var entry = await db.EmailOtpCodes
+            .Where(c => c.Email == email && c.Purpose == PasswordResetPurpose && c.ConsumedAt == null && c.ExpiresAt > now)
+            .OrderByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (entry is null || entry.Attempts >= OtpMaxAttempts)
+        {
+            logger.LogWarning("Password reset failed for {Email}: no usable code", MaskEmail(email));
+            return InvalidCode();
+        }
+
+        var matches = CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(entry.CodeHash),
+            Encoding.UTF8.GetBytes(HashOtp(email, code, PasswordResetPurpose)));
+
+        if (!matches)
+        {
+            await db.EmailOtpCodes
+                .Where(c => c.Id == entry.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Attempts, c => c.Attempts + 1), cancellationToken);
+            logger.LogWarning("Password reset code wrong for {Email}: attempt {Attempt} of {Max}", MaskEmail(email), entry.Attempts + 1, OtpMaxAttempts);
+            return InvalidCode();
+        }
+
+        var consumed = await db.EmailOtpCodes
+            .Where(c => c.Id == entry.Id && c.ConsumedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.ConsumedAt, now), cancellationToken);
+
+        if (consumed == 0)
+        {
+            logger.LogWarning("Password reset code for {Email} was already used by a concurrent request", MaskEmail(email));
+            return InvalidCode();
+        }
+
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+        if (user is null || !user.IsActive)
+        {
+            logger.LogWarning("Password reset failed for {Email}: account not found or inactive", MaskEmail(email));
+            return InvalidCode();
+        }
+
+        user.PasswordHash = passwordHasher.HashPassword(user, newPassword);
+        await db.RefreshTokens
+            .Where(r => r.UserId == user.Id && r.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, now), cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Password reset completed for user {UserId}; existing sessions revoked", user.Id);
+        return new AuthOutcome(AuthStatus.Ok);
+    }
+
+    /// <summary>
+    /// Step 1 of sign-up. Checks the details, keeps the sign-up (password hashed) until its code is confirmed,
+    /// and emails a 6-digit code. No account is created here. The same email can only have one pending sign-up.
+    /// </summary>
+    public async Task<AuthOutcome> RequestRegistrationCodeAsync(RegisterRequest request, CancellationToken cancellationToken)
+    {
+        var userName = request.UserName.Trim().ToLowerInvariant();
+        var email = request.Email.Trim().ToLowerInvariant();
+        logger.LogInformation("Sign-up code requested for user {UserName} with email {Email}", userName, MaskEmail(email));
+
+        if (!IsValidEmail(email))
+            return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Email address is not valid.");
+
+        var passwordError = PasswordPolicy.Validate(request.Password);
+        if (passwordError is not null)
+            return new AuthOutcome(AuthStatus.ValidationFailed, Message: passwordError);
+
+        var taken = await db.Users.AnyAsync(u => u.Email == email || u.UserName == userName, cancellationToken);
+        if (taken)
+        {
+            logger.LogWarning("Sign-up rejected for user {UserName}: username or email already exists", userName);
+            return new AuthOutcome(AuthStatus.Conflict, Message: "An account with this email or username already exists.");
+        }
+
+        var now = DateTime.UtcNow;
+        var lastRequested = await db.EmailOtpCodes
+            .Where(c => c.Email == email && c.Purpose == RegistrationPurpose)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => (DateTime?)c.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (lastRequested is not null && lastRequested > now.AddSeconds(-OtpCooldownSeconds))
+        {
+            logger.LogWarning("Sign-up code rate-limited for {Email}", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.RateLimited, Message: "Please wait a minute before requesting another code.");
+        }
+
+        // Keep only the latest sign-up for this address. The password is stored as a hash.
+        var pendingHash = passwordHasher.HashPassword(new User { UserName = userName, Email = email }, request.Password);
+        await db.PendingRegistrations.Where(p => p.Email == email).ExecuteDeleteAsync(cancellationToken);
+        db.PendingRegistrations.Add(new PendingRegistration
+        {
+            UserName = userName,
+            Email = email,
+            PasswordHash = pendingHash,
+            CreatedAt = now,
+            ExpiresAt = now.AddMinutes(OtpLifetimeMinutes)
+        });
+
+        var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+        db.EmailOtpCodes.Add(new EmailOtpCode
+        {
+            Email = email,
+            Purpose = RegistrationPurpose,
+            CodeHash = HashOtp(email, code, RegistrationPurpose),
+            CreatedAt = now,
+            ExpiresAt = now.AddMinutes(OtpLifetimeMinutes),
+            Attempts = 0
+        });
+        await db.SaveChangesAsync(cancellationToken);
+
+        var sent = await notifications.SendAsync(
+            NotificationChannel.Email, email, NotificationType.RegistrationCode,
+            new NotificationData { Code = code, ExpiresInMinutes = OtpLifetimeMinutes }, cancellationToken);
+
+        if (!sent)
+        {
+            logger.LogWarning("Sign-up code could not be sent to {Email}", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.Invalid, Message: "The code could not be sent. Please try again later.");
+        }
+
+        logger.LogInformation("Sign-up code sent to {Email}", MaskEmail(email));
+        return new AuthOutcome(AuthStatus.Ok, DevCode: DevCodeFor(code));
+    }
+
+    /// <summary>
+    /// Step 2 of sign-up. Checks the emailed code, then creates the account from the pending sign-up and signs the user in.
+    /// The code is never logged.
+    /// </summary>
+    public async Task<AuthOutcome> VerifyRegistrationAsync(string emailAddress, string code, string? ipAddress, CancellationToken cancellationToken)
+    {
+        var email = emailAddress.Trim().ToLowerInvariant();
+        var now = DateTime.UtcNow;
+        logger.LogInformation("Sign-up verification for {Email} from {IpAddress}", MaskEmail(email), ipAddress);
+
+        var pending = await db.PendingRegistrations
+            .FirstOrDefaultAsync(p => p.Email == email && p.ExpiresAt > now, cancellationToken);
+        if (pending is null)
+        {
+            logger.LogWarning("Sign-up verification failed for {Email}: no pending sign-up", MaskEmail(email));
+            return InvalidCode();
+        }
+
+        var failure = await ConsumeOtpAsync(email, RegistrationPurpose, code, now, cancellationToken);
+        if (failure is not null)
+            return failure;
+
+        // The name or address may have been taken while the code was being checked.
+        if (await db.Users.AnyAsync(u => u.Email == email || u.UserName == pending.UserName, cancellationToken))
+        {
+            await db.PendingRegistrations.Where(p => p.Id == pending.Id).ExecuteDeleteAsync(cancellationToken);
+            logger.LogWarning("Sign-up for {Email} rejected: account now exists", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.Conflict, Message: "An account with this email or username already exists.");
+        }
+
+        var user = new User
+        {
+            UserName = pending.UserName,
+            Email = email,
+            PasswordHash = pending.PasswordHash,
+            IsActive = true,
+            CreatedAt = now
+        };
+        db.Users.Add(user);
+        db.PendingRegistrations.Remove(pending);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            logger.LogWarning(ex, "Sign-up for {Email} lost a race with a duplicate account", MaskEmail(email));
+            return new AuthOutcome(AuthStatus.Conflict, Message: "Sign-up could not complete. Please try again.");
+        }
+
+        var rawRefresh = tokens.CreateRefreshToken();
+        AddRefreshToken(user.Id, Guid.NewGuid(), TokenHasher.Hash(rawRefresh), ipAddress, now);
+        await db.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Account created for UserId {UserId} after email verification", user.Id);
+        return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
+    }
+
+    /// <summary>
+    /// Checks a one-time code for one purpose and marks it used. Returns null when the code is right; otherwise the
+    /// failure to report. Wrong guesses count toward the attempt limit. The code itself is never logged.
+    /// </summary>
+    private async Task<AuthOutcome?> ConsumeOtpAsync(string email, string purpose, string code, DateTime now, CancellationToken cancellationToken)
+    {
+        var entry = await db.EmailOtpCodes
+            .Where(c => c.Email == email && c.Purpose == purpose && c.ConsumedAt == null && c.ExpiresAt > now)
+            .OrderByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (entry is null || entry.Attempts >= OtpMaxAttempts)
+        {
+            logger.LogWarning("Code check failed for {Email} ({Purpose}): no usable code", MaskEmail(email), purpose);
+            return InvalidCode();
+        }
+
+        var matches = CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(entry.CodeHash),
+            Encoding.UTF8.GetBytes(HashOtp(email, code, purpose)));
+
+        if (!matches)
+        {
+            await db.EmailOtpCodes
+                .Where(c => c.Id == entry.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Attempts, c => c.Attempts + 1), cancellationToken);
+            logger.LogWarning("Code wrong for {Email} ({Purpose}): attempt {Attempt} of {Max}", MaskEmail(email), purpose, entry.Attempts + 1, OtpMaxAttempts);
+            return InvalidCode();
+        }
+
+        var consumed = await db.EmailOtpCodes
+            .Where(c => c.Id == entry.Id && c.ConsumedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.ConsumedAt, now), cancellationToken);
+
+        return consumed == 0 ? InvalidCode() : null;
+    }
+
+    /// <summary>The emailed code, returned to the caller only when developer testing is switched on. Otherwise null.</summary>
+    /// <summary>
+    /// Developer testing only. The code is returned only when SHOW_OTP_IN_UI is YES or Y.
+    /// </summary>
+    private string? DevCodeFor(string code) =>
+        IsYes(configuration["SHOW_OTP_IN_UI"]) ? code : null;
+
+    private static bool IsYes(string? value) =>
+        value?.Trim().ToUpperInvariant() is "YES" or "Y";
+
+    /// <summary>
+    /// Keyed hash of a one-time code. The signing key is the secret, so a leaked table alone cannot be brute-forced.
+    /// The purpose is part of the hashed text, so a code issued for one purpose never verifies for the other.
+    /// Sign-in codes keep their original text, so codes already in the table still verify.
+    /// </summary>
+    private string HashOtp(string email, string code, string purpose) =>
         Convert.ToHexString(HMACSHA256.HashData(
             Encoding.UTF8.GetBytes(_jwt.SigningKey),
-            Encoding.UTF8.GetBytes($"{email}:{code}")));
+            Encoding.UTF8.GetBytes(purpose == SignInPurpose ? $"{email}:{code}" : $"{purpose}:{email}:{code}")));
 
     private static AuthOutcome InvalidCode() =>
         new(AuthStatus.Invalid, Message: "The code is incorrect or has expired. Request a new code.");

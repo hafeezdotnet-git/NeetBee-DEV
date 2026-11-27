@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
-using NeetBee.Web.Models;
+using iTutor.TutorialService.Models;
 
-namespace NeetBee.Web.Services;
+namespace iTutor.TutorialService.Services;
 
 /// <summary>Supplies the questions read aloud on the Voice Q&amp;A page.</summary>
 public interface IVoiceQuestionService

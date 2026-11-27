@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>AuthenticationService</RootNamespace>
+    <RootNamespace>iTutor.AuthenticationService</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <!-- Shared logging setup and NotificationService contract/client. -->
-    <ProjectReference Include="..\..\Common\NeetBee.Common\NeetBee.Common.csproj" />
+    <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
   </ItemGroup>
 
 </Project>

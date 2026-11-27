@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 [Application]
 public class MainApplication : MauiApplication

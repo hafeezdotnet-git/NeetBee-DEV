@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
-using NotificationService.Email;
+using iTutor.NotificationService.Email;
 
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Notifications;
+namespace iTutor.NotificationService.Notifications;
 
 /// <summary>Default <see cref="INotificationService"/>: renders the template and hands it to email or the messaging provider.</summary>
 public sealed partial class NotificationDispatcher(

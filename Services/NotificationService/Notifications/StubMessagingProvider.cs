@@ -1,6 +1,6 @@
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Notifications;
+namespace iTutor.NotificationService.Notifications;
 
 /// <summary>
 /// Used when no SMS / WhatsApp provider is configured (Messaging:Provider = "Stub"). Sends nothing.

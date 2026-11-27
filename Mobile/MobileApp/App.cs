@@ -1,4 +1,4 @@
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 public class App : Application
 {

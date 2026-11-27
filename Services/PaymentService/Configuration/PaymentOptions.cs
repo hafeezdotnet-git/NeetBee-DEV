@@ -1,4 +1,4 @@
-namespace PaymentService.Configuration;
+namespace iTutor.PaymentService.Configuration;
 
 /// <summary>
 /// Payment settings ("Payments" section). Gateway secrets (Payments:Razorpay:KeySecret) go in an environment

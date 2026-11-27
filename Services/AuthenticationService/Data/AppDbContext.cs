@@ -1,7 +1,7 @@
-using AuthenticationService.Entities;
+using iTutor.AuthenticationService.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AuthenticationService.Data;
+namespace iTutor.AuthenticationService.Data;
 
 /// <summary>
 /// Maps to the tables created by Database/001_create_neet_bee.sql.
@@ -14,6 +14,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<EmailOtpCode> EmailOtpCodes => Set<EmailOtpCode>();
+
+    public DbSet<PendingRegistration> PendingRegistrations => Set<PendingRegistration>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,11 +36,24 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.ToTable("EmailOtpCodes");
             e.HasKey(c => c.Id);
             e.Property(c => c.Email).HasMaxLength(256).IsRequired();
+            e.Property(c => c.Purpose).HasMaxLength(16).IsRequired();
             e.Property(c => c.CodeHash).HasColumnType("char(64)").IsRequired();
             e.Property(c => c.CreatedAt).HasColumnType("datetime2(7)");
             e.Property(c => c.ExpiresAt).HasColumnType("datetime2(7)");
             e.Property(c => c.ConsumedAt).HasColumnType("datetime2(7)");
             e.HasIndex(c => new { c.Email, c.CreatedAt });
+        });
+
+        modelBuilder.Entity<PendingRegistration>(e =>
+        {
+            e.ToTable("PendingRegistrations");
+            e.HasKey(p => p.Id);
+            e.Property(p => p.UserName).HasMaxLength(64).IsRequired();
+            e.Property(p => p.Email).HasMaxLength(256).IsRequired();
+            e.Property(p => p.PasswordHash).HasMaxLength(512).IsRequired();
+            e.Property(p => p.CreatedAt).HasColumnType("datetime2(7)");
+            e.Property(p => p.ExpiresAt).HasColumnType("datetime2(7)");
+            e.HasIndex(p => p.Email).IsUnique();
         });
 
         modelBuilder.Entity<RefreshToken>(e =>

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Primitives;
 
-namespace NeetBee.Web;
+namespace iTutor.Web;
 
 /// <summary>
 /// Serves only the public parts of the NEET BEE static site. Everything else under the site root

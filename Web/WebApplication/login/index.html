@@ -113,6 +113,16 @@
     .footer-note { margin-top: 18px; text-align: center; font-size: 13px; color: var(--muted); }
     .footer-note a { color: var(--accent-dark); font-weight: 700; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .field-head label { margin: 0; }
+    .forgot-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; }
+    .forgot-icon { width: 16px; height: 16px; flex: 0 0 auto; }
+    .captcha-block > label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+    .captcha-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .captcha-image { width: 160px; height: 50px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; object-fit: contain; }
+    .captcha-refresh { background: none; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent-dark); cursor: pointer; }
+    .captcha-refresh:disabled { opacity: .6; cursor: progress; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
@@ -132,8 +142,14 @@
         <span id="username-error" class="field-error" role="alert"></span>
       </label>
 
-      <label for="password">
-        Password
+      <div class="field">
+        <div class="field-head">
+          <label for="password">Password</label>
+          <a class="forgot-link" id="forgot-link" href="/Account/ForgotPassword">
+            <svg class="forgot-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="M17 6l3 3"/><path d="M14 9l2 2"/></svg>
+            Forgot password?
+          </a>
+        </div>
         <span class="field-wrap">
           <input id="password" name="password" type="password" autocomplete="current-password"
                  placeholder="Enter your password" required minlength="8" maxlength="128"
@@ -142,7 +158,18 @@
                   aria-pressed="false">Show</button>
         </span>
         <span id="password-error" class="field-error" role="alert"></span>
-      </label>
+      </div>
+
+      <div class="field captcha-block">
+        <label for="captcha-answer">Security check</label>
+        <div class="captcha-row">
+          <img id="captcha-image" class="captcha-image" alt="Security check image" width="160" height="50">
+          <button type="button" class="captcha-refresh" id="captcha-refresh" aria-label="Load a new security check">New code</button>
+        </div>
+        <input id="captcha-answer" name="captchaAnswer" type="text" autocomplete="off" maxlength="16"
+               placeholder="Type the characters you see" required aria-describedby="captcha-error">
+        <span id="captcha-error" class="field-error" role="alert"></span>
+      </div>
 
       <div class="row">
         <label class="inline"><input type="checkbox" id="remember" name="remember"> Keep me signed in</label>
@@ -164,6 +191,7 @@
       // Gateway route for login (spec section 4).
       var API_BASE = "http://localhost:5000";
       var LOGIN_URL = API_BASE + "/api/auth/login";
+      var CAPTCHA_URL = API_BASE + "/api/auth/captcha";
       var REQUEST_TIMEOUT_MS = 15000;
       var MIN_PASSWORD_LENGTH = 8;
       var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -177,7 +205,12 @@
       var submitBtn = document.getElementById("submit-btn");
       var statusEl = document.getElementById("status");
       var pwToggle = document.getElementById("pw-toggle");
+      var captchaImg = document.getElementById("captcha-image");
+      var captchaInput = document.getElementById("captcha-answer");
+      var captchaRefresh = document.getElementById("captcha-refresh");
+      var captchaErr = document.getElementById("captcha-error");
       var busy = false;
+      var captchaId = null;
 
       // Access token is kept in memory only. It is never written to storage or logs.
       var session = { accessToken: null, expiresAt: 0 };
@@ -216,6 +249,7 @@
         submitBtn.textContent = state ? "Signing in…" : "Sign in";
         userInput.disabled = state;
         passInput.disabled = state;
+        captchaInput.disabled = state;
       }
 
       function messageForStatus(code) {
@@ -228,14 +262,14 @@
         return "Sign-in failed. Please try again.";
       }
 
-      async function login(username, password) {
+      async function login(username, password, captchaAnswer) {
         var controller = new AbortController();
         var timer = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
         try {
           var res = await fetch(LOGIN_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ username: username, password: password }),
+            body: JSON.stringify({ username: username, password: password, captchaId: captchaId, captchaAnswer: captchaAnswer }),
             credentials: "omit",
             cache: "no-store",
             signal: controller.signal
@@ -268,6 +302,43 @@
         }
       }
 
+      function validateCaptcha() {
+        var v = captchaInput.value.trim();
+        var msg = "";
+        if (!captchaId) msg = "The security check is still loading. Please wait.";
+        else if (!v) msg = "Please type the characters you see.";
+        setFieldError(captchaInput, captchaErr, msg);
+        return !msg;
+      }
+
+      // Loads a new single-use CAPTCHA. Called on start and after every attempt.
+      async function loadCaptcha() {
+        captchaId = null;
+        captchaInput.value = "";
+        captchaRefresh.disabled = true;
+        try {
+          var res = await fetch(CAPTCHA_URL, {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            credentials: "omit",
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("captcha status " + res.status);
+          var data = await res.json();
+          var image = data.imageData || data.image || "";
+          if (!data.id || !image) throw new Error("captcha payload");
+          captchaId = data.id;
+          captchaImg.src = image.indexOf("data:") === 0 ? image : "data:image/png;base64," + image;
+        } catch (err) {
+          setStatus("Could not load the security check. Please try again.", "error");
+        } finally {
+          captchaRefresh.disabled = false;
+        }
+      }
+
+      captchaRefresh.addEventListener("click", loadCaptcha);
+      captchaInput.addEventListener("input", function () { if (captchaErr.textContent) validateCaptcha(); });
+
       userInput.addEventListener("blur", validateUsername);
       passInput.addEventListener("blur", validatePassword);
       userInput.addEventListener("input", function () { if (userErr.textContent) validateUsername(); });
@@ -280,6 +351,8 @@
         pwToggle.setAttribute("aria-pressed", String(show));
       });
 
+      loadCaptcha();
+
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
         if (busy) return;
@@ -287,16 +360,18 @@
 
         var okUser = validateUsername();
         var okPass = validatePassword();
-        if (!okUser || !okPass) {
-          (okUser ? passInput : userInput).focus();
+        var okCaptcha = validateCaptcha();
+        if (!okUser || !okPass || !okCaptcha) {
+          (!okUser ? userInput : !okPass ? passInput : captchaInput).focus();
           return;
         }
 
         setBusy(true);
         try {
-          await login(userInput.value.trim(), passInput.value);
+          await login(userInput.value.trim(), passInput.value, captchaInput.value.trim());
         } finally {
           setBusy(false);
+          loadCaptcha(); // single-use: a new challenge is needed for the next attempt
         }
       });
     })();

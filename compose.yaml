@@ -61,6 +61,22 @@ services:
     networks:
       - neetbee-network
 
+  tutorial:
+    image: neetbee/tutorial-service:latest
+    build:
+      context: .
+      dockerfile: Services/TutorialService/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Authentication__Jwt__SigningKey: ${AUTHENTICATION_JWT_SIGNING_KEY:?Set AUTHENTICATION_JWT_SIGNING_KEY in .env}
+      ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
+      Speech__Azure__Key: ${SPEECH_AZURE_KEY:-}
+      Speech__Azure__Region: ${SPEECH_AZURE_REGION:-}
+    depends_on:
+      - neetbee-sqlserver
+    networks:
+      - neetbee-network
+
   gateway:
     image: neetbee/api-gateway:latest
     build:
@@ -72,12 +88,14 @@ services:
       ReverseProxy__Clusters__authentication__Destinations__primary__Address: http://authentication:5001/
       ReverseProxy__Clusters__notification__Destinations__primary__Address: http://notification:5002/
       ReverseProxy__Clusters__payment__Destinations__primary__Address: http://payment:5003/
+      ReverseProxy__Clusters__tutorial__Destinations__primary__Address: http://tutorial:5004/
     ports:
       - "5000:5000"
     depends_on:
       - authentication
       - notification
       - payment
+      - tutorial
     networks:
       - neetbee-network
 

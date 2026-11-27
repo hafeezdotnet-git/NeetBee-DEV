@@ -4,9 +4,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Caching.Memory;
-using NeetBee.Web.Models;
+using iTutor.TutorialService.Models;
 
-namespace NeetBee.Web.Services;
+namespace iTutor.TutorialService.Services;
 
 /// <summary>
 /// Text to speech through the Azure AI Speech REST API (no SDK package needed).

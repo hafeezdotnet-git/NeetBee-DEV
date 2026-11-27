@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AuthenticationService.CaptchaService;
+namespace iTutor.AuthenticationService.CaptchaService;
 
 [ApiController]
 [Route("api/auth/captcha")]

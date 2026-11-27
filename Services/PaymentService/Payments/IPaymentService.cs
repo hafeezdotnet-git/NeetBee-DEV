@@ -1,4 +1,4 @@
-namespace PaymentService.Payments;
+namespace iTutor.PaymentService.Payments;
 
 /// <summary>
 /// Takes payments through the configured <see cref="IPaymentGateway"/>, records every attempt in

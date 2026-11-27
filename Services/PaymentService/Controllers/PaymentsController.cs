@@ -1,10 +1,10 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using PaymentService.Payments;
+using iTutor.PaymentService.Payments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace PaymentService.Controllers;
+namespace iTutor.PaymentService.Controllers;
 
 /// <summary>
 /// Payments for the signed-in user. Every endpoint needs a valid access token; the user is taken from the token,

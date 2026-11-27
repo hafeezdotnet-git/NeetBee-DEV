@@ -1,4 +1,4 @@
-namespace NeetBee.Web.Services;
+namespace iTutor.Web.Services;
 
 /// <summary>
 /// Adds the current web request's correlation ID to every call the web app makes to the gateway.

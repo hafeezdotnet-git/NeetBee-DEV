@@ -17,6 +17,14 @@
     <div class="tools">
         <input id="site-search" class="site-search" type="search" placeholder="Search NEET BEE..." aria-label="Search" hidden>
         <button class="search-trigger" type="button" aria-label="Search" aria-expanded="false" aria-controls="site-search">⌕</button>
+        <div class="app-qr-menu-wrap">
+            <button class="app-qr-trigger" type="button" data-app-qr-toggle aria-label="Show app download QR code" title="Download the NEET BEE app" aria-expanded="false" aria-controls="nb-app-qr-menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm5 0h2m-7 5h2m3-2v4m2-3h1"/></svg>
+            </button>
+            <div class="app-qr-menu" id="nb-app-qr-menu" hidden>
+                <img src="/img/app-download-card.png" alt="Download the app: scan the QR code or get it on Google Play or the App Store" width="201" height="295">
+            </div>
+        </div>
         <button class="theme-toggle" type="button" aria-label="Toggle theme">☼ ◉</button>
         <a class="btn login" asp-controller="Account" asp-action="Login">Login</a>
         <a class="btn signup" asp-controller="Account" asp-action="Register">Sign Up</a>

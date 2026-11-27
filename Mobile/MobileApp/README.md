@@ -46,7 +46,7 @@ The app refuses to start if `StartUrl` is missing or not an `http`/`https` addre
 From the repository root:
 
 ```bash
-dotnet build Mobile/MobileApp/NeetBee.Mobile.csproj -f net11.0-android -t:Run
+dotnet build Mobile/MobileApp/iTutor.Mobile.csproj -f net11.0-android -t:Run
 ```
 
 This builds, installs and starts the app on the running emulator or connected phone.
@@ -55,7 +55,7 @@ In Visual Studio, set **NeetBee.Mobile** as the startup project, pick an Android
 To make an APK/AAB for testing or the Play Store:
 
 ```bash
-dotnet publish Mobile/MobileApp/NeetBee.Mobile.csproj -f net11.0-android -c Release
+dotnet publish Mobile/MobileApp/iTutor.Mobile.csproj -f net11.0-android -c Release
 ```
 
 ## Run on iOS
@@ -63,7 +63,7 @@ dotnet publish Mobile/MobileApp/NeetBee.Mobile.csproj -f net11.0-android -c Rele
 On a Mac with Xcode installed:
 
 ```bash
-dotnet build Mobile/MobileApp/NeetBee.Mobile.csproj -f net11.0-ios -t:Run
+dotnet build Mobile/MobileApp/iTutor.Mobile.csproj -f net11.0-ios -t:Run
 ```
 
 This starts the iOS Simulator. Running on a real iPhone or publishing to the App Store needs an Apple Developer account and signing set up (`CodesignKey` / `CodesignProvision`).
@@ -83,6 +83,6 @@ Store-ready builds need signing secrets added to the workflow later: an Android 
 
 ## Notes
 
-- The app ID is `com.neetbee.mobile` (`ApplicationId` in `NeetBee.Mobile.csproj`). Choose the final ID before the first store upload; it cannot be changed afterwards.
+- The app ID is `com.neetbee.mobile` (`ApplicationId` in `iTutor.Mobile.csproj`). Choose the final ID before the first store upload; it cannot be changed afterwards.
 - **Google sign-in**: Google blocks its sign-in page inside embedded WebViews ("disallowed_useragent"), so "Login with Gmail" will not work in the app as is. Email/password login is unaffected. Fixing this needs native sign-in (for example `WebAuthenticator`) and is not part of this shell.
-- The website workflows in `.github/workflows/` build `Web/WebApplication/WebApplication.csproj` directly, so this project does not affect them.
+- The website workflows in `.github/workflows/` build `Web/WebApplication/iTutor.WebApplication.csproj` directly, so this project does not affect them.

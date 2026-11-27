@@ -1,6 +1,6 @@
 # NEET BEE: configuration reference
 
-Solution: `NeetBee.sln` at the repository root.
+Solution: `iTutor.sln` at the repository root.
 
 Folder layout (each folder is also a solution folder in Visual Studio):
 
@@ -188,7 +188,7 @@ Manual commands:
 
 ```powershell
 cd "D:\Github\NEET-Bee\NeetBee-DEV"
-dotnet build NeetBee.sln
+dotnet build iTutor.sln
 dotnet run --project Services\NotificationService
 dotnet run --project Services\AuthenticationService
 dotnet run --project Services\PaymentService

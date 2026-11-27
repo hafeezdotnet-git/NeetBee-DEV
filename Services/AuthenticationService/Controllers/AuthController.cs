@@ -1,14 +1,14 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using AuthenticationService.Configuration;
-using AuthenticationService.CaptchaService;
-using AuthenticationService.Models;
-using AuthenticationService.Services;
+using iTutor.AuthenticationService.Configuration;
+using iTutor.AuthenticationService.CaptchaService;
+using iTutor.AuthenticationService.Models;
+using iTutor.AuthenticationService.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
-namespace AuthenticationService.Controllers;
+namespace iTutor.AuthenticationService.Controllers;
 
 [ApiController]
 [Route("api/auth")]
@@ -98,12 +98,15 @@ public sealed class AuthController(IAuthService auth, CaptchaValidator captcha, 
         if (!options.Value.IsTokenBased)
             return LegacyModeUnavailable();
 
+        if (!captcha.ValidateAndConsume(request.CaptchaId, request.CaptchaAnswer))
+            return Problem(detail: "The CAPTCHA is incorrect or expired. Please try again.", statusCode: StatusCodes.Status400BadRequest, title: "CAPTCHA verification failed");
+
         var outcome = await auth.RequestEmailCodeAsync(request.Email, cancellationToken);
         logger.LogInformation("POST api/auth/otp/request finished with status {Status}", outcome.Status);
 
         return outcome.Status switch
         {
-            AuthStatus.Ok => Accepted(),
+            AuthStatus.Ok => outcome.DevCode is null ? Accepted() : Accepted(new { devCode = outcome.DevCode }),
             AuthStatus.RateLimited => Problem(detail: outcome.Message, statusCode: StatusCodes.Status429TooManyRequests, title: "Please wait"),
             _ => Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Code not sent")
         };
@@ -162,6 +165,108 @@ public sealed class AuthController(IAuthService auth, CaptchaValidator captcha, 
         return outcome.Status == AuthStatus.Conflict
             ? Problem(detail: outcome.Message, statusCode: StatusCodes.Status409Conflict, title: "Google sign-in failed")
             : Problem(detail: outcome.Message, statusCode: StatusCodes.Status401Unauthorized, title: "Google sign-in failed");
+    }
+
+    /// <summary>
+    /// Emails a password-reset code. Needs a solved CAPTCHA, which stops automated requests. Always returns 202,
+    /// so the response does not reveal whether the address has an account.
+    /// </summary>
+    [HttpPost("password/forgot")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("POST api/auth/password/forgot from {IpAddress}", ClientIp);
+
+        if (!options.Value.IsTokenBased)
+            return LegacyModeUnavailable();
+
+        if (!captcha.ValidateAndConsume(request.CaptchaId, request.CaptchaAnswer))
+            return Problem(detail: "The CAPTCHA is incorrect or expired. Please try again.", statusCode: StatusCodes.Status400BadRequest, title: "CAPTCHA verification failed");
+
+        var outcome = await auth.RequestPasswordResetAsync(request.Email, cancellationToken);
+        return outcome.DevCode is null ? Accepted() : Accepted(new { devCode = outcome.DevCode });
+    }
+
+    /// <summary>
+    /// Checks an emailed password-reset code and sets the new password. Signs the account out everywhere.
+    /// The code and the password are never logged.
+    /// </summary>
+    [HttpPost("password/reset")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("POST api/auth/password/reset from {IpAddress}", ClientIp);
+
+        if (!options.Value.IsTokenBased)
+            return LegacyModeUnavailable();
+
+        var outcome = await auth.ResetPasswordAsync(request.Email, request.Code, request.NewPassword, cancellationToken);
+        logger.LogInformation("POST api/auth/password/reset finished with status {Status}", outcome.Status);
+
+        return outcome.Status == AuthStatus.Ok
+            ? NoContent()
+            : Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Password not changed");
+    }
+
+    /// <summary>
+    /// Step 1 of sign-up: checks the details and emails a 6-digit code. No account is created until the code is confirmed.
+    /// </summary>
+    [HttpPost("register/request")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> RequestRegistrationCode([FromBody] RegisterRequest request, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("POST api/auth/register/request from {IpAddress}", ClientIp);
+
+        if (!options.Value.IsTokenBased)
+            return LegacyModeUnavailable();
+
+        if (!captcha.ValidateAndConsume(request.CaptchaId, request.CaptchaAnswer))
+            return Problem(detail: "The CAPTCHA is incorrect or expired. Please try again.", statusCode: StatusCodes.Status400BadRequest, title: "CAPTCHA verification failed");
+
+        var outcome = await auth.RequestRegistrationCodeAsync(request, cancellationToken);
+        logger.LogInformation("POST api/auth/register/request finished with status {Status}", outcome.Status);
+
+        return outcome.Status switch
+        {
+            AuthStatus.Ok => outcome.DevCode is null ? Accepted() : Accepted(new { devCode = outcome.DevCode }),
+            AuthStatus.Conflict => Problem(detail: outcome.Message, statusCode: StatusCodes.Status409Conflict, title: "Account already exists"),
+            AuthStatus.RateLimited => Problem(detail: outcome.Message, statusCode: StatusCodes.Status429TooManyRequests, title: "Please wait"),
+            _ => Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Code not sent")
+        };
+    }
+
+    /// <summary>
+    /// Step 2 of sign-up: checks the emailed code, creates the account and signs the user in. The code is never logged.
+    /// </summary>
+    [HttpPost("register/verify")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> VerifyRegistration([FromBody] VerifyCodeRequest request, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("POST api/auth/register/verify from {IpAddress}", ClientIp);
+
+        if (!options.Value.IsTokenBased)
+            return LegacyModeUnavailable();
+
+        var outcome = await auth.VerifyRegistrationAsync(request.Email, request.Code, ClientIp, cancellationToken);
+        logger.LogInformation("POST api/auth/register/verify finished with status {Status}", outcome.Status);
+
+        if (outcome.Tokens is { } tokens)
+            return Ok(tokens);
+
+        return outcome.Status == AuthStatus.Conflict
+            ? Problem(detail: outcome.Message, statusCode: StatusCodes.Status409Conflict, title: "Sign-up failed")
+            : Problem(detail: outcome.Message, statusCode: StatusCodes.Status401Unauthorized, title: "Sign-up failed");
     }
 
     /// <summary>Revokes the refresh token's family. Always returns 204 for well-formed requests.</summary>

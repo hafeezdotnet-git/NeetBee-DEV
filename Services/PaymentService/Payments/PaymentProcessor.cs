@@ -1,11 +1,11 @@
-using PaymentService.Configuration;
-using PaymentService.Data;
-using PaymentService.Entities;
-using NeetBee.Common.Notifications;
+using iTutor.PaymentService.Configuration;
+using iTutor.PaymentService.Data;
+using iTutor.PaymentService.Entities;
+using iTutor.Common.Notifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace PaymentService.Payments;
+namespace iTutor.PaymentService.Payments;
 
 /// <summary>Thrown for a payment request the service will not send to the gateway (bad amount, unknown user).</summary>
 public sealed class PaymentRejectedException(string message) : Exception(message);

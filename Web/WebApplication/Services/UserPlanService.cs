@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Caching.Memory;
 
-namespace NeetBee.Web.Services;
+namespace iTutor.Web.Services;
 
 /// <summary>Tells whether the signed-in user has a paid Premium (or higher) plan.</summary>
 public interface IUserPlanService

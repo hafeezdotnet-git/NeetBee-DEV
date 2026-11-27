@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using PaymentService.Entities;
+using iTutor.PaymentService.Entities;
 
-namespace PaymentService.Data;
+namespace iTutor.PaymentService.Data;
 
 /// <summary>
 /// Maps dbo.PaymentTransactions (Database/008_create_payment_transactions.sql) and a read-only view of dbo.Users.

@@ -2,87 +2,146 @@
     ViewData["Title"] = "Plans and Pricing";
     Layout = "_DashboardLayout";
 
-    // Plan data for the NEET 2027 rate card. Each card is rendered from this list so the markup is not repeated.
     var plans = new[]
     {
-        new
-        {
-            Key = "starter", Name = "Starter", Sub = "Limited access", Featured = false, Badge = (string?)null,
-            OldPrice = "₹99", Price = "₹49",
-            Icon = "<path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 19V5\"/>",
-            Features = new[] { "Last 3 years of MCQs", "Sample chapters", "Audio for selected Q&A", "AI bot: 10 queries a day" }
-        },
-        new
-        {
-            Key = "premium", Name = "Premium", Sub = "Complete preparation", Featured = true, Badge = (string?)"MOST POPULAR",
-            OldPrice = "₹499", Price = "₹299",
-            Icon = "<path d=\"M7 3c0 6 10 6 10 12s-10 6-10 6\"/><path d=\"M17 3c0 6-10 6-10 12s10 6 10 6\"/><path d=\"M9 7h6M9 17h6\"/>",
-            Features = new[] { "All 10 years of MCQs", "Full subject-wise text", "Audio for all Q&A", "AI bot: 100 queries a day" }
-        },
-        new
-        {
-            Key = "advance", Name = "Advance", Sub = "Everything, unlimited", Featured = true, Badge = (string?)null,
-            OldPrice = "₹999", Price = "₹499",
-            Icon = "<path d=\"M6 3v6a4 4 0 0 0 8 0V3\"/><path d=\"M10 13v3a4 4 0 0 0 8 0v-1\"/><circle cx=\"18\" cy=\"12\" r=\"2\"/>",
-            Features = new[] { "Everything in Premium", "Unlimited AI doubt solving", "Mock tests and analytics", "Offline downloads, priority support" }
-        }
+        new { Key = "starter", Name = "Starter", Sub = "Limited access", OldPrice = "₹99", Price = "₹49", Featured = false,
+            Features = new[] { "Last 3 years of MCQs", "Sample chapters", "Audio for selected Q&A", "AI bot: 10 queries a day" } },
+        new { Key = "premium", Name = "Premium", Sub = "Complete preparation", OldPrice = "₹499", Price = "₹299", Featured = true,
+            Features = new[] { "All 10 years of MCQs", "Full subject-wise text", "Audio for all Q&A", "AI bot: 100 queries a day" } },
+        new { Key = "advance", Name = "Advance", Sub = "Everything, unlimited", OldPrice = "₹999", Price = "₹499", Featured = false,
+            Features = new[] { "Everything in Premium", "Unlimited AI doubt solving", "Mock tests and analytics", "Offline downloads, priority support" } }
     };
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-pricing.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-pricing.css?v=6">
 }
 
-<section class="page-hero nb-pricing-hero">
-    <span class="eyebrow">NEET 2027 PLANS</span>
-    <h1 id="nb-pricing-title">Choose your <em>plan</em></h1>
-    <p>10 years of MCQs, subject-wise text, audio Q&amp;A and an AI doubt bot. One payment, valid till the NEET 2027 exam.</p>
-</section>
+<div class="nb-pricing-page" role="region" aria-labelledby="nb-pricing-title">
+    <section class="nb-pricing-hero">
+        <div class="nb-pricing-hero-copy">
+            <span class="nb-pricing-tag">NEET 2027 PLANS</span>
+            <h1 id="nb-pricing-title">Choose your <em>plan</em></h1>
+            <p>10 years of MCQs, subject-wise text, audio Q&amp;A and an AI doubt bot. One payment, valid till the NEET 2027 exam.</p>
+            <ul class="nb-pricing-benefits" aria-label="Included learning features">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg><span>MCQs &amp;<br>Text Content</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13H2v5h4v-7H3m18 2h1v5h-4v-7h3M6 18a6 6 0 0 0 6 4h2"/></svg><span>Audio<br>Q&amp;A</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8 5 5m11 3 3-3M5 12h14M8 17h8M9 21h6"/><rect x="4" y="8" width="16" height="11" rx="3"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg><span>AI Doubt<br>Bot</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3h4v15H4V6h4zM8 13l3 3 5-6"/></svg><span>Mock Tests<br>&amp; Analytics</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v4h16v-4"/><path d="M5 11a7 7 0 0 1 13-3"/></svg><span>Offline<br>Downloads</span></li>
+            </ul>
+        </div>
+        <img class="nb-pricing-hero-art" src="/img/register-students.png" alt="NEET students studying together" width="1669" height="1024">
+    </section>
 
-<section class="content">
-<div class="nb-pricing" role="region" aria-labelledby="nb-pricing-title">
-    <div class="nb-pricing-head">
-        <span class="nb-pricing-tag">NEET 2027</span>
-        <h2>Pick the plan that fits your preparation</h2>
-    </div>
-
-    <div class="nb-pricing-grid">
-        @foreach (var plan in plans)
-        {
-            <article class="nb-plan@(plan.Badge != null ? " is-popular" : null)@(plan.Featured ? " is-featured" : null)" aria-labelledby="plan-@plan.Key">
-                @if (plan.Badge != null)
-                {
-                    <span class="nb-plan-badge">@plan.Badge</span>
-                }
-                <div class="nb-plan-top">
-                    <div class="nb-plan-icon" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(plan.Icon)</svg>
-                    </div>
-                    <div>
-                        <h2 id="plan-@plan.Key">@plan.Name</h2>
-                        <div class="nb-plan-sub">@plan.Sub</div>
-                    </div>
-                </div>
-                <p class="nb-plan-price">
-                    <s class="nb-plan-old"><span class="visually-hidden">Was </span>@plan.OldPrice</s>
-                    <span class="nb-plan-just">just</span>
-                    <span class="nb-plan-new">@plan.Price</span>
-                    <small>/ till NEET 2027</small>
-                </p>
-                <ul class="nb-plan-features">
-                    @foreach (var feature in plan.Features)
+    <section class="nb-pricing-plans" aria-label="NEET 2027 preparation plans">
+        <div class="nb-pricing-grid">
+            @foreach (var plan in plans)
+            {
+                <article class="nb-plan nb-plan-@plan.Key@(plan.Featured ? " is-featured" : "")" aria-labelledby="plan-@plan.Key">
+                    @if (plan.Featured)
                     {
-                        <li><span class="nb-plan-check" aria-hidden="true">✓</span>@feature</li>
+                        <span class="nb-plan-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-2 10H5L3 10Zm3 0 3-6 3 6 3-6 3 6"/></svg>MOST POPULAR</span>
                     }
-                </ul>
-                <button type="button" class="nb-plan-btn open-auth" data-plan="@plan.Key">Get @plan.Name</button>
-            </article>
-        }
-    </div>
+                    <div class="nb-plan-top">
+                        <div class="nb-plan-icon" aria-hidden="true">
+                            @if (plan.Key == "starter")
+                            {
+                                <svg viewBox="0 0 48 48"><path d="M24 39c-5-4-11-5-18-3V9c7-2 13-1 18 3m0 27c5-4 11-5 18-3V9c-7-2-13-1-18 3Z"/><path d="M11 16c4-1 7 0 10 2m-10 5c4-1 7 0 10 2m6-7c3-2 6-3 10-2m-10 9c3-2 6-3 10-2"/></svg>
+                            }
+                            else if (plan.Key == "premium")
+                            {
+                                <svg viewBox="0 0 48 48"><path d="m4 15 20-9 20 9-20 10-20-10Z"/><path d="M11 19v10c8 5 18 5 26 0V19M43 15v12"/><circle cx="24" cy="21" r="4"/><path d="m24 25 2 3-2 2-2-2 2-3Z"/></svg>
+                            }
+                            else
+                            {
+                                <svg viewBox="0 0 48 48"><path d="m5 18 9 8 10-16 10 16 9-8-5 25H10L5 18Z"/><circle cx="5" cy="15" r="3"/><circle cx="24" cy="7" r="3"/><circle cx="43" cy="15" r="3"/></svg>
+                            }
+                        </div>
+                        <div><h2 id="plan-@plan.Key">@plan.Name</h2><p class="nb-plan-sub">@plan.Sub</p></div>
+                    </div>
+                    <div class="nb-plan-art" aria-hidden="true">
+                        @if (plan.Key == "starter")
+                        {
+                            <svg class="art-books" viewBox="0 0 112 86">
+                                <ellipse class="book-shadow" cx="58" cy="76" rx="46" ry="5"/>
+                                <path class="book-side" d="M15 64h68l15-9v12l-15 9H15z"/>
+                                <path class="book-cover" d="M15 60h68v13H15z"/>
+                                <path class="book-pages" d="M20 62h58v8H20z"/>
+                                <path class="book-side" d="M21 50h62l14-8v11l-14 9H21z"/>
+                                <path class="book-cover" d="M21 46h62v13H21z"/>
+                                <path class="book-pages" d="M26 48h52v8H26z"/>
+                                <path class="book-side" d="M27 36h56l14-8v11l-14 9H27z"/>
+                                <path class="book-cover" d="M27 32h56v13H27z"/>
+                                <path class="book-pages" d="M32 34h47v8H32z"/>
+                                <path class="book-detail" d="M17 65h11m-5-16h12m-5-16h12M87 35l8-5m-8 21 8-5m-8 21 8-5"/>
+                            </svg>
+                        }
+                        else if (plan.Key == "premium")
+                        {
+                            <svg class="art-trophy" viewBox="0 0 112 86">
+                                <path class="trophy-leaf" d="M25 46c-8-4-11-10-10-17 6 1 11 5 14 11m-5-1c-6-7-7-14-4-20 6 3 9 8 10 15M87 46c8-4 11-10 10-17-6 1-11 5-14 11m5-1c6-7 7-14 4-20-6 3-9 8-10 15"/>
+                                <path class="trophy-handle" d="M34 25H21v9c0 10 6 16 16 17m41-26h13v9c0 10-6 16-16 17"/>
+                                <path class="trophy-cup" d="M33 19h46l-5 30c-2 12-9 18-18 18s-16-6-18-18l-5-30Z"/>
+                                <path class="trophy-rim" d="M30 19h52"/>
+                                <path class="trophy-star" d="m56 27 3.6 7.3 8 .9-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-.9L56 27Z"/>
+                                <path class="trophy-stem" d="M56 67v8m-12 0h24v5H44z"/>
+                                <path class="trophy-laurel" d="M19 57c-6-5-9-11-9-18m83 18c6-5 9-11 9-18"/>
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg class="art-rocket" viewBox="0 0 112 86">
+                                <path class="rocket-trail" d="M27 67c-5 3-9 7-11 12m18-10c-2 4-3 7-3 11"/>
+                                <path class="rocket-cloud" d="M20 64c-5-5 1-11 7-9 1-8 12-9 15-2 7-2 12 5 8 10H20Z"/>
+                                <g transform="rotate(42 61 41)">
+                                    <path class="rocket-body" d="M61 9c-11 11-16 25-15 42l15 17 15-17c1-17-4-31-15-42Z"/>
+                                    <path class="rocket-fin" d="m47 39-13 7 8 15 7-4m26-18 13 7-8 15-7-4"/>
+                                    <circle class="rocket-window" cx="61" cy="34" r="7"/>
+                                    <path class="rocket-window-glint" d="M58 34a3 3 0 0 1 3-3"/>
+                                    <path class="rocket-flame" d="M54 66c1 8 3 12 7 17 4-5 6-9 7-17l-7 3-7-3Z"/>
+                                </g>
+                                <path class="rocket-spark" d="m91 17 4-5m-3 13 7 1m-75 18-5-3"/>
+                            </svg>
+                        }
+                    </div>
+                    <div class="nb-plan-price">
+                        <s class="nb-plan-old"><span class="visually-hidden">Was </span>@plan.OldPrice</s>
+                        <span class="nb-plan-just">JUST</span>
+                        <strong class="nb-plan-new">@plan.Price</strong>
+                        <small>/ till NEET 2027</small>
+                    </div>
+                    <ul class="nb-plan-features">
+                        @foreach (var feature in plan.Features)
+                        {
+                            <li><span class="nb-plan-check" aria-hidden="true">✓</span><span>@feature</span></li>
+                        }
+                    </ul>
+                    <button type="button" class="nb-plan-btn open-auth" data-plan="@plan.Key">Get @plan.Name @if (plan.Featured) { <span aria-hidden="true">→</span> }</button>
+                    @if (plan.Key == "starter")
+                    {
+                        <div class="nb-plan-upgrade"><p><strong>Already on Starter?</strong><span>Upgrade to Premium:<br>pay only ₹250 more</span></p><button class="open-auth" type="button" data-plan="premium" aria-label="Upgrade to Premium">Upgrade <span aria-hidden="true">↑</span></button></div>
+                    }
+                    else if (plan.Key == "premium")
+                    {
+                        <div class="nb-plan-upgrade"><p><strong>Already on Premium?</strong><span>Upgrade to Advance:<br>pay only ₹200 more</span></p><button class="open-auth" type="button" data-plan="advance" aria-label="Upgrade to Advance">Upgrade <span aria-hidden="true">↑</span></button></div>
+                    }
+                    else
+                    {
+                        <div class="nb-plan-top-feature"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 4.2 8.5 9.4 1.4-6.8 6.6 1.6 9.3-8.4-4.4-8.4 4.4 1.6-9.3-6.8-6.6 9.4-1.4L16 2Z"/></svg><strong>Top plan: every feature unlocked</strong></div>
+                    }
+                </article>
+            }
+        </div>
+    </section>
 
-    <p class="nb-pricing-foot">Available on website, mobile app and tablet · One account, all devices · Prices in INR</p>
+    <ul class="nb-pricing-foot" aria-label="Plan availability and billing information">
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="23" rx="2"/><path d="M2 34h36M13 29l-2 5m16-5 2 5"/></svg><span>Available on website,<br>mobile app and tablet</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><circle cx="29" cy="15" r="5"/><path d="M4 34v-4a11 11 0 0 1 22 0v4H4Zm22-13a9 9 0 0 1 10 9v4h-7"/></svg><span>One account,<br>all devices</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v10c0 9-6 15-14 19C12 33 6 27 6 18V8l14-5Z"/><path d="m13 20 5 5 10-11"/></svg><span>Valid till<br>NEET 2027</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M25 12c-2-2-8-2-10 1-3 5 11 5 10 11-1 5-8 6-12 3m7-19v24m-9-18h18"/></svg><span>Prices in INR</span></li>
+    </ul>
 </div>
-</section>
 
 @section Scripts {
     <script src="/js/study.js"></script>

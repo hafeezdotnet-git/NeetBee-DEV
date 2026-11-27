@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Mail;
-using NotificationService.Configuration;
+using iTutor.NotificationService.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace NotificationService.Email;
+namespace iTutor.NotificationService.Email;
 
 /// <summary>Sends email through the SMTP server configured in the "Email" section of appsettings.json.</summary>
 public sealed class SmtpEmailSender(

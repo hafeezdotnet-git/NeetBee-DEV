@@ -1,4 +1,4 @@
-namespace NotificationService.Configuration;
+namespace iTutor.NotificationService.Configuration;
 
 /// <summary>
 /// Who may call this service ("NotificationApi" section). Callers (AuthenticationService, PaymentService) send the key

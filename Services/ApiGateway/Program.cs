@@ -91,6 +91,7 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/swagger/authentication/swagger.json", "NEET BEE Authentication Service");
     options.SwaggerEndpoint("/swagger/payments/swagger.json", "NEET BEE Payment Service");
     options.SwaggerEndpoint("/swagger/notifications/swagger.json", "NEET BEE Notification Service");
+    options.SwaggerEndpoint("/swagger/tutorial/swagger.json", "NEET BEE Tutorial Service");
     options.RoutePrefix = "swagger";
 });
 

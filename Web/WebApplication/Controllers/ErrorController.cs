@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace NeetBee.Web.Controllers;
+namespace iTutor.Web.Controllers;
 
 /// <summary>
 /// "System Error" page. Shown for unhandled exceptions (UseExceptionHandler) and for error status codes

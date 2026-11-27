@@ -1,4 +1,4 @@
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 /// <summary>
 /// A WebView that reports how far the current page has loaded (0.0 to 1.0).

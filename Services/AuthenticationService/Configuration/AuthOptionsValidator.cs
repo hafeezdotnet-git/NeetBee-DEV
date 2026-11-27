@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace AuthenticationService.Configuration;
+namespace iTutor.AuthenticationService.Configuration;
 
 /// <summary>Fails application startup when the authentication configuration is incomplete.</summary>
 public sealed class AuthOptionsValidator : IValidateOptions<AuthOptions>

@@ -1,4 +1,4 @@
-namespace PaymentService.Entities;
+namespace iTutor.PaymentService.Entities;
 
 /// <summary>
 /// One payment attempt (dbo.PaymentTransactions, created by Database/008_create_payment_transactions.sql).

@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NeetBee.Web.Models;
-using NeetBee.Web.Services;
+using iTutor.Web.Models;
+using iTutor.Web.Services;
 
-namespace NeetBee.Web.Controllers;
+namespace iTutor.Web.Controllers;
 
 public sealed class AccountController(GatewayClient gateway, IConfiguration configuration, ILogger<AccountController> logger) : Controller
 {

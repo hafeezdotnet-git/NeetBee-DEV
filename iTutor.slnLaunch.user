@@ -1,0 +1,31 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "Services\\AuthenticationService\\iTutor.AuthenticationService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Services\\ApiGateway\\iTutor.ApiGateway.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Web\\WebApplication\\iTutor.WebApplication.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Services\\NotificationService\\iTutor.NotificationService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Services\\PaymentService\\iTutor.PaymentService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Services\\TutorialService\\iTutor.TutorialService.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

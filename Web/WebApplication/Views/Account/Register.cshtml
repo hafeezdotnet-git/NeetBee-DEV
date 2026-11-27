@@ -3,29 +3,46 @@
     ViewData["Title"] = "Create account";
 }
 
-<section class="auth-card" aria-labelledby="register-title">
-    <h1 id="register-title">Create your account</h1>
-    <p class="sub">Start preparing for NEET with NEET BEE.</p>
+<div class="register-layout">
+    <section class="register-promo" aria-label="Why join NEET BEE">
+        <span class="register-badge">Join NEETBEE</span>
+        <h1>Create Your<br /><span>NEETBEE</span> Account</h1>
+        <p class="register-tagline">Start your NEET preparation journey today.</p>
+        <ul class="register-benefits">
+            <li>Access expert study material</li>
+            <li>Practice unlimited MCQs</li>
+            <li>Previous year papers</li>
+            <li>Track your progress</li>
+            <li>Get performance insights</li>
+        </ul>
+        <img class="register-art" src="/img/register-students.png" alt="NEET students studying with books" />
+    </section>
+
+<section class="auth-card register-card" aria-labelledby="register-title">
+    <div class="register-heading">
+        <span class="register-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="20" cy="15" r="10"/><path d="M3 42c0-9 7-16 17-16 6 0 11 3 14 8v8H3z"/><path d="M38 24v16m-8-8h16"/></svg></span>
+        <div><h2 id="register-title">Create your account</h2><p>Start preparing for NEET with NEET BEE. We will email a 6-digit code to verify your address first.</p></div>
+    </div>
 
     <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
 
     <form asp-action="Register" method="post" novalidate>
         <div class="field">
             <label asp-for="UserName"></label>
-            <input asp-for="UserName" autocomplete="username" autofocus />
+            <input asp-for="UserName" autocomplete="username" autofocus placeholder="Choose a user name" />
             <span asp-validation-for="UserName" class="field-error"></span>
         </div>
 
         <div class="field">
             <label asp-for="Email"></label>
-            <input asp-for="Email" type="email" autocomplete="email" />
+            <input asp-for="Email" type="email" autocomplete="email" placeholder="Enter your email address" />
             <span asp-validation-for="Email" class="field-error"></span>
         </div>
 
-        <div class="field">
+        <div class="field register-field">
             <label asp-for="Password"></label>
             <div class="pw-wrap">
-                <input asp-for="Password" type="password" autocomplete="new-password" />
+                <input asp-for="Password" type="password" autocomplete="new-password" placeholder="Create a strong password" />
                 <button type="button" class="pw-toggle" data-target="Password" aria-label="Show password" aria-pressed="false">
                     <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
@@ -35,15 +52,36 @@
         </div>
 
         <div class="field">
-            <label asp-for="ConfirmPassword"></label>
+            <label asp-for="ConfirmPassword">Confirm Password</label>
             <div class="pw-wrap">
-                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" />
+                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" />
                 <button type="button" class="pw-toggle" data-target="ConfirmPassword" aria-label="Show password" aria-pressed="false">
                     <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
                 </button>
             </div>
             <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+        </div>
+
+        <ul class="password-rules" aria-label="Password requirements">
+            <li data-rule="length">At least 8 characters</li>
+            <li data-rule="lower">One lowercase letter (a–z)</li>
+            <li data-rule="upper">One uppercase letter (A–Z)</li>
+            <li data-rule="number">One number (0–9)</li>
+        </ul>
+
+        <div class="field captcha-field">
+            <label asp-for="CaptchaAnswer">Security check</label>
+            <div class="captcha-row">
+                <img class="captcha-image" src="@Model.CaptchaImage" alt="Security check" />
+                <button type="button" class="captcha-refresh" id="captcha-refresh" aria-label="Get a new security check" title="Get a new security check">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+            </div>
+            <input asp-for="CaptchaId" type="hidden" />
+            <input asp-for="CaptchaAnswer" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Enter the code shown above" />
+            <span asp-validation-for="CaptchaAnswer" class="field-error"></span>
+            <span id="captcha-status" class="captcha-status" role="status" aria-live="polite"></span>
         </div>
 
         <button type="submit" class="btn-primary" data-loading="Creating your account">Create account</button>
@@ -60,22 +98,10 @@
         Sign-Up with Google
     </a>
 
-    <a class="btn-google btn-email" asp-action="EmailCode">
-        <svg class="g-logo" viewBox="0 0 48 48" width="24" height="24" aria-hidden="true">
-            <defs><clipPath id="env-clip"><rect x="3" y="9" width="42" height="30" rx="5"/></clipPath></defs>
-            <g clip-path="url(#env-clip)">
-                <rect x="3" y="9" width="42" height="30" fill="#4285F4"/>
-                <path fill="#34A853" d="M3 13 21 27 3 41z"/>
-                <path fill="#FBBC05" d="M45 13 27 27 45 41z"/>
-                <path fill="#EA4335" d="M3 9h42L24 27z"/>
-                <path d="M3 11 24 27 45 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-            </g>
-        </svg>
-        Use an email code instead
-    </a>
 
     <p class="auth-switch">Already have an account? <a asp-action="Login">Sign in</a></p>
 </section>
+</div>
 
 <script>
     document.querySelectorAll('.pw-toggle').forEach(function (btn) {
@@ -87,4 +113,44 @@
             btn.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
         });
     });
+</script>
+
+<script>
+    (function () {
+        var password = document.getElementById('Password');
+        var rules = document.querySelectorAll('.password-rules [data-rule]');
+        if (!password) return;
+        function updateRules() {
+            var value = password.value;
+            var checks = { length: value.length >= 8, lower: /[a-z]/.test(value), upper: /[A-Z]/.test(value), number: /[0-9]/.test(value) };
+            rules.forEach(function (rule) { rule.classList.toggle('is-met', checks[rule.dataset.rule]); });
+        }
+        password.addEventListener('input', updateRules);
+        updateRules();
+    })();
+</script>
+
+<script>
+    (function () {
+        var button = document.getElementById('captcha-refresh');
+        if (!button) return;
+        button.addEventListener('click', async function () {
+            var status = document.getElementById('captcha-status');
+            button.disabled = true;
+            status.textContent = 'Loading a new security check…';
+            try {
+                var response = await fetch('@Url.Action("NewCaptcha", "Account")', { headers: { 'Accept': 'application/json' } });
+                var challenge = await response.json();
+                if (!response.ok) throw new Error(challenge.error || 'Could not load a new security check. Try again.');
+                document.getElementById('CaptchaId').value = challenge.id;
+                document.querySelector('.captcha-image').src = challenge.image;
+                document.getElementById('CaptchaAnswer').value = '';
+                status.textContent = 'New security check loaded.';
+            } catch (error) {
+                status.textContent = error.message || 'Could not load a new security check. Try again.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    })();
 </script>

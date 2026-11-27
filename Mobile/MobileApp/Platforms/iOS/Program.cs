@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace NeetBee.Mobile;
+namespace iTutor.Mobile;
 
 public class Program
 {

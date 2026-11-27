@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 
-namespace NeetBee.Common.Logging;
+namespace iTutor.Common.Logging;
 
 /// <summary>
 /// Logging for the NEET BEE services.

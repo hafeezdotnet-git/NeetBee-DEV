@@ -1,11 +1,11 @@
 using System.Net.Http.Headers;
 using System.Text;
-using NotificationService.Configuration;
+using iTutor.NotificationService.Configuration;
 using Microsoft.Extensions.Options;
 
-using NeetBee.Common.Notifications;
+using iTutor.Common.Notifications;
 
-namespace NotificationService.Notifications;
+namespace iTutor.NotificationService.Notifications;
 
 /// <summary>
 /// Sends SMS and WhatsApp messages through Twilio's Messages API (Messaging:Provider = "Twilio").

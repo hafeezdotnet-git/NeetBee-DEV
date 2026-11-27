@@ -1,4 +1,4 @@
-# Builds the NEET BEE mobile app (Mobile/MobileApp/NeetBee.Mobile.csproj) for Android and iOS.
+# Builds the NEET BEE mobile app (Mobile/MobileApp/iTutor.Mobile.csproj) for Android and iOS.
 # Android: runs on pushes to dev that touch Mobile/MobileApp/, and on manual runs from the Actions tab.
 # iOS: only on manual runs with "Also build iOS" ticked. macOS runners are often short of
 #      capacity ("job was not acquired") and use the most Actions minutes, so pushes skip it.
@@ -38,7 +38,7 @@ permissions:
   contents: read
 
 env:
-  PROJECT: Mobile/MobileApp/NeetBee.Mobile.csproj
+  PROJECT: Mobile/MobileApp/iTutor.Mobile.csproj
   DOTNET_VERSION: '11.0.x'
   # Pushes have no inputs, so fall back to the pushed branch and Release.
   BRANCH: ${{ inputs.branch_name || github.ref_name }}

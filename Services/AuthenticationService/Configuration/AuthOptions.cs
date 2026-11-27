@@ -1,4 +1,4 @@
-namespace AuthenticationService.Configuration;
+namespace iTutor.AuthenticationService.Configuration;
 
 public sealed class AuthOptions
 {
@@ -14,6 +14,7 @@ public sealed class AuthOptions
     public bool IsTokenBased => string.Equals(Auth_type, TokenBasedMode, StringComparison.OrdinalIgnoreCase);
 
     public bool IsExisting => string.Equals(Auth_type, ExistingMode, StringComparison.OrdinalIgnoreCase);
+
 }
 
 public sealed class JwtOptions

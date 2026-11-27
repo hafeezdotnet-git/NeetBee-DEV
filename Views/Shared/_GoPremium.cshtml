@@ -1,7 +1,7 @@
 @* Floating gold "Go Premium" button, top-right under the header (like the AI chat button, bottom-right).
    Shown only to users without an active Premium / Advance plan, and not on the Pricing page itself.
    Styles: css/neetbee-dashboard-overrides.css. Position: js/go-premium.js. *@
-@inject NeetBee.Web.Services.IUserPlanService Plans
+@inject iTutor.Web.Services.IUserPlanService Plans
 @{
     var onPricing = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Study", StringComparison.OrdinalIgnoreCase)
         && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Pricing", StringComparison.OrdinalIgnoreCase);

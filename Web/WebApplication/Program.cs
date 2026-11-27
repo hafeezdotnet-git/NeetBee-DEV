@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
-using NeetBee.Web;
-using NeetBee.Web.Controllers;
-using NeetBee.Web.Logging;
-using NeetBee.Web.Services;
+using iTutor.Web;
+using iTutor.Web.Controllers;
+using iTutor.Web.Logging;
+using iTutor.Web.Services;
 using Serilog;
 using Serilog.Context;
 
@@ -47,13 +47,18 @@ builder.Services.AddTransient<CorrelationIdHandler>();
 // Learning progress for the dashboard. Returns empty progress until a progress store is connected.
 builder.Services.AddScoped<IStudentProgressService, StudentProgressService>();
 
-// Voice Q&A: questions from SQL Server (dbo.Questions), and Azure AI Speech (optional; the page falls back to browser speech without a key).
-builder.Services.AddScoped<IVoiceQuestionService, SqlVoiceQuestionService>();
 builder.Services.AddMemoryCache();
 
 // Plan check for the "Go Premium" button in the header (dbo.UserPlans).
 builder.Services.AddScoped<IUserPlanService, UserPlanService>();
-builder.Services.AddHttpClient<AzureSpeechService>(client => client.Timeout = TimeSpan.FromSeconds(15));
+
+// Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
+builder.Services.AddHttpClient<TutorialClient>(client =>
+{
+    client.BaseAddress = new Uri(gatewayUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(20);
+})
+.AddHttpMessageHandler<CorrelationIdHandler>();
 
 // Server-to-server calls to the gateway. The browser never talks to the gateway directly.
 // CorrelationIdHandler passes this request's correlation ID on, so the gateway and service logs match it.

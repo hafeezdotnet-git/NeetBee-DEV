@@ -4,16 +4,22 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>WebApplication</RootNamespace>
+    <RootNamespace>iTutor.TutorialService</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Google (Gmail) sign-in. Used by the Login with Gmail and Register with Gmail buttons. -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="8.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
+    <!-- Voice Q&A questions come from dbo.Questions. -->
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.6" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
     <!-- Logging: console plus a daily log file. Levels come from the "Serilog" section of appsettings.json. -->
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shared logging setup. -->
+    <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
   </ItemGroup>
 
 </Project>
