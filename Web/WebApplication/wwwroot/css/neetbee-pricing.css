@@ -239,3 +239,56 @@ body.neetbee-theme.dark .nb-pricing-foot svg { stroke: #9adfff; }
     .nb-pricing-foot svg { width: 29px; height: 29px; }
 }
 @media (prefers-reduced-motion: reduce) { .nb-plan, .nb-plan-btn { transition: none; } .nb-plan:hover { transform: none; } }
+
+/* Pricing page palette tuned to the lavender-and-violet dashboard reference. */
+.nb-pricing-page {
+    background:
+        radial-gradient(ellipse at 3% 5%, rgba(213, 204, 255, .4), transparent 30%),
+        radial-gradient(ellipse at 100% 64%, rgba(222, 216, 255, .56), transparent 32%),
+        linear-gradient(180deg, #f4f4ff 0%, #fafaff 48%, #f0efff 100%);
+}
+.nb-pricing-hero {
+    background:
+        radial-gradient(ellipse at 82% 55%, rgba(178, 153, 255, .2), transparent 38%),
+        linear-gradient(112deg, #f0efff 0%, #e9efff 55%, #e9e5ff 100%);
+    color: #10183e;
+}
+.nb-pricing-hero::before, .nb-pricing-hero::after { border-color: rgba(128, 84, 255, .16); }
+.nb-pricing-hero::before { box-shadow: 0 0 0 12px rgba(128, 84, 255, .04), 0 0 0 35px rgba(128, 84, 255, .035); }
+.nb-pricing-tag { background: linear-gradient(100deg, #6727e8, #9547f5); color: #fff; box-shadow: 0 5px 14px rgba(104, 39, 232, .2); }
+.nb-pricing-hero h1 { color: #10183e; }
+.nb-pricing-hero h1 em { color: #6328e8; }
+.nb-pricing-hero-copy > p { color: #465579; }
+.nb-pricing-benefits li { border-color: rgba(134, 114, 208, .32); color: #15234b; }
+.nb-pricing-benefits svg { stroke: #7135ed; filter: drop-shadow(0 2px 6px rgba(117, 53, 237, .18)); }
+.nb-plan { border-color: #e3e0f6; background: linear-gradient(155deg, #fff 0%, #fff 66%, #faf9ff 100%); box-shadow: 0 10px 27px rgba(72, 62, 135, .1); }
+.nb-plan:hover { box-shadow: 0 16px 32px rgba(72, 62, 135, .16); }
+.nb-plan.is-featured { border-color: #8b4cf3; box-shadow: 0 0 0 4px rgba(138, 75, 243, .12), 0 14px 28px rgba(79, 53, 155, .16); }
+.nb-plan-badge { background: linear-gradient(100deg, #6727e8, #9446f4); color: #fff; box-shadow: 0 5px 12px rgba(83, 42, 173, .22); }
+.nb-plan-check { color: #34b86b; }
+.nb-plan-btn { border-color: #8a4cf2; background: #fff; color: #5620d1; }
+.nb-plan-btn:hover { background: #f5f0ff; }
+.nb-plan-premium .nb-plan-btn { background: linear-gradient(105deg, #5721e3, #9139ee); }
+.nb-plan-premium .nb-plan-btn:hover, .nb-plan-advance .nb-plan-btn:hover { filter: brightness(1.05); }
+.nb-plan-advance .nb-plan-btn { background: linear-gradient(105deg, #6129e7, #a03ff0); }
+.nb-plan-upgrade { border-color: #c3a8ff; background: #f5f0ff; }
+.nb-plan-upgrade p span { color: #6725d8; }
+.nb-plan-top-feature { border-color: #d4c7ff; background: linear-gradient(110deg, #f6f2ff, #eeebff); color: #3c248c; }
+.nb-pricing-foot { border-color: #ddd8fb; background: linear-gradient(110deg, rgba(247, 244, 255, .98), rgba(232, 235, 255, .98)); box-shadow: 0 7px 20px rgba(81, 68, 153, .07); }
+.nb-pricing-foot li { border-color: #c7b7f3; }
+.nb-pricing-foot svg { stroke: #5829cb; }
+
+body.neetbee-theme.dark .nb-pricing-page { background: radial-gradient(ellipse at 5% 5%, rgba(83, 55, 161, .16), transparent 30%), linear-gradient(180deg, #111a37, #0b1732 70%, #101a39); }
+body.neetbee-theme.dark .nb-pricing-hero { background: radial-gradient(ellipse at 82% 55%, rgba(119, 74, 222, .2), transparent 38%), linear-gradient(112deg, #121d3d, #17254a 60%, #211d4d); }
+body.neetbee-theme.dark .nb-pricing-hero h1 { color: #f4f2ff; }
+body.neetbee-theme.dark .nb-pricing-hero-copy > p, body.neetbee-theme.dark .nb-pricing-benefits li { color: #d8d8f5; }
+body.neetbee-theme.dark .nb-pricing-benefits li { border-color: rgba(187, 163, 255, .22); }
+body.neetbee-theme.dark .nb-plan { border-color: #30365c; background: linear-gradient(155deg, #172344, #121d3c); }
+body.neetbee-theme.dark .nb-plan.is-featured { border-color: #8954ed; }
+body.neetbee-theme.dark .nb-plan-btn { border-color: #8a61ed; background: #1b2548; color: #d9cbff; }
+body.neetbee-theme.dark .nb-plan-btn:hover { background: #282455; }
+body.neetbee-theme.dark .nb-plan-upgrade { border-color: #604b9b; background: #201f43; }
+body.neetbee-theme.dark .nb-plan-upgrade p span { color: #c6a8ff; }
+body.neetbee-theme.dark .nb-plan-top-feature { border-color: #54418c; background: #242149; color: #e6dcff; }
+body.neetbee-theme.dark .nb-pricing-foot { border-color: #383760; background: linear-gradient(110deg, #182345, #22234d); }
+body.neetbee-theme.dark .nb-pricing-foot li { border-color: #4a4275; }

@@ -19,19 +19,19 @@
 
     <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
 
-    <form asp-action="Login" method="post" novalidate>
+    <form asp-action="Login" method="post">
         <input asp-for="ReturnUrl" type="hidden" />
 
         <div class="field">
             <label asp-for="Username"></label>
-            <input asp-for="Username" autocomplete="username" autofocus />
+            <input asp-for="Username" autocomplete="username" autofocus required />
             <span asp-validation-for="Username" class="field-error"></span>
         </div>
 
         <div class="field">
             <label asp-for="Password"></label>
             <div class="pw-wrap">
-                <input asp-for="Password" type="password" autocomplete="current-password" />
+                <input asp-for="Password" type="password" autocomplete="current-password" required />
                 <button type="button" class="pw-toggle" data-target="Password" aria-label="Show password" aria-pressed="false">
                     <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>

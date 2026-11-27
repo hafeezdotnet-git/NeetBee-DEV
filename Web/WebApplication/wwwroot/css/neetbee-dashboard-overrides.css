@@ -38,7 +38,10 @@
 }
 
 /* ---------- Header ---------- */
-.nb-topbar { flex-wrap: wrap; }
+.nb-topbar { flex-wrap: nowrap; }
+.nb-brand { flex: 0 1 300px; min-width: 0; }
+.nb-topnav { flex: 0 1 auto; white-space: nowrap; }
+.nb-header-actions { flex: 0 0 auto; flex-wrap: nowrap; white-space: nowrap; }
 .nb-header-actions {
     margin-left: auto;
     display: flex;
@@ -94,6 +97,10 @@
     color: var(--nb-text);
     transition: background 0.15s, transform 0.15s;
 }
+.theme-toggle .theme-icon { width: 20px; height: 20px; }
+.theme-icon-sun { display: none; }
+body.neetbee-theme.dark .theme-icon-moon { display: none; }
+body.neetbee-theme.dark .theme-icon-sun { display: block; }
 .nb-icon-btn:hover { transform: translateY(-1px); background: var(--nb-panel-2); }
 
 .nb-notify-wrap { position: relative; }
@@ -314,7 +321,7 @@ body.neetbee-theme:not(.dark) .nb-chat {
 .nb-menu-btn { display: none; }
 
 @media (max-width: 1100px) {
-    .nb-header-actions { flex-wrap: wrap; justify-content: flex-end; }
+    .nb-header-actions { flex-wrap: nowrap; justify-content: flex-end; }
     .nb-quick-grid { grid-template-columns: 1fr; }
 }
 
@@ -350,6 +357,7 @@ body.neetbee-theme:not(.dark) .nb-chat {
 
 /* ---------- Settings button, sidebar header, backdrop and bottom navigation ---------- */
 .nb-settings-btn { text-decoration: none; color: var(--nb-text); }
+.nb-settings-btn > svg { width: 20px; height: 20px; }
 .nb-settings-btn.active { background: rgba(22, 139, 255, 0.18); border-color: #168bff; }
 .nb-sidebar-head { display: none; }
 .nb-backdrop {
@@ -370,7 +378,7 @@ body.neetbee-theme:not(.dark) .nb-bottom-nav a { color: #5b6b85; }
 body.neetbee-theme:not(.dark) .nb-bottom-nav a.active { color: #0d2a55; background: rgba(10, 122, 230, 0.12); }
 
 @media (max-width: 760px) {
-    .nb-topbar { padding: 10px 12px; gap: 10px; }
+    .nb-topbar { padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
     .nb-brand img { width: 88px; height: 46px; }
     .nb-brand-title { font-size: 17px; }
     .nb-brand-subtitle { font-size: 10px; }
@@ -630,11 +638,32 @@ body.neetbee-theme.dark .nb-chat-msg { background: #10294f; color: #f3f7ff; bord
 body.neetbee-theme:not(.dark) .nb-nav-desc { color: #64748b; }
 body.neetbee-theme:not(.dark) .nb-nav a.active .nb-nav-desc { color: rgba(255, 255, 255, 0.85); }
 
+/* Dashboard search: open the search input as a compact dropdown from the magnifier. */
+.nb-search-wrap { position: relative; flex: none; margin-left: auto; }
+.nb-search-toggle { width: 40px; height: 40px; }
+.nb-search-toggle .nb-icon { width: 20px; height: 20px; }
+.nb-search { position: absolute; top: calc(100% + 10px); right: 0; z-index: 130; display: flex; align-items: center; gap: 9px; width: min(390px, calc(100vw - 28px)); max-width: none; margin: 0; padding: 10px; border: 1px solid var(--nb-border); border-radius: 16px; background: var(--nb-panel); box-shadow: 0 14px 34px rgba(7, 20, 48, .22); }
+.nb-search[hidden] { display: none !important; }
+.nb-search input { min-width: 0; padding: 9px 10px; }
+.nb-search-submit { flex: none; padding: 9px 14px; border: 0; border-radius: 10px; background: linear-gradient(110deg, #6727e8, #9146f0); color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.nb-search-submit:hover { filter: brightness(1.08); }
+.nb-search-toggle:focus-visible, .nb-search-submit:focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }
+.nb-topbar .nb-header-actions { margin-left: 0; }
+.nb-topbar.nb-search-open .nb-search { animation: nb-search-drop .18s ease-out; }
+@keyframes nb-search-drop { from { opacity: 0; transform: translateY(-7px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 760px) {
+    .nb-search-wrap { order: 8; margin-left: auto; }
+    .nb-topbar:not(.nb-actions-open):not(.nb-search-open) .nb-search { display: none; }
+    .nb-topbar.nb-search-open .nb-search { display: flex; }
+    .nb-search { top: calc(100% + 8px); right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .nb-topbar.nb-search-open .nb-search { animation: none; } }
+
 /* ---------- Hide / show the sidebar (arrow button on its border; wide screens only) ---------- */
 .nb-sidebar-toggle {
-    position: absolute;          /* inside .nb-layout, level with the Dashboard item */
-    z-index: 95;
-    top: var(--nb-toggle-top, 40px);
+    position: fixed;
+    z-index: 105;
+    top: 130px;
     left: calc(252px - 15px);
     display: grid;
     place-items: center;
@@ -651,7 +680,7 @@ body.neetbee-theme:not(.dark) .nb-nav a.active .nb-nav-desc { color: rgba(255, 2
 .nb-sidebar-toggle:hover { background: #168bff; border-color: #168bff; color: #ffffff; }
 .nb-sidebar-toggle:focus-visible { outline: 3px solid #25d5f2; outline-offset: 2px; }
 .nb-sidebar-toggle svg { transform: rotate(180deg); }               /* "<" while the menu is open */
-body.nb-sidebar-collapsed .nb-sidebar-toggle { left: 8px; }
+body.nb-sidebar-collapsed .nb-sidebar-toggle { left: 8px; top: 88px; } /* top-left corner, under the sticky header */
 body.nb-sidebar-collapsed .nb-sidebar-toggle svg { transform: none; } /* ">" while it is hidden */
 body.neetbee-theme:not(.dark) .nb-sidebar-toggle {
     background: #ffffff;
@@ -685,10 +714,7 @@ body.neetbee-theme:not(.dark) .nb-sidebar-toggle:hover { background: #0a7ae6; bo
     body.nb-sidebar-ready .nb-sidebar-toggle { transition: none; }
 }
 
-/* The arrow sits on the sidebar border beside the Dashboard item (top set by sidebar-toggle.js). */
-@media (min-width: 761px) {
-    .nb-layout { position: relative; }
-}
+/* The sidebar arrow stays fixed beside the menu while the page scrolls. */
 
 /* ---------- Floating gold "Go Premium" button: top-right, under the header, stays put on scroll ---------- */
 .nb-premium-fab {

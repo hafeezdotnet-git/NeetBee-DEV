@@ -948,3 +948,82 @@ a.vqa-pg-num:hover { background: var(--vqa-accent-soft); }
 @media (max-width: 760px) {
     body.has-premium-fab .vqa-head { padding-right: 60px; }
 }
+
+/* Dashboard composition matching the Voice Q&A reference: illustrated header and progress rail. */
+.vqa-page { display: grid; grid-template-columns: minmax(0, 1fr) 258px; align-items: start; gap: 22px; width: 100%; max-width: 1600px; margin: 0 auto; }
+.vqa-page > .vqa { grid-column: 1; grid-row: 1; width: 100%; max-width: none; min-width: 0; margin: 0; }
+.vqa-side-summary { grid-column: 2; grid-row: 1; display: grid; gap: 12px; min-width: 0; align-content: start; }
+.vqa-head { display: grid; grid-template-columns: minmax(250px, auto) minmax(60px, 1fr) auto; align-items: center; gap: 12px; min-height: 78px; margin: 0 0 16px; }
+.vqa-head-copy { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.vqa-title-icon { flex: 0 0 52px; width: 52px; height: 52px; fill: none; stroke: #6530e8; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.vqa-head h1 { font-size: clamp(28px, 2.6vw, 38px); letter-spacing: -.035em; }
+.vqa-head h1 span { color: #6428e7; }
+.vqa-head p { max-width: 460px; font-size: 14px; }
+.vqa-head-art { display: flex; align-items: center; justify-content: center; min-width: 0; height: 76px; color: #6d37e9; }
+.vqa-sound-wave { width: min(100%, 210px); height: 48px; overflow: visible; fill: none; stroke: #b6a1fa; stroke-width: 2.5; opacity: .72; }
+.vqa-large-headphones { flex: 0 0 78px; width: 78px; height: 78px; margin-left: -12px; fill: rgba(124, 76, 239, .12); stroke: #6732e5; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 5px 6px rgba(100, 47, 225, .18)); }
+.vqa-head-tools { position: relative; z-index: 3; }
+.vqa-engine { border-radius: 999px; padding: 9px 14px; background: #f5f1ff; color: #5525d5; }
+.vqa-engine svg { color: #672be4; }
+.vqa-kebab { border-color: #e1dcf5; background: #fff; color: #1c2145; }
+.vqa-chip-icon { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vqa-chip-all .vqa-chip-icon { color: #6430e2; }
+.vqa-chip-biology .vqa-chip-icon { color: #169447; fill: rgba(22, 148, 71, .1); }
+.vqa-chip-chemistry .vqa-chip-icon { color: #e65e12; }
+.vqa-chip-physics .vqa-chip-icon { color: #2563eb; }
+.vqa-chip input:checked + span .vqa-chip-icon { color: #fff; }
+.vqa-chip-biology span::before, .vqa-chip-chemistry span::before, .vqa-chip-physics span::before { display: none; }
+.vqa-assistant-card, .vqa-summary-card, .vqa-motivation-card { border: 1px solid #e4def8; border-radius: 22px; background: rgba(255, 255, 255, .94); box-shadow: 0 5px 16px rgba(76, 58, 143, .08); color: #111a3d; }
+.vqa-assistant-card { display: flex; min-height: 172px; flex-direction: column; align-items: center; justify-content: center; padding: 12px 14px 14px; background: linear-gradient(150deg, #fff, #f6f1ff); text-align: center; }
+.vqa-assistant-mascot { position: relative; display: grid; width: 94px; height: 92px; place-items: center; margin-bottom: 4px; }
+.vqa-assistant-mascot img { display: block; width: 76px; height: 91px; object-fit: contain; }
+.vqa-assistant-card h2, .vqa-motivation-card h2 { margin: 2px 0 3px; color: #111a3d; font-size: 18px; font-weight: 900; }
+.vqa-assistant-card p, .vqa-motivation-card p { margin: 0; color: #536184; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.vqa-summary-card { display: flex; align-items: center; gap: 13px; min-height: 72px; padding: 11px 15px; }
+.vqa-summary-icon { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; color: #5228e5; }
+.vqa-summary-icon .nb-icon { width: 35px; height: 35px; }
+.vqa-summary-bars { color: #14a9cf; }
+.vqa-summary-card > div { display: grid; gap: 1px; min-width: 0; }
+.vqa-summary-card strong { color: #10183b; font-size: 20px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.vqa-summary-card strong small { color: #526182; font-size: 16px; font-weight: 800; }
+.vqa-summary-card strong em { color: #e33349; font-style: normal; }
+.vqa-summary-card > div > span { color: #536184; font-size: 13px; font-weight: 600; }
+.vqa-motivation-card { display: flex; min-height: 166px; flex-direction: column; align-items: center; justify-content: center; padding: 14px 18px; background: linear-gradient(155deg, #f7f1ff, #fff); text-align: center; }
+.vqa-motivation-card > svg { width: 48px; height: 48px; margin-bottom: 3px; fill: #ffc928; stroke: #f2a000; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 3px 3px rgba(194, 130, 0, .2)); }
+.vqa-motivation-card h2 { font-size: 20px; }
+body.neetbee-theme.dark .vqa-assistant-card, body.neetbee-theme.dark .vqa-summary-card, body.neetbee-theme.dark .vqa-motivation-card { border-color: rgba(150, 133, 224, .32); background: linear-gradient(150deg, #17264a, #1b2149); color: #f3f2ff; }
+body.neetbee-theme.dark .vqa-assistant-card h2, body.neetbee-theme.dark .vqa-motivation-card h2, body.neetbee-theme.dark .vqa-summary-card strong { color: #f3f2ff; }
+body.neetbee-theme.dark .vqa-assistant-card p, body.neetbee-theme.dark .vqa-motivation-card p, body.neetbee-theme.dark .vqa-summary-card > div > span, body.neetbee-theme.dark .vqa-summary-card strong small { color: #c2c9e5; }
+
+@media (max-width: 1180px) {
+    .vqa-page { grid-template-columns: minmax(0, 1fr) 228px; gap: 16px; }
+    .vqa-head { grid-template-columns: minmax(250px, auto) minmax(28px, 1fr) auto; gap: 8px; }
+    .vqa-large-headphones { flex-basis: 63px; width: 63px; height: 63px; }
+    .vqa-summary-card { gap: 9px; padding-inline: 11px; }
+}
+@media (max-width: 900px) {
+    .vqa-page { grid-template-columns: minmax(0, 1fr); }
+    .vqa-page > .vqa { grid-column: 1; grid-row: 2; }
+    .vqa-side-summary { grid-column: 1; grid-row: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .vqa-assistant-card, .vqa-motivation-card { display: none; }
+    .vqa-summary-card { min-height: 66px; justify-content: center; }
+    .vqa-head { grid-template-columns: minmax(0, auto) minmax(20px, 1fr) auto; }
+}
+@media (max-width: 640px) {
+    .vqa-page { gap: 8px; }
+    .vqa-side-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+    .vqa-summary-card { flex-direction: column; gap: 2px; min-height: 78px; padding: 7px 4px; text-align: center; }
+    .vqa-summary-icon { width: 27px; height: 27px; flex-basis: 27px; }
+    .vqa-summary-icon .nb-icon { width: 25px; height: 25px; }
+    .vqa-summary-card strong { font-size: 14px; }
+    .vqa-summary-card strong small, .vqa-summary-card > div > span { font-size: 10px; }
+    .vqa-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .vqa-head-copy { gap: 9px; flex: 1; }
+    .vqa-title-icon { flex-basis: 40px; width: 40px; height: 40px; }
+    .vqa-head h1 { font-size: 25px; }
+    .vqa-head p { font-size: 12px; }
+    .vqa-head-art { display: none; }
+    .vqa-head-tools { margin-left: auto; }
+    .vqa-engine { padding: 7px 9px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .vqa-chip span { transition: none; } }

@@ -4,7 +4,9 @@ $(function(){
  $(".nav a").on("click",function(){$(".nav").removeClass("open");});
  function toast(s){$(".toast").text(s).addClass("show");clearTimeout(window.tt);window.tt=setTimeout(()=>$(".toast").removeClass("show"),2500);}
  try{if(localStorage.getItem("neetbee-theme")==="dark")$("body").addClass("dark");}catch(e){}
- $(".theme-toggle").on("click",()=>{$("body").toggleClass("dark");try{localStorage.setItem("neetbee-theme",$("body").hasClass("dark")?"dark":"light");}catch(e){}toast($("body").hasClass("dark")?"Dark theme enabled":"Light theme enabled");});
+ function syncThemeButton(){const dark=$("body").hasClass("dark"),action=dark?"Switch to light mode":"Switch to dark mode";$(".theme-toggle").attr({"aria-label":action,title:action,"aria-pressed":dark?"true":"false"});}
+ syncThemeButton();
+ $(".theme-toggle").on("click",()=>{$("body").toggleClass("dark");try{localStorage.setItem("neetbee-theme",$("body").hasClass("dark")?"dark":"light");}catch(e){}syncThemeButton();toast($("body").hasClass("dark")?"Dark theme enabled":"Light theme enabled");});
  $(".search-trigger").on("click",function(){if($("#site-search").length){$("#site-search").focus();return;}let x=$('<input id="site-search" placeholder="Search NEET BEE..." aria-label="Search">').css({position:"absolute",right:"3%",top:"83px",zIndex:40,padding:"12px",border:"2px solid #0ac6f0",borderRadius:"12px",width:"min(320px,90vw)"});$("body").append(x);x.focus().on("keydown",function(e){if(e.key==="Enter"){let q=$(this).val().toLowerCase();location.href=q.includes("audio")?"audio-learning.html":q.includes("paper")?"previous-year-papers.html":q.includes("mock")?"mock-tests.html":q.includes("price")?"pricing.html":q.includes("course")?"courses.html":"mcq-practice.html";}if(e.key==="Escape")x.remove();});});
  $(".open-auth").on("click",()=>{$(".shade").addClass("open");$("body").css("overflow","hidden");});
  function closeAuth(){$(".shade").removeClass("open");$("body").css("overflow","");}

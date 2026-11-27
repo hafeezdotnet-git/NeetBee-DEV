@@ -33,11 +33,20 @@
     applyTheme(savedTheme === "light" ? "light" : "dark");
 
     var themeBtn = document.querySelector(".theme-toggle");
+    function syncThemeButton() {
+        if (!themeBtn) return;
+        var action = currentTheme() === "dark" ? "Switch to light mode" : "Switch to dark mode";
+        themeBtn.setAttribute("aria-label", action);
+        themeBtn.setAttribute("title", action);
+        themeBtn.setAttribute("aria-pressed", currentTheme() === "dark" ? "true" : "false");
+    }
+    syncThemeButton();
     if (themeBtn) {
         themeBtn.addEventListener("click", function () {
             var next = currentTheme() === "dark" ? "light" : "dark";
             applyTheme(next);
             try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* storage blocked */ }
+            syncThemeButton();
             toast(next === "dark" ? "Dark mode on" : "Light mode on");
         });
     }
@@ -51,26 +60,41 @@
         { match: /price|plan|pricing|subscribe/i, url: "/Study/Pricing" },
         { match: /course|topic|lesson|chapter/i, url: "/Study/Courses" }
     ];
-    if (searchInput) {
-        searchInput.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") {
-                searchInput.value = "";
-                return;
-            }
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            var query = searchInput.value.trim();
-            if (!query) return;
-            var target = "/Study/McqPractice";
-            for (var i = 0; i < routes.length; i++) {
-                if (routes[i].match.test(query)) {
-                    target = routes[i].url;
-                    break;
-                }
-            }
-            window.location.href = target;
-        });
+    function runSearch() {
+        if (!searchInput) return;
+        var query = searchInput.value.trim();
+        if (!query) { searchInput.focus(); return; }
+        var target = "/Study/McqPractice";
+        for (var i = 0; i < routes.length; i++) {
+            if (routes[i].match.test(query)) { target = routes[i].url; break; }
+        }
+        window.location.href = target;
     }
+    var searchToggle = document.querySelector("[data-nb-search-toggle]");
+    var searchPanel = document.getElementById("nb-header-search");
+    var searchWrap = searchToggle ? searchToggle.closest(".nb-search-wrap") : null;
+    var searchTopbar = searchToggle ? searchToggle.closest(".nb-topbar") : null;
+    function setSearch(open) {
+        if (!searchToggle || !searchPanel || !searchTopbar) return;
+        searchPanel.hidden = !open;
+        searchTopbar.classList.toggle("nb-search-open", open);
+        searchToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        searchToggle.setAttribute("aria-label", open ? "Close search" : "Open search");
+        if (open && searchInput) searchInput.focus();
+    }
+    if (searchToggle) searchToggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+        setSearch(searchPanel ? searchPanel.hidden : false);
+    });
+    var searchSubmit = document.querySelector("[data-nb-search-submit]");
+    if (searchSubmit) searchSubmit.addEventListener("click", runSearch);
+    if (searchInput) searchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { setSearch(false); searchToggle && searchToggle.focus(); }
+        else if (event.key === "Enter") { event.preventDefault(); runSearch(); }
+    });
+    document.addEventListener("click", function (event) {
+        if (searchWrap && !searchWrap.contains(event.target)) setSearch(false);
+    });
 
     // Notifications popover.
     var notifyBtn = document.getElementById("nb-notify-btn");
@@ -138,6 +162,7 @@
     document.addEventListener("keydown", function (event) {
         if (event.key !== "Escape") return;
         setNotify(false);
+        setSearch(false);
         setActions(false);
         setMenu(false);
     });

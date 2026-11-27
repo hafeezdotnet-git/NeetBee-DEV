@@ -13,10 +13,10 @@ $(function () {
         return $body.hasClass("nb-sidebar-collapsed");
     }
 
-    // Button label and state follow the sidebar: "<" hides it, ">" shows it again.
+    // The fixed arrow returns the page to the top and makes sure the menu is open.
     function syncButton() {
         var collapsed = isCollapsed();
-        var label = collapsed ? "Show menu" : "Hide menu";
+        var label = "Back to top and show menu";
         $toggle.attr({ "aria-expanded": String(!collapsed), "aria-label": label, title: label });
         // Keep keyboard focus out of the hidden menu.
         $sidebar.attr("inert", collapsed ? "" : null);
@@ -31,20 +31,9 @@ $(function () {
         window.setTimeout(function () { $(window).trigger("resize"); }, 280);
     }
 
-    // Line the arrow up with the first menu item (Dashboard), on the sidebar's right border.
-    // Measured once the layout is ready; the hidden sidebar keeps its height, so the spot does not move.
-    function placeToggle() {
-        var $first = $sidebar.find(".nb-nav-item").first();
-        var $layout = $toggle.closest(".nb-layout");
-        if (!$first.length || !$layout.length) return;
-        var top = $first.offset().top - $layout.offset().top + ($first.outerHeight() - $toggle.outerHeight()) / 2;
-        if (top > 0) $layout[0].style.setProperty("--nb-toggle-top", Math.round(top) + "px");
-    }
-    placeToggle();
-    $(window).on("resize", placeToggle);
-
     $toggle.on("click", function () {
-        setCollapsed(!isCollapsed());
+        if (isCollapsed()) setCollapsed(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     // On phones the sidebar is a drawer opened with ☰, so a collapsed desktop state must not hide it there.
