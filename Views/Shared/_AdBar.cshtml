@@ -1,0 +1,29 @@
+@* Promotion bar under the dashboard header. One of three banners is picked at random on each page visit. *@
+@{
+    // 0 and 1: photo banners. 2: the NEETBee Premium banner.
+    var pick = Random.Shared.Next(3);
+}
+<aside class="nb-ad@(pick == 2 ? null : " nb-ad-photo")" aria-label="NEETBee offer">
+    @if (pick == 2)
+    {
+        <div class="nb-ad-inner">
+            <span class="nb-ad-tag">NEETBee Offer</span>
+            <div class="nb-ad-copy">
+                <strong>Study smarter with NEETBee Premium</strong>
+                <span>Unlock the full set of study tools on a plan that fits your preparation.</span>
+            </div>
+            <a class="nb-ad-cta" asp-controller="Study" asp-action="Pricing">
+                See plans
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+        </div>
+        <span class="nb-ad-orb nb-ad-orb-1" aria-hidden="true"></span>
+        <span class="nb-ad-orb nb-ad-orb-2" aria-hidden="true"></span>
+    }
+    else
+    {
+        <a class="nb-ad-link" asp-controller="Study" asp-action="McqPractice">
+            <img src="/assets/neetbee/ads/bar-@(pick + 1).png?v=1" alt="Complete NEET Preparation. Learn, practise, revise, test and improve. Start free practice." width="2172" height="724" loading="lazy">
+        </a>
+    }
+</aside>

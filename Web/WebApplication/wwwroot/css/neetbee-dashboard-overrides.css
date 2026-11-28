@@ -1120,3 +1120,14 @@ body.neetbee-theme:not(.dark) .nb-sidebar-toggle:hover { background: #0a7ae6; bo
     .mcq-side h3 { font-size: 22px; line-height: 1.2; }
     .mcq-side .subject-select { min-height: 48px; font-size: 16px; }
 }
+
+/* Sidebar toggle: sits at the top of the menu, under the promotion bar (it moves with the layout). */
+.nb-layout { position: relative; }
+.nb-sidebar-toggle { position: absolute; top: 22px; }
+body.nb-sidebar-collapsed .nb-sidebar-toggle { top: 22px; }
+
+/* Desktop header brand: keep the title and subtitle on one line each */
+@media (min-width: 1025px) {
+  .nb-brand-title { white-space: nowrap; }
+  .nb-brand-subtitle { white-space: nowrap; font-size: 11px; }
+}

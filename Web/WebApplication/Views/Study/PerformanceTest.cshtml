@@ -1,0 +1,168 @@
+@model iTutor.Web.Models.MockTestSetup
+@{
+    ViewData["Title"] = "Performance Test";
+    Layout = "_DashboardLayout";
+    var sections = iTutor.Web.Models.NeetPattern.PerformanceSections.Reverse().ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-mock-setup.css?v=2">
+}
+
+<div class="ms-page">
+    <section class="ms-hero">
+        <div class="ms-hero-copy">
+            <span class="ms-eyebrow">NEET EXAM PATTERN</span>
+            <h1>Performance Test</h1>
+            <p>Questions picked at random from previous NEET papers,<br>marked the way the real exam is marked.</p>
+        </div>
+
+        <svg class="ms-hero-art" viewBox="0 0 330 200" aria-hidden="true">
+            <rect x="8" y="18" width="158" height="46" rx="10" fill="#2f9e5a"/>
+            <text x="87" y="50" text-anchor="middle" font-size="25" font-weight="800" font-family="Nunito Sans, Arial, sans-serif" fill="#fff">Biology</text>
+            <rect x="0" y="76" width="160" height="42" rx="10" fill="#2a63d6"/>
+            <text x="80" y="104" text-anchor="middle" font-size="25" font-weight="800" font-family="Nunito Sans, Arial, sans-serif" fill="#fff">Chemistry</text>
+            <rect x="18" y="130" width="142" height="42" rx="10" fill="#7b3fd6"/>
+            <text x="89" y="158" text-anchor="middle" font-size="25" font-weight="800" font-family="Nunito Sans, Arial, sans-serif" fill="#fff">Physics</text>
+            <rect x="192" y="14" width="122" height="176" rx="12" fill="#f4f6ff" stroke="#2a4ea8" stroke-width="5"/>
+            <rect x="228" y="4" width="50" height="18" rx="5" fill="#9aa8c9"/>
+            <text x="253" y="68" text-anchor="middle" font-size="22" font-weight="900" font-family="Nunito Sans, Arial, sans-serif" fill="#1b2a6b">NEET</text>
+            <text x="253" y="90" text-anchor="middle" font-size="14" font-weight="800" font-family="Nunito Sans, Arial, sans-serif" fill="#1b2a6b">Performance</text>
+            <g stroke="#9aa8c9" stroke-width="3" fill="none" stroke-linecap="round"><path d="M214 110h76M214 130h76M214 150h76M214 170h76"/></g>
+        </svg>
+
+        <div class="ms-stats">
+            <div class="ms-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6M9 19h6"/></svg>
+                <b>@iTutor.Web.Models.NeetPattern.PerformanceTotalQuestions</b><span>Questions</span>
+            </div>
+            <div class="ms-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+                <b>@iTutor.Web.Models.NeetPattern.PerformanceTotalMarks</b><span>Marks</span>
+            </div>
+            <div class="ms-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+                <b>@iTutor.Web.Models.NeetPattern.PerformanceMinutes</b><span>Minutes</span>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.LoadError is not null)
+    {
+        <div class="ms-alert">@Model.LoadError</div>
+    }
+
+    <div class="ms-grid">
+        <section class="ms-card">
+            <h2 class="ms-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#e11d48"/></svg>
+                Exam Pattern
+            </h2>
+
+            <div class="ms-table">
+                <div class="ms-row ms-head">
+                    <span>Subject</span>
+                    <span class="ms-th">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#2a63d6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg>
+                        Questions
+                    </span>
+                    <span class="ms-th">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#e0a100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+                        Marks
+                    </span>
+                </div>
+                @foreach (var (subject, questions) in sections)
+                {
+                    <div class="ms-row">
+                        <span class="ms-subject">
+                            @if (subject == "Biology")
+                            {
+                                <svg viewBox="0 0 24 24" fill="#2f9e5a" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg>
+                            }
+                            else if (subject == "Chemistry")
+                            {
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#2a63d6" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg>
+                            }
+                            else
+                            {
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7b3fd6" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/><circle cx="12" cy="12" r="1.8" fill="#7b3fd6"/></svg>
+                            }
+                            <span>@subject</span>
+                        </span>
+                        <span>@questions</span>
+                        <span>@(questions * iTutor.Web.Models.NeetPattern.CorrectMarks)</span>
+                    </div>
+                }
+                <div class="ms-row ms-total">
+                    <span class="ms-subject">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#5a2fd6" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>
+                        <span>Total</span>
+                    </span>
+                    <span>@iTutor.Web.Models.NeetPattern.PerformanceTotalQuestions</span>
+                    <span>@iTutor.Web.Models.NeetPattern.PerformanceTotalMarks</span>
+                </div>
+            </div>
+
+            <svg class="ms-card-art" viewBox="0 0 780 130" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 58 C140 26 260 84 400 52 S640 30 780 60 L780 130 L0 130Z" fill="#f1ecff"/>
+                <rect x="40" y="62" width="152" height="22" rx="6" fill="#2f9e5a"/>
+                <rect x="30" y="86" width="164" height="22" rx="6" fill="#2a63d6"/>
+                <rect x="46" y="110" width="140" height="18" rx="6" fill="#7b3fd6"/>
+                <path d="M226 46 q0 52 36 52 q36 0 36-52" fill="none" stroke="#1b1f3b" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="262" cy="110" r="9" fill="#1b1f3b"/>
+                <path d="M430 96 H492 L506 60 L520 118 L534 82 L548 96 H640" fill="none" stroke="#7b3fd6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+        </section>
+
+        <section class="ms-card ms-card-marks">
+            <span class="ms-doc-circle" aria-hidden="true">
+                <svg viewBox="0 0 120 120" fill="none" stroke="#5a2fd6" stroke-width="5" stroke-linecap="round"><path d="M40 18v38a22 22 0 0 0 44 0V18"/><circle cx="84" cy="74" r="10"/><path d="M84 84v10a14 14 0 0 1-28 0"/></svg>
+            </span>
+
+            <h2 class="ms-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-2.5L17 22l-1.5-8"/></svg>
+                Marking Scheme
+            </h2>
+
+            <div class="ms-score">
+                <div class="ms-tile ms-tile-good">
+                    <span class="ms-tile-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>+4</span>
+                    <span>Correct answer</span>
+                </div>
+                <div class="ms-tile ms-tile-bad">
+                    <span class="ms-tile-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ef4444"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>−1</span>
+                    <span>Wrong answer</span>
+                </div>
+                <div class="ms-tile ms-tile-none">
+                    <span class="ms-tile-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>0</span>
+                    <span>Not attempted</span>
+                </div>
+            </div>
+
+            <h2 class="ms-card-title ms-create-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#5a2fd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM9 12l2 2 4-4"/></svg>
+                Create a Test
+            </h2>
+
+            <form method="get" asp-controller="Study" asp-action="StartPerformanceTest" class="ms-create">
+                <label class="ms-label" for="ms-year">Previous papers</label>
+                <div class="ms-select-wrap">
+                    <svg class="ms-select-ico" viewBox="0 0 24 24" fill="none" stroke="#5a2fd6" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+                    <select id="ms-year" name="year" class="ms-select">
+                        <option value="">All years (random from every paper)</option>
+                        @foreach (var y in Model.Years)
+                        {
+                            <option value="@y">@y paper</option>
+                        }
+                    </select>
+                    <svg class="ms-select-chev" viewBox="0 0 24 24" fill="none" stroke="#1b1f3b" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </div>
+                <button type="submit" class="ms-go">
+                    <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+                    Create Test
+                    <svg class="ms-spark" viewBox="0 0 30 30" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8 6l8 4M5 14h11M8 24l8-6"/></svg>
+                </button>
+            </form>
+        </section>
+    </div>
+</div>

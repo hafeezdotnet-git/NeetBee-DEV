@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Settings";
+    Layout = "_DashboardLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-settings.css?v=8">
+}
+
+@section Scripts {
+    <script src="/js/settings.js?v=6"></script>
+}
+
+<div id="settings-app" class="settings-app">
+<div class="layout">
+
+<main>
+<section class="hero"><div class="heroico" id="heroico">⚙</div><div><small>YOUR LEARNING, YOUR WAY</small><h1 id="heroTitle">User Settings</h1><p id="heroSub">Manage your profile, preferences, security and subscription.</p></div><div class="mascot">🐝<i>✦</i></div></section>
+<nav class="hmenu" aria-label="Settings sections">
+<button class="nav active" data-page="profile"><span class="hm-ico">♙</span><span class="hm-txt"><b>Profile Settings</b><small>Your personal details</small></span></button>
+<button class="nav" data-page="security"><span class="hm-ico">⬡</span><span class="hm-txt"><b>Account &amp; Security</b><small>Sign-in and protection</small></span></button>
+<button class="nav" data-page="preferences"><span class="hm-ico">☷</span><span class="hm-txt"><b>Preferences</b><small>Learning and appearance</small></span></button>
+<button class="nav" data-page="notifications"><span class="hm-ico">♧</span><span class="hm-txt"><b>Notifications</b><small>Alerts and reminders</small></span></button>
+<button class="nav" data-page="subscription"><span class="hm-ico">♛</span><span class="hm-txt"><b>Subscription &amp; Plan</b><small>Plans and billing</small></span></button>
+<button class="nav" data-page="saved"><span class="hm-ico">▮</span><span class="hm-txt"><b>Devices Registered</b><small>Bookmarks and notes</small></span></button>
+</nav>
+<div class="grid">
+<div class="leftcol">
+<aside class="profile"><div class="photo" id="photo">HM</div><label class="upload" for="photoFile">✎ Change photo</label><input id="photoFile" type="file" accept="image/png,image/jpeg" hidden>
+<h2>Hafsa Muskan</h2><p>hafsamuskan735@@gmail.com</p><span class="premium">✦ Premium Member</span>
+<div class="completion"><span>Profile completion</span><b>85%</b></div><div class="track"><i></i></div><p class="tip">A complete profile helps us personalise your NEET preparation.</p></aside>
+
+</div>
+<section class="panel"><div class="panelhead"><div class="panelico" id="panelico">♙</div><div><h2 id="panelTitle">Profile Settings</h2><p id="panelSub">Update your personal information and profile details.</p></div></div><div id="content" class="content"></div></section>
+</div></main></div><div class="toast" id="toast">Changes saved successfully</div>
+</div>

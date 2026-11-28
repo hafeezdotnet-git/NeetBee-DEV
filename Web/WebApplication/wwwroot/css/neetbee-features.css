@@ -1,0 +1,6 @@
+/* Features page (Study/Features). */
+.ft-page { max-width: 1400px; margin: 0 auto; padding: 18px 8px 40px; color: #1b2550; }
+.ft-head h1 { margin: 0 0 4px; font-size: 28px; color: #1b2550; }
+.ft-head p { margin: 0 0 20px; color: #5b6486; }
+.ft-figure { margin: 0; background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 8px 24px rgba(30, 50, 110, .08); }
+.ft-figure img { display: block; width: 100%; height: auto; border-radius: 12px; }

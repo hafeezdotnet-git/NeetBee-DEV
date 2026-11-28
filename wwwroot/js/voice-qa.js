@@ -671,6 +671,8 @@
         if (on) marks.add(n); else marks.delete(n);
         try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify([...marks])); } catch { /* storage blocked */ }
         btn.setAttribute("aria-pressed", on ? "true" : "false");
+        // Keep the question itself, so the Saved Questions page can show it.
+        if (window.NeetbeeSaved) { if (on) window.NeetbeeSaved.save(btn.dataset.question); else window.NeetbeeSaved.remove(n); }
     }
     function applyBookmarks() {
         const saved = readBookmarks();

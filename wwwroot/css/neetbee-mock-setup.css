@@ -1,0 +1,82 @@
+/* Mock Tests setup page, matched to the reference design. */
+.ms-page { color: #1b1f3b; }
+.ms-page [hidden] { display: none !important; }
+
+.ms-hero { position: relative; display: flex; align-items: center; gap: 24px; min-height: 220px; padding: 28px 36px; border-radius: 22px; background: linear-gradient(100deg, #0b2f8f 0%, #1a4fc9 55%, #2a63e0 100%); color: #fff; overflow: hidden; box-shadow: 0 18px 36px rgba(20, 60, 170, .25); }
+.ms-hero-copy { flex: 1 1 auto; min-width: 0; }
+.ms-eyebrow { display: block; color: #ffd23f; font-size: 17px; font-weight: 900; letter-spacing: 1.2px; }
+.ms-hero h1 { margin: 6px 0 12px; font-size: 60px; font-weight: 900; line-height: 1.05; color: #fff; }
+.ms-hero p { margin: 0; font-size: 19px; line-height: 1.5; color: #e6eeff; }
+.ms-hero-art { flex: none; width: 300px; height: 200px; }
+.ms-stats { flex: none; display: grid; grid-template-columns: repeat(3, 118px); gap: 14px; }
+.ms-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 16px; background: rgba(255, 255, 255, .08); color: #fff; text-align: center; }
+.ms-stat svg { width: 40px; height: 40px; stroke: #fff; }
+.ms-stat b { font-size: 40px; font-weight: 900; line-height: 1.05; }
+.ms-stat span { font-size: 17px; font-weight: 600; }
+
+.ms-alert { margin: 16px 0 0; padding: 14px 18px; border: 1px solid #f5d98a; border-radius: 12px; background: #fff7e0; color: #6b4b00; font-size: 15px; }
+.ms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 26px; }
+.ms-card { position: relative; overflow: hidden; padding: 28px 30px 24px; border: 1px solid #e6e9f5; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(30, 40, 90, .07); }
+.ms-card-title { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font-size: 27px; font-weight: 900; color: #1b1f3b; }
+.ms-card-title svg { width: 30px; height: 30px; flex: none; }
+.ms-create-title { margin-top: 26px; }
+.ms-create-title svg { width: 30px; height: 30px; }
+
+.ms-table { display: grid; gap: 0; }
+.ms-row { display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; min-height: 58px; padding: 0 18px; border-bottom: 1px solid #eceef6; font-size: 19px; font-weight: 700; }
+.ms-row > span:not(:first-child) { text-align: center; }
+.ms-head { min-height: 50px; border: 0; border-radius: 12px; background: #eef0fb; font-size: 18px; font-weight: 800; color: #1b1f3b; }
+.ms-subject { display: flex; align-items: center; gap: 14px; }
+.ms-subject svg { width: 26px; height: 26px; flex: none; }
+.ms-total { min-height: 62px; margin-top: 12px; border: 0; border-radius: 14px; background: #efe9ff; font-size: 21px; font-weight: 900; }
+
+.ms-card-art { display: block; width: calc(100% + 60px); margin: 18px -30px -24px; height: 90px; }
+
+.ms-score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.ms-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px; border-radius: 16px; text-align: center; font-size: 17px; font-weight: 700; }
+.ms-tile-mark { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 900; }
+.ms-tile-mark svg { width: 30px; height: 30px; }
+.ms-tile-good { border: 1px solid #bfe9cd; background: #eafaf0; color: #15803d; }
+.ms-tile-bad { border: 1px solid #fbc9c9; background: #fff0f0; color: #dc2626; }
+.ms-tile-none { border: 1px solid #e3e6ee; background: #f5f6f9; color: #4b5563; }
+
+.ms-create { display: grid; gap: 12px; }
+.ms-label { font-size: 18px; font-weight: 800; color: #1b1f3b; }
+.ms-select-wrap { position: relative; }
+.ms-select { width: 100%; height: 60px; padding: 0 52px 0 56px; border: 1.5px solid #d9d4f2; border-radius: 16px; background: #fff; font: inherit; font-size: 18px; font-weight: 600; color: #1b1f3b; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.ms-select:focus { outline: 0; border-color: #6a2cf5; box-shadow: 0 0 0 3px rgba(106, 44, 245, .15); }
+.ms-select-ico { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); pointer-events: none; }
+.ms-select-chev { position: absolute; right: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); pointer-events: none; }
+.ms-go { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 66px; margin-top: 12px; border: 0; border-radius: 18px; background: linear-gradient(90deg, #7a2ff0, #5a1fd6); color: #fff; font: inherit; font-size: 23px; font-weight: 900; cursor: pointer; box-shadow: 0 14px 26px rgba(90, 40, 230, .35); }
+.ms-go svg { width: 22px; height: 22px; }
+.ms-go:hover { filter: brightness(1.05); }
+
+@media (max-width: 1100px) {
+  .ms-hero { flex-wrap: wrap; }
+  .ms-hero-art { display: none; }
+  .ms-hero h1 { font-size: 46px; }
+}
+@media (max-width: 900px) {
+  .ms-grid { grid-template-columns: 1fr; }
+  .ms-stats { width: 100%; grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Matching fixes: header icons, artwork sizes and decorations */
+.ms-th { display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+.ms-th svg { width: 20px; height: 20px; flex: none; }
+.ms-hero-art { width: 330px; height: 200px; }
+.ms-hero p { font-size: 19px; }
+.ms-stat b { font-size: 46px; }
+.ms-stat svg { width: 38px; height: 38px; }
+.ms-grid > .ms-card:first-child { padding-bottom: 0; overflow: hidden; }
+.ms-card-art { width: calc(100% + 60px); height: 120px; margin: 22px -30px 0; display: block; }
+.ms-card-marks { z-index: 0; }
+.ms-doc-circle { position: absolute; top: -40px; right: -40px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #f6f2ff, #e9e0fb); z-index: -1; display: grid; place-items: center; }
+.ms-doc-circle svg { width: 120px; height: 120px; opacity: .55; }
+.ms-go { position: relative; }
+.ms-spark { position: absolute; right: 42px; top: 50%; width: 30px; height: 30px; transform: translateY(-50%); }
+.ms-go svg:first-child { width: 22px; height: 22px; }
+
+/* Exam Pattern artwork: full-width band pinned to the card bottom */
+.ms-grid > .ms-card:first-child { position: relative; padding-bottom: 150px; }
+.ms-grid > .ms-card:first-child .ms-card-art { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 130px; margin: 0; }

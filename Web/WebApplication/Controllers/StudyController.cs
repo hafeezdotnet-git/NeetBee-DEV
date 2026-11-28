@@ -17,6 +17,58 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
 
     /// <summary>
+    /// Features: an overview of what NEETBee offers, shown as one picture.
+    /// </summary>
+    public IActionResult Features()
+    {
+        logger.LogInformation("GET Study/Features requested by {UserName}", User.Identity?.Name);
+        return View();
+    }
+
+    /// <summary>
+    /// Questions and answers only: the same questions as Voice Q&amp;A, shown with the correct answer and
+    /// explanation, filtered by subject and year, with paging. No listening progress is recorded here.
+    /// </summary>
+    public async Task<IActionResult> QuestionBank(int page = 1, string? subject = null, int? year = null, int? size = null, bool answersOnly = false,
+        CancellationToken cancellationToken = default)
+    {
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
+
+        var rows = VoiceQaFilter.NormalizeSize(size);
+
+        try
+        {
+            var meta = await tutorial.GetMetaAsync(accessToken, cancellationToken);
+            var knownSubject = meta.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
+            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
+            var knownYear = year is not null && years.Contains(year.Value) ? year : null;
+            var filter = new VoiceQaFilter(knownSubject, knownYear, false, rows);
+
+            var requestedPage = Math.Max(1, page);
+            logger.LogInformation("GET Study/QuestionBank {Filter} page {Page} requested by {UserName}",
+                filter.Describe(), requestedPage, User.Identity?.Name);
+
+            var result = await tutorial.GetQuestionsAsync(accessToken, filter, requestedPage, rows, cancellationToken);
+
+            // A page number outside the list shows the nearest page instead.
+            var totalPages = Math.Max(1, (int)Math.Ceiling(result.Total / (double)rows));
+            var shownPage = Math.Clamp(requestedPage, 1, totalPages);
+            if (shownPage != requestedPage)
+            {
+                result = await tutorial.GetQuestionsAsync(accessToken, filter, shownPage, rows, cancellationToken);
+            }
+
+            return View(new QuestionBankPage(result.Questions, shownPage, rows, result.Total, filter, meta.Subjects, years, answersOnly));
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Questions and answers could not load from the tutorial service");
+            return View(new QuestionBankPage([], 1, rows, 0, new VoiceQaFilter(null, null, false, rows), [], [],
+                LoadError: "Questions could not be loaded right now. Please try again in a moment."));
+        }
+    }
+
+    /// <summary>
     /// Voice Q&amp;A: questions and answers that can be read aloud, filtered by subject and year.
     /// <paramref name="all"/> shows every matching question on one page instead of paging.
     /// Without a <paramref name="page"/>, the page opens where the user left off (the next question not yet heard).
@@ -142,10 +194,141 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         return View();
     }
 
-    public IActionResult MockTests()
+    /// <summary>
+    /// Mock tests: the NEET exam pattern and the choice of previous-paper years.
+    /// </summary>
+    public async Task<IActionResult> MockTests(CancellationToken cancellationToken = default)
     {
         logger.LogInformation("GET Study/MockTests requested by {UserName}", User.Identity?.Name);
-        return View();
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
+
+        try
+        {
+            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
+            return View(new MockTestSetup(years));
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Mock test years could not load from the tutorial service");
+            return View(new MockTestSetup([], "Previous papers could not be loaded right now. Please try again in a moment."));
+        }
+    }
+
+    /// <summary>
+    /// Builds a NEET-pattern test from questions picked at random from previous papers, optionally for one year.
+    /// </summary>
+    public async Task<IActionResult> StartMockTest(int? year, CancellationToken cancellationToken = default)
+    {
+        logger.LogInformation("GET Study/StartMockTest year {Year} requested by {UserName}", year, User.Identity?.Name);
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
+
+        try
+        {
+            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
+            var chosenYear = year is not null && years.Contains(year.Value) ? year : null;
+            var (questions, warnings) = await PickQuestionsAsync(accessToken, NeetPattern.Sections, chosenYear, cancellationToken);
+
+            if (questions.Count == 0)
+            {
+                return View("MockTests", new MockTestSetup(years, "No questions are available for this choice. Try another year."));
+            }
+
+            var scope = chosenYear is null ? "All Previous Papers" : $"{chosenYear} Paper";
+            return View("MockTestRun", new MockTestRun(questions, scope, warnings));
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Mock test questions could not load from the tutorial service");
+            return View("MockTests", new MockTestSetup([], "Questions could not be loaded right now. Please try again in a moment."));
+        }
+    }
+
+    /// <summary>
+    /// Performance test: the setup page, with five random questions from each subject.
+    /// </summary>
+    public async Task<IActionResult> PerformanceTest(CancellationToken cancellationToken = default)
+    {
+        logger.LogInformation("GET Study/PerformanceTest requested by {UserName}", User.Identity?.Name);
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
+
+        try
+        {
+            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
+            return View("PerformanceTest", new MockTestSetup(years));
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Performance test years could not load from the tutorial service");
+            return View("PerformanceTest", new MockTestSetup([], "Previous papers could not be loaded right now. Please try again in a moment."));
+        }
+    }
+
+    /// <summary>
+    /// Builds a performance test: five questions per subject, optionally from one year.
+    /// </summary>
+    public async Task<IActionResult> StartPerformanceTest(int? year, CancellationToken cancellationToken = default)
+    {
+        logger.LogInformation("GET Study/StartPerformanceTest year {Year} requested by {UserName}", year, User.Identity?.Name);
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
+
+        try
+        {
+            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
+            var chosenYear = year is not null && years.Contains(year.Value) ? year : null;
+            var (questions, warnings) = await PickQuestionsAsync(accessToken, NeetPattern.PerformanceSections, chosenYear, cancellationToken);
+
+            if (questions.Count == 0)
+            {
+                return View("PerformanceTest", new MockTestSetup(years, "No questions are available for this choice. Try another year."));
+            }
+
+            var scope = chosenYear is null ? "All Previous Papers" : $"{chosenYear} Paper";
+            return View("MockTestRun", new MockTestRun(questions, scope, warnings, "Performance Test",
+                NeetPattern.PerformanceMinutes, "PerformanceTest"));
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Performance test questions could not load from the tutorial service");
+            return View("PerformanceTest", new MockTestSetup([], "Questions could not be loaded right now. Please try again in a moment."));
+        }
+    }
+
+    /// <summary>
+    /// Picks random questions for each subject in the given sections, from all years or one year.
+    /// </summary>
+    private async Task<(List<MockTestQuestion> Questions, List<string> Warnings)> PickQuestionsAsync(
+        string accessToken,
+        IEnumerable<(string Subject, int Questions)> sections,
+        int? chosenYear,
+        CancellationToken cancellationToken)
+    {
+        var meta = await tutorial.GetMetaAsync(accessToken, cancellationToken);
+        var warnings = new List<string>();
+        var questions = new List<MockTestQuestion>();
+
+        foreach (var (subject, wanted) in sections)
+        {
+            var name = meta.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase)) ?? subject;
+            var pool = await tutorial.GetQuestionsAsync(accessToken, new VoiceQaFilter(name, chosenYear, false), 1, null, cancellationToken);
+
+            var shuffled = pool.Questions.ToArray();
+            Random.Shared.Shuffle(shuffled);
+            var picked = shuffled.Take(wanted).ToList();
+
+            if (picked.Count < wanted)
+            {
+                var forYear = chosenYear is null ? string.Empty : $" for {chosenYear}";
+                warnings.Add($"Only {picked.Count} of {wanted} {subject} questions are available{forYear}.");
+            }
+
+            foreach (var q in picked)
+            {
+                questions.Add(new MockTestQuestion(questions.Count + 1, q.Id, q.Subject, q.Topic, q.Year, q.Text,
+                    q.Options, q.CorrectIndex, q.Explanation));
+            }
+        }
+
+        return (questions, warnings);
     }
 
     public IActionResult AudioLearning()
@@ -170,13 +353,13 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
 
     public IActionResult Performance() => ComingSoon("Performance");
 
-    public IActionResult SavedQuestions() => ComingSoon("Saved Questions");
+    public IActionResult SavedQuestions() => View();
 
     public IActionResult Achievements() => ComingSoon("Achievements");
 
-    public IActionResult Settings() => ComingSoon("Settings");
+    public IActionResult Settings() => View();
 
-    public IActionResult HelpSupport() => ComingSoon("Help & Support");
+    public IActionResult HelpSupport() => View();
 
     /// <summary>The access token saved in the session cookie. The cookie check refreshes it before it expires.</summary>
     private Task<string?> AccessTokenAsync() => HttpContext.GetTokenAsync("access_token");

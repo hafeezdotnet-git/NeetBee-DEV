@@ -1,0 +1,11 @@
+@* Interstitial offer shown on dashboard pages. The artwork has its own buttons, so transparent click areas sit over them. The close button is a real button placed over the corner. *@
+<div class="nb-interstitial" id="nb-interstitial" hidden role="dialog" aria-modal="true" aria-label="Upgrade to NEETBee Premium">
+    <div class="nb-int-card">
+        <img class="nb-int-art" src="/assets/neetbee/ads/interstitial-premium.png?v=3" alt="Limited time offer: upgrade to NEETBee Premium and get up to 50% off." width="1124" height="703">
+        <button type="button" class="nb-int-x" data-int-close aria-label="Close offer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <a class="nb-int-hot nb-int-upgrade" asp-controller="Study" asp-action="Pricing" aria-label="Upgrade to Premium Now"></a>
+        <button type="button" class="nb-int-hot nb-int-later" data-int-close aria-label="Remind me later"></button>
+    </div>
+</div>

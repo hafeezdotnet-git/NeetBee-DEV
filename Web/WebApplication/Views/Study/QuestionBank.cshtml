@@ -1,0 +1,271 @@
+@model iTutor.Web.Models.QuestionBankPage
+@{
+    ViewData["Title"] = "Questions & Answers";
+    Layout = "_DashboardLayout";
+
+    // Small outline icons (24-unit viewBox), drawn inline so they take the current text colour.
+    string Svg(string path, int size = 16) =>
+        $"<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{path}\"/></svg>";
+
+    const string IconLeaf = "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12";
+    const string IconCalendar = "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z";
+    const string IconLayers = "M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5";
+    const string IconFilter = "M22 3H2l8 9.46V19l4 2v-8.54L22 3Z";
+    const string IconLeft = "m15 18-6-6 6-6";
+    const string IconRight = "m9 18 6-6-6-6";
+    const string IconBookmark = "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z";
+    const string IconShare = "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13";
+    const string IconFlag = "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7";
+    const string IconCheck = "M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4 12 14.01l-3-3";
+    const string IconBook = "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z";
+
+    // Page numbers to show: first, last, current ±1, with gaps marked as 0 (rendered as "…").
+    var pages = new List<int>();
+    for (var p = 1; p <= Model.TotalPages; p++)
+    {
+        if (p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 1)
+        {
+            if (pages.Count > 0 && p - pages[^1] > 1) pages.Add(0);
+            pages.Add(p);
+        }
+    }
+
+    // Icon paths for the pager buttons: first, previous, next, last.
+    const string PgFirst = "M11 17l-5-5 5-5M18 17l-5-5 5-5";
+    const string PgPrev = "M15 18l-6-6 6-6";
+    const string PgNext = "M9 18l6-6-6-6";
+    const string PgLast = "M13 17l5-5-5-5M6 17l5-5-5-5";
+
+    // Filters carried through the pager forms. The size is sent only where the form has no Rows dropdown.
+    Microsoft.AspNetCore.Html.HtmlString HiddenFilters(bool includeSize)
+    {
+        return new Microsoft.AspNetCore.Html.HtmlString(string.Concat(
+            Model.Filter.Subject is null ? "" : $"<input type=\"hidden\" name=\"subject\" value=\"{System.Net.WebUtility.HtmlEncode(Model.Filter.Subject)}\">",
+            Model.Filter.Year is null ? "" : $"<input type=\"hidden\" name=\"year\" value=\"{Model.Filter.Year}\">",
+            Model.AnswersOnly ? "<input type=\"hidden\" name=\"answersOnly\" value=\"true\">" : "",
+            includeSize ? $"<input type=\"hidden\" name=\"size\" value=\"{Model.PageSize}\">" : ""));
+    }
+
+    // "Showing 1 – 10 of 540 questions" on the left; the pager on the right. Shown above and below the list.
+    async Task PagerRow(string where)
+    {
+        if (Model.TotalPages <= 1) return;
+        var atFirst = Model.Page == 1;
+        var atLast = Model.Page == Model.TotalPages;
+        <div class="qb-pager-row qb-pager-@where">
+            <span class="qb-count">Showing @Model.FirstNumber – @Model.LastNumber of @Model.TotalQuestions questions</span>
+            <nav class="qb-pg" aria-label="Question pages">
+                @{ await PagerLink(1, atFirst, "First page", PgFirst); }
+                @{ await PagerLink(Model.Page - 1, atFirst, "Previous page", PgPrev); }
+                <span class="qb-pg-pages">
+                    @foreach (var p in pages)
+                    {
+                        if (p == 0)
+                        {
+                            <span class="qb-pg-gap" aria-hidden="true">…</span>
+                        }
+                        else if (p == Model.Page)
+                        {
+                            <span class="qb-pg-num is-current" aria-current="page">@p</span>
+                        }
+                        else
+                        {
+                            <a class="qb-pg-num" asp-action="QuestionBank" asp-all-route-data="@Model.Route(p)" aria-label="Page @p">@p</a>
+                        }
+                    }
+                </span>
+                @{ await PagerLink(Model.Page + 1, atLast, "Next page", PgNext); }
+                @{ await PagerLink(Model.TotalPages, atLast, "Last page", PgLast); }
+
+                <span class="qb-pg-sep" aria-hidden="true"></span>
+
+                @* "3 / 54": type a page number and press Enter to jump there. *@
+                <form class="qb-pg-jump" method="get" asp-action="QuestionBank">
+                    @HiddenFilters(true)
+                    <label for="qb-goto-@where" class="visually-hidden">Go to page (1 to @Model.TotalPages)</label>
+                    <input type="number" id="qb-goto-@where" name="page" min="1" max="@Model.TotalPages" value="@Model.Page" inputmode="numeric" required>
+                    <span class="qb-pg-total">/ @Model.TotalPages</span>
+                    <button type="submit" class="visually-hidden">Go</button>
+                </form>
+
+                <span class="qb-pg-sep" aria-hidden="true"></span>
+
+                <form class="qb-pg-rows qb-auto" method="get" asp-action="QuestionBank">
+                    @HiddenFilters(false)
+                    <label for="qb-rows-@where">Rows:</label>
+                    <select id="qb-rows-@where" name="size">
+                        @foreach (var option in iTutor.Web.Models.VoiceQaFilter.SizeOptions)
+                        {
+                            <option value="@option" selected="@(option == Model.PageSize)">@option</option>
+                        }
+                    </select>
+                    <noscript><button type="submit">Apply</button></noscript>
+                </form>
+            </nav>
+        </div>
+    }
+
+    // An icon button: a link, or a greyed button when already at that end.
+    async Task PagerLink(int target, bool disabled, string label, string iconPath)
+    {
+        if (disabled)
+        {
+            <span class="qb-pg-btn is-disabled" aria-disabled="true" title="@label">@Html.Raw(Svg(iconPath, 18))<span class="visually-hidden">@label</span></span>
+        }
+        else
+        {
+            <a class="qb-pg-btn" asp-action="QuestionBank" asp-all-route-data="@Model.Route(target)" title="@label">@Html.Raw(Svg(iconPath, 18))<span class="visually-hidden">@label</span></a>
+        }
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-question-bank.css?v=8">
+}
+
+@section Scripts {
+    <script src="/js/saved-questions.js?v=1"></script>
+    <script src="/js/question-bank.js?v=5"></script>
+}
+
+<div class="qb-page">
+    <section class="qb-hero">
+        <img class="qb-hero-bubbles" src="/assets/neetbee/qa/qa-bubbles.png" alt="" width="150" height="144">
+        <div class="qb-hero-text">
+            <h1>Questions &amp; <span>Answers</span></h1>
+            <p>Practise NEET questions with the correct answer and detailed explanation.</p>
+        </div>
+        <img class="qb-hero-books" src="/assets/neetbee/qa/qa-books.png" alt="" width="420" height="176">
+    </section>
+
+    <form class="qb-filters qb-auto" method="get" asp-action="QuestionBank" id="qb-filters">
+        <label class="qb-field">
+            <span>Subject</span>
+            <span class="qb-select">
+                @Html.Raw(Svg(IconLeaf, 18))
+                <select name="subject" id="qb-subject">
+                    <option value="">All subjects</option>
+                    @foreach (var s in Model.Subjects)
+                    {
+                        <option value="@s" selected="@(Model.Filter.Subject == s)">@s</option>
+                    }
+                </select>
+                @Html.Raw(Svg("m6 9 6 6 6-6", 16))
+            </span>
+        </label>
+        <label class="qb-field">
+            <span>Year</span>
+            <span class="qb-select">
+                @Html.Raw(Svg(IconCalendar, 18))
+                <select name="year" id="qb-year">
+                    <option value="">All years</option>
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y" selected="@(Model.Filter.Year == y)">@y</option>
+                    }
+                </select>
+                @Html.Raw(Svg("m6 9 6 6 6-6", 16))
+            </span>
+        </label>
+        <label class="qb-field">
+            <span>Rows per page</span>
+            <span class="qb-select">
+                @Html.Raw(Svg(IconLayers, 18))
+                <select name="size" id="qb-size">
+                    @foreach (var option in iTutor.Web.Models.VoiceQaFilter.SizeOptions)
+                    {
+                        <option value="@option" selected="@(option == Model.PageSize)">@option</option>
+                    }
+                </select>
+                @Html.Raw(Svg("m6 9 6 6 6-6", 16))
+            </span>
+        </label>
+        <label class="qb-toggle">
+            <input type="checkbox" name="answersOnly" value="true" id="qb-answers-only" checked="@Model.AnswersOnly">
+            <span class="qb-switch" aria-hidden="true"></span>
+            <span>Answers only</span>
+        </label>
+        <button type="submit" class="qb-apply">@Html.Raw(Svg(IconFilter, 18))<span>Apply Filters</span></button>
+    </form>
+
+    @if (Model.LoadError is not null)
+    {
+        <div class="qb-empty">@Model.LoadError</div>
+    }
+    else if (Model.Questions.Count == 0)
+    {
+        <div class="qb-empty">No questions match these filters.</div>
+    }
+    else
+    {
+        await PagerRow("top");
+
+        <ol class="qb-list" start="@Model.FirstNumber">
+            @foreach (var q in Model.Questions)
+            {
+                var subjectClass = "qb-sub-" + q.Subject.ToLowerInvariant();
+                <li class="qb-card">
+                    <div class="qb-card-top">
+                        <div class="qb-tags">
+                            <span class="qb-tag qb-tag-subject @subjectClass">@Html.Raw(Svg(IconLeaf, 15))@q.Subject</span>
+                            <span class="qb-tag qb-tag-year">@Html.Raw(Svg(IconCalendar, 15))@q.Year</span>
+                            @if (!string.IsNullOrWhiteSpace(q.Topic))
+                            {
+                                <span class="qb-tag qb-tag-topic">@Html.Raw(Svg(IconLayers, 15))@q.Topic</span>
+                            }
+                        </div>
+                        <div class="qb-actions">
+                            <button type="button" class="qb-action qb-save" aria-pressed="false" data-question="@(System.Text.Json.JsonSerializer.Serialize(new { id = q.Id, subject = q.Subject, year = q.Year, topic = q.Topic, text = q.Text, options = q.Options, correctIndex = q.CorrectIndex, explanation = q.Explanation }))">@Html.Raw(Svg(IconBookmark, 16))Save</button>
+                            <button type="button" class="qb-action">@Html.Raw(Svg(IconShare, 16))Share</button>
+                            <button type="button" class="qb-action is-report">@Html.Raw(Svg(IconFlag, 16))Report</button>
+                        </div>
+                    </div>
+
+                    <div class="qb-question">
+                        <span class="qb-q-badge" aria-hidden="true">Q</span>
+                        <h2>@q.Text</h2>
+                    </div>
+
+                    @if (Model.AnswersOnly)
+                    {
+                        <p class="qb-answer">
+                            <span class="qb-letter">@q.CorrectLetter</span>
+                            <span class="qb-answer-text">@q.CorrectText</span>
+                            <span class="qb-tag-correct">@Html.Raw(Svg(IconCheck, 16))Correct answer</span>
+                        </p>
+                    }
+                    else
+                    {
+                        <ul class="qb-options">
+                            @for (var i = 0; i < q.Options.Count; i++)
+                            {
+                                var isCorrect = i == q.CorrectIndex;
+                                <li class="@(isCorrect ? "is-correct" : null)">
+                                    <span class="qb-letter">@((char)('A' + i))</span>
+                                    <span class="qb-option-text">@q.Options[i]</span>
+                                    @if (isCorrect)
+                                    {
+                                        <span class="qb-tag-correct">@Html.Raw(Svg(IconCheck, 16))Correct answer</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(q.Explanation))
+                    {
+                        <div class="qb-explain">
+                            <span class="qb-explain-icon">@Html.Raw(Svg(IconBook, 26))</span>
+                            <div>
+                                <strong>Explanation</strong>
+                                <p>@q.Explanation</p>
+                            </div>
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+
+        await PagerRow("bottom");
+    }
+</div>

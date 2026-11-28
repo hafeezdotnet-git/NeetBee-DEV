@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
@@ -8,8 +9,10 @@
 <head>
     <partial name="_Head" />
     <link rel="stylesheet" href="/css/neetbee-dashboard.css?v=3">
-    <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=18">
+    <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=20">
     <link rel="stylesheet" href="/css/neetbee-dashboard-redesign.css?v=18">
+    <link rel="stylesheet" href="/css/neetbee-ad-bar.css?v=3">
+    <link rel="stylesheet" href="/css/neetbee-interstitial.css?v=2">
     <link id="nb-light-css" rel="stylesheet" href="/css/neetbee-dashboard-light.css?v=6" disabled>
     <link rel="stylesheet" href="/css/neetbee-ai-assistant.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
@@ -20,6 +23,11 @@
     <a class="skip-link" href="#dashboard-content">Skip to main content</a>
 
     <partial name="_DashboardHeader" />
+
+    @if (Configuration.GetValue<bool>("Ads:ShowBanner"))
+    {
+        <partial name="_AdBar" />
+    }
 
     <div class="nb-layout">
         <partial name="_DashboardSidebar" />
@@ -49,8 +57,16 @@
 
     <partial name="_AiAssistant" />
     <partial name="_GoPremium" />
+    @if (Configuration.GetValue<bool>("Ads:ShowInterstitial"))
+    {
+        <partial name="_Interstitial" />
+    }
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    @if (Configuration.GetValue<bool>("Ads:ShowInterstitial"))
+    {
+        <script src="/js/interstitial.js?v=2"></script>
+    }
     <script src="/js/dashboard.js?v=9"></script>
     <script src="/js/sidebar-toggle.js?v=3"></script>
     <script src="/js/go-premium.js?v=2"></script>

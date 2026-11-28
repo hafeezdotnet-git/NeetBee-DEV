@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Help & Support";
+    Layout = "_DashboardLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-help-support.css?v=1">
+}
+
+@section Scripts {
+    <script src="/js/help-support.js?v=1"></script>
+}
+
+<div class="hs-page">
+    <section class="hs-hero">
+        <div class="hs-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M21 19c0 1.5-2 2-5 2h-2"/></svg>
+        </div>
+        <div class="hs-hero-copy">
+            <h1>Help &amp; Support</h1>
+            <p>We're here to help you with your NEETBee experience.</p>
+        </div>
+        <ul class="hs-points">
+            <li><span class="hs-check" aria-hidden="true">✓</span>Get quick answers</li>
+            <li><span class="hs-check" aria-hidden="true">✓</span>Resolve issues</li>
+            <li><span class="hs-check" aria-hidden="true">✓</span>Contact our support team</li>
+        </ul>
+    </section>
+
+    <form class="hs-search" role="search" onsubmit="return false;">
+        <svg class="hs-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="hs-search" type="search" placeholder="Search for help articles, guides, or common issues..." aria-label="Search help articles">
+        <button type="button" class="hs-search-btn">Search</button>
+    </form>
+
+    <div class="hs-actions">
+        <button type="button" class="hs-action">
+            <span class="hs-action-ico" style="--hs-bg:#ede6ff;--hs-fg:#6a2cf5"><svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
+            <b>Help Articles</b><small>Step-by-step guides</small>
+        </button>
+        <button type="button" class="hs-action">
+            <span class="hs-action-ico" style="--hs-bg:#e0f2fe;--hs-fg:#0ea5e9"><svg viewBox="0 0 24 24"><path class="hs-play" d="M8 5v14l11-7z"/></svg></span>
+            <b>Video Tutorials</b><small>Learn with videos</small>
+        </button>
+        <button type="button" class="hs-action">
+            <span class="hs-action-ico" style="--hs-bg:#fce7f3;--hs-fg:#db2777"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg></span>
+            <b>FAQs</b><small>Common questions</small>
+        </button>
+        <button type="button" class="hs-action">
+            <span class="hs-action-ico" style="--hs-bg:#fbe3fb;--hs-fg:#c026d3"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V4H3z"/><path d="M9 4v16" stroke-dasharray="2 2"/></svg></span>
+            <b>Raise a Ticket</b><small>Get personal support</small>
+        </button>
+        <button type="button" class="hs-action">
+            <span class="hs-action-ico" style="--hs-bg:#dcfce7;--hs-fg:#16a34a"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+            <b>Live Chat</b><small>Chat with our team</small>
+        </button>
+        <button type="button" class="hs-action">
+            <span class="hs-action-ico" style="--hs-bg:#ffedd5;--hs-fg:#ea580c"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+            <b>Contact Us</b><small>Call or email support</small>
+        </button>
+    </div>
+
+    <div class="hs-grid">
+        <section class="hs-card">
+            <header class="hs-card-head">
+                <h2><span class="hs-emoji" aria-hidden="true">🔥</span>Popular Help Topics</h2>
+                <a class="hs-link" href="#">View All Articles →</a>
+            </header>
+            <ul class="hs-topics">
+                <li data-hs-item><button type="button" class="hs-topic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>How to access my purchased course?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li data-hs-item><button type="button" class="hs-topic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>How to attempt a mock test?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li data-hs-item><button type="button" class="hs-topic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>How to view my performance and analysis?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li data-hs-item><button type="button" class="hs-topic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>How to save and revise questions?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li data-hs-item><button type="button" class="hs-topic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>How to reset my password?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></li>
+            </ul>
+        </section>
+
+        <section class="hs-card">
+            <header class="hs-card-head">
+                <h2><svg class="hs-title-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg>Frequently Asked Questions (FAQs)</h2>
+                <a class="hs-link" href="#">View All FAQs →</a>
+            </header>
+            <div class="hs-faqs">
+                <div class="hs-faq is-open" data-hs-item>
+                    <button type="button" class="hs-faq-q" aria-expanded="true"><span>How can I change my registered mobile number or email?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+                    <div class="hs-faq-a"><p>Go to Profile Settings → Account &amp; Security, and update your mobile number or email. You may be asked to verify using OTP.</p></div>
+                </div>
+                <div class="hs-faq" data-hs-item>
+                    <button type="button" class="hs-faq-q" aria-expanded="false"><span>Can I access NEETBee on multiple devices?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <div class="hs-faq-a"><p>Yes. Sign in with the same account on your other devices to continue your learning.</p></div>
+                </div>
+                <div class="hs-faq" data-hs-item>
+                    <button type="button" class="hs-faq-q" aria-expanded="false"><span>How do I download study materials?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <div class="hs-faq-a"><p>Open the material from Courses or Audio Learning and use the download option on its page.</p></div>
+                </div>
+                <div class="hs-faq" data-hs-item>
+                    <button type="button" class="hs-faq-q" aria-expanded="false"><span>What should I do if a video is not playing?</span><svg class="hs-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <div class="hs-faq-a"><p>Check your internet connection, refresh the page, and try again. If it still fails, raise a ticket.</p></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="hs-grid hs-bottom">
+        <section class="hs-card hs-need">
+            <div class="hs-need-art" aria-hidden="true">
+                <svg viewBox="0 0 64 64"><rect x="6" y="18" width="52" height="36" rx="5" fill="#3b82f6"/><path d="M8 22l24 17 24-17" fill="none" stroke="#dbeafe" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="8" width="28" height="22" rx="3" fill="#fde68a"/><path d="M22 14h20M22 19h14" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="hs-need-copy">
+                <h3>Still need help?</h3>
+                <p>Raise a support ticket and our team will get back to you shortly.</p>
+            </div>
+            <button type="button" class="hs-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Raise a Ticket</button>
+        </section>
+
+        <section class="hs-card hs-tickets">
+            <div class="hs-ticket-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V4H3z"/></svg></div>
+            <div class="hs-need-copy">
+                <h3>Your Support Tickets</h3>
+                <p>Track and manage your raised requests.</p>
+            </div>
+            <button type="button" class="hs-cta-outline">View My Tickets <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </section>
+    </div>
+
+    <p id="hs-empty" class="hs-empty" hidden>No help topics match your search.</p>
+</div>

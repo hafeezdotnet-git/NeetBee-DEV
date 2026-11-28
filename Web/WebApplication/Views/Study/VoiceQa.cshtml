@@ -442,7 +442,7 @@
                             <span class="visually-hidden">Question @q.Number: </span>@q.Text
                         </button>
                     </h2>
-                    <button type="button" class="vqa-icon-btn vqa-bookmark" aria-pressed="false" aria-label="Bookmark question @q.Number" data-bookmark="@q.Id">
+                    <button type="button" class="vqa-icon-btn vqa-bookmark" aria-pressed="false" aria-label="Bookmark question @q.Number" data-bookmark="@q.Id" data-question="@(System.Text.Json.JsonSerializer.Serialize(new { id = q.Id, subject = q.Subject, year = q.Year, topic = q.Topic, text = q.Text, options = q.Options, correctIndex = q.CorrectIndex, explanation = q.Explanation }))">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
                     </button>
                     <button type="button" class="vqa-icon-btn vqa-chevron" tabindex="-1" aria-hidden="true">
@@ -493,5 +493,6 @@
 </div>
 
 @section Scripts {
-    <script src="/js/voice-qa.js?v=12"></script>
+    <script src="/js/saved-questions.js?v=1"></script>
+    <script src="/js/voice-qa.js?v=13"></script>
 }

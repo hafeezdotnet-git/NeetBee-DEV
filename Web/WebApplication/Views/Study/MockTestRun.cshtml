@@ -1,0 +1,202 @@
+@model iTutor.Web.Models.MockTestRun
+@{
+    ViewData["Title"] = "Mock Test";
+    Layout = "_DashboardLayout";
+    var questionsJson = System.Text.Json.JsonSerializer.Serialize(Model.Questions, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+    var totalMarks = Model.Questions.Count * iTutor.Web.Models.NeetPattern.CorrectMarks;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-mock-test.css?v=3">
+    <link rel="stylesheet" href="/css/neetbee-mock-run.css?v=2">
+    <link rel="stylesheet" href="/css/neetbee-mock-result.css?v=1">
+}
+
+@section Scripts {
+    <script src="/js/mock-test.js?v=4"></script>
+}
+
+<div class="mt-page mr-page" id="mt-root" data-minutes="@Model.Minutes">
+    <script id="mt-data" type="application/json">@Html.Raw(questionsJson)</script>
+
+    <section class="mr-topbar">
+        <div class="mr-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="19" rx="3"/><path d="M8 2v3M16 2v3M8 10h2M8 15h2M13 10h4M13 15h4"/></svg>
+            <div>
+                <h1>@Model.Title – @Model.Scope</h1>
+                <p>@Model.Questions.Count Questions • @totalMarks Marks</p>
+            </div>
+        </div>
+        <span class="mr-divider" aria-hidden="true"></span>
+        <div class="mr-clock">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+            <div>
+                <span>Time Remaining</span>
+                <b id="mt-timer">@Model.Minutes:00:00</b>
+            </div>
+        </div>
+        <div class="mr-actions">
+            <button type="button" class="mr-pause" id="mt-pause">
+                <svg viewBox="0 0 24 24" fill="#4a1fd6" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                <span id="mt-pause-label">Pause Test</span>
+            </button>
+            <button type="button" class="mr-submit" id="mt-submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                <span id="mt-submit-label">Submit Test</span>
+            </button>
+        </div>
+        <svg class="mr-stetho" viewBox="0 0 150 110" fill="none" stroke="#5a1fd6" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M20 10 q0 60 30 60 q30 0 30-60"/><circle cx="50" cy="80" r="8" fill="#5a1fd6"/><path d="M110 20 q0 70 -22 70"/><circle cx="110" cy="96" r="12"/></svg>
+    </section>
+
+    @foreach (var warning in Model.Warnings)
+    {
+        <div class="mt-alert">@warning</div>
+    }
+
+    <div class="mr-exam" id="mt-exam" hidden>
+        <section class="mr-q-card">
+            <div class="mr-q-head">
+                <div class="mr-q-meta">
+                    <span class="mr-q-count">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="#5a1fd6"/><circle cx="4.5" cy="12" r="1.2" fill="#5a1fd6"/><circle cx="4.5" cy="18" r="1.2" fill="#5a1fd6"/></svg>
+                        <span id="mt-qcount"></span>
+                    </span>
+                    <span class="mr-chip mr-chip-subject" id="mt-qsubject"></span>
+                    <span class="mr-chip mr-chip-topic" id="mt-qtopic"></span>
+                    <span class="mr-chip mr-chip-year" id="mt-qyear"></span>
+                </div>
+                <div class="mr-q-right">
+                    <button type="button" class="mr-mark" id="mt-mark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+                        <span id="mt-mark-label">Mark for Review</span>
+                    </button>
+                    <span class="mr-status" id="mt-status" hidden></span>
+                </div>
+            </div>
+
+            <p class="mr-q-text" id="mt-qtext"></p>
+            <ol class="mr-options" id="mt-options"></ol>
+
+            <div class="mr-explain" id="mt-explain" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4" stroke="#8a6a00" stroke-width="2" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#ffd23f" stroke="#e0a100" stroke-width="1.5"/></svg>
+                <div>
+                    <strong>Explanation</strong>
+                    <p id="mt-explain-text"></p>
+                </div>
+            </div>
+
+            <div class="mr-nav">
+                <button type="button" class="mr-prev" id="mt-prev">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    Previous
+                </button>
+                <button type="button" class="mr-clear" id="mt-clear">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H9l-6-6 10-10 7 7zM7 13l4 4"/></svg>
+                    Clear Response
+                </button>
+                <button type="button" class="mr-next" id="mt-next">
+                    <span id="mt-next-label">Save &amp; Next</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <aside class="mr-palette">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#7b3fd6" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="#7b3fd6"/></svg>
+                Question Palette
+            </h3>
+            <div class="mr-legend" id="mt-legend"></div>
+            <div id="mt-palette"></div>
+        </aside>
+    </div>
+
+    <section class="rs-page" id="mt-summary" hidden>
+        <div class="rs-hero">
+            <div class="rs-hero-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>
+            </div>
+            <div class="rs-hero-copy">
+                <h1>Test Result Summary</h1>
+                <p id="rs-subtitle"></p>
+                <div class="rs-meta">
+                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b id="rs-date"></b></span>
+                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Duration: <b id="rs-duration"></b></span>
+                </div>
+            </div>
+            <svg class="rs-mascot" viewBox="0 0 170 150" aria-hidden="true">
+                <path d="M30 46L85 22l55 24-55 24z" fill="#1f1640"/>
+                <path d="M52 60v26q33 18 66 0V60L85 74z" fill="#1f1640"/>
+                <circle cx="85" cy="96" r="36" fill="#ffd23f"/>
+                <circle cx="72" cy="92" r="6" fill="#1f1640"/><circle cx="98" cy="92" r="6" fill="#1f1640"/>
+                <path d="M72 110q13 10 26 0" stroke="#1f1640" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="rs-hero-score">
+                <div><span>Your Score</span><b id="rs-score-big"></b></div>
+                <div><span>Percentile</span><b>&mdash;</b></div>
+                <div><span>Overall Rank</span><b>&mdash;</b></div>
+            </div>
+        </div>
+
+        <div class="rs-stats">
+            <div class="rs-stat rs-tone-purple"><span class="rs-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><div><span>Total Marks</span><b id="rs-s-total"></b></div></div>
+            <div class="rs-stat rs-tone-violet"><span class="rs-ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><div><span>Score</span><b id="rs-s-score"></b></div></div>
+            <div class="rs-stat rs-tone-amber"><span class="rs-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg></span><div><span>Accuracy</span><b id="rs-s-acc"></b></div></div>
+            <div class="rs-stat rs-tone-green"><span class="rs-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff"/></svg></span><div><span>Correct</span><b id="rs-s-correct"></b></div></div>
+            <div class="rs-stat rs-tone-red"><span class="rs-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fff"/></svg></span><div><span>Wrong</span><b id="rs-s-wrong"></b></div></div>
+            <div class="rs-stat rs-tone-grey"><span class="rs-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M8 12h8" stroke="#fff"/></svg></span><div><span>Not Attempted</span><b id="rs-s-open"></b></div></div>
+        </div>
+
+        <div class="rs-row rs-row-3">
+            <section class="rs-card">
+                <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V12M12 20V5M18 20v-7"/></svg>Marks by Subject</h2>
+                <table class="rs-table">
+                    <thead><tr><th>Subject</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Not Attempted</th><th>Marks</th></tr></thead>
+                    <tbody id="rs-subject-rows"></tbody>
+                    <tfoot><tr><th>Total</th><th id="rs-f-attempted"></th><th id="rs-f-correct"></th><th id="rs-f-wrong"></th><th id="rs-f-open"></th><th id="rs-f-marks"></th></tr></tfoot>
+                </table>
+            </section>
+            <section class="rs-card">
+                <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9"/><path d="M20 12a8 8 0 1 1-8-8"/></svg>Question Analysis</h2>
+                <div class="rs-analysis">
+                    <svg id="rs-donut" viewBox="0 0 220 220" aria-hidden="true"></svg>
+                    <div class="rs-legend" id="rs-legend"></div>
+                </div>
+            </section>
+            <section class="rs-card">
+                <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Performance Insights</h2>
+                <div id="rs-insights"></div>
+            </section>
+        </div>
+
+        <div class="rs-row rs-row-b">
+            <section class="rs-card">
+                <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V12M12 20V5M18 20v-7"/></svg>Subject-wise Performance</h2>
+                <div id="rs-bars"></div>
+            </section>
+            <section class="rs-card">
+                <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>Your Performance vs NEET Benchmark</h2>
+                <div id="rs-bench"></div>
+            </section>
+            <section class="rs-card">
+                <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5"/></svg>Next Steps</h2>
+                <ul class="rs-next" id="rs-next"></ul>
+            </section>
+        </div>
+
+        <div class="rs-actions">
+            <button type="button" class="rs-btn rs-btn-primary" id="mt-review-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Review Test
+            </button>
+            <button type="button" class="rs-btn" id="rs-retry">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Retry Test
+            </button>
+            <button type="button" class="rs-btn" id="rs-solutions">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>View Solutions
+            </button>
+            <button type="button" class="rs-btn" id="rs-pdf">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Download Report (PDF)
+            </button>
+        </div>
+    </section>
+</div>

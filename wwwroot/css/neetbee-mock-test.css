@@ -1,0 +1,107 @@
+/* Mock tests: NEET exam pattern, test screen and results. */
+.mt-page { color: #1b1f3b; }
+.mt-page [hidden] { display: none !important; }
+.mt-eyebrow { display: block; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #6a2cf5; }
+.mt-page h1 { margin: 6px 0 4px; font-size: 30px; font-weight: 800; }
+.mt-page h2 { margin: 0 0 14px; font-size: 19px; font-weight: 800; }
+
+.mt-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 30px 36px; border-radius: 20px; background: linear-gradient(100deg, #4b1fc4 0%, #6a2cf5 55%, #8f4cf8 100%); color: #fff; box-shadow: 0 16px 34px rgba(106, 44, 245, .22); }
+.mt-hero .mt-eyebrow { color: #e4d9ff; }
+.mt-hero h1 { color: #fff; font-size: 36px; }
+.mt-hero p { margin: 0; max-width: 560px; font-size: 16px; color: #ece6ff; }
+.mt-hero-stats { display: flex; gap: 14px; }
+.mt-hero-stats div { min-width: 110px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .16); text-align: center; }
+.mt-hero-stats b { display: block; font-size: 26px; }
+.mt-hero-stats span { font-size: 13px; color: #ece6ff; }
+
+.mt-alert { margin: 16px 0; padding: 14px 18px; border-radius: 12px; background: #fff7e0; border: 1px solid #f5d98a; color: #6b4b00; font-size: 15px; }
+.mt-setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+.mt-card { padding: 22px 24px; border: 1px solid #ece8f8; border-radius: 18px; background: #fff; box-shadow: 0 6px 18px rgba(40, 30, 90, .05); }
+.mt-card + .mt-card { margin-top: 20px; }
+
+.mt-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.mt-table th, .mt-table td { padding: 10px 12px; border-bottom: 1px solid #efeaf9; text-align: left; }
+.mt-table thead th { font-size: 13px; color: #5b5577; }
+.mt-table tfoot th { font-weight: 800; }
+.mt-table td:not(:first-child), .mt-table th:not(:first-child) { text-align: right; }
+
+.mt-scheme { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+.mt-scheme li { display: flex; align-items: center; gap: 12px; }
+.mt-chip { display: inline-grid; place-items: center; min-width: 48px; height: 30px; padding: 0 10px; border-radius: 999px; background: #efeaf9; color: #3b3560; font-weight: 800; }
+.mt-chip-good { background: #dcfce7; color: #15803d; }
+.mt-chip-bad { background: #fee2e2; color: #b91c1c; }
+
+.mt-create { display: grid; gap: 10px; }
+.mt-label { font-size: 14px; font-weight: 800; }
+.mt-select { height: 50px; padding: 0 14px; border: 1px solid #e3dcf7; border-radius: 12px; background: #fff; font: inherit; font-size: 15px; color: #1b1f3b; }
+.mt-primary, .mt-ghost, .mt-submit { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 22px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.mt-primary { border: 0; background: linear-gradient(90deg, #6a2cf5, #4a1fd6); color: #fff; box-shadow: 0 8px 18px rgba(90, 40, 230, .3); }
+.mt-ghost { border: 1px solid #d8cff5; background: #fff; color: #3b3560; }
+.mt-ghost:disabled { opacity: .45; cursor: default; }
+.mt-submit { border: 0; background: #1b1f3b; color: #fff; }
+
+.mt-runbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 18px 24px; border-radius: 18px; background: #fff; border: 1px solid #ece8f8; }
+.mt-runbar h1 { font-size: 22px; }
+.mt-timer { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; color: #6a2cf5; }
+
+.mt-exam { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; margin-top: 20px; align-items: start; }
+.mt-question-card, .mt-palette-card { padding: 24px; border: 1px solid #ece8f8; border-radius: 18px; background: #fff; }
+.mt-q-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.mt-q-count { font-size: 15px; font-weight: 800; }
+.mt-subject-tag { padding: 5px 12px; border-radius: 999px; background: #f3e8ff; color: #7c3aed; font-size: 13px; font-weight: 800; }
+.mt-q-text { margin: 16px 0 18px; font-size: 18px; line-height: 1.6; font-weight: 700; }
+.mt-options { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mt-option { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 16px; border: 1px solid #e3e7ef; border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: #1b1f3b; text-align: left; cursor: pointer; }
+.mt-option:hover { border-color: #b9a4f5; }
+.mt-option.is-selected { border: 2px solid #6a2cf5; background: #faf7ff; }
+.mt-letter { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #f1f3f8; font-weight: 800; color: #3b3560; }
+.mt-option.is-selected .mt-letter { background: #6a2cf5; color: #fff; }
+.mt-option-text { flex: 1; }
+.mt-nav { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; margin-top: 22px; }
+.mt-nav .mt-primary { margin-left: auto; }
+
+.mt-palette-card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+.mt-legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 14px; font-size: 13px; color: #5b5577; }
+.mt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mt-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.mt-dot-answered { background: #22c55e; }
+.mt-dot-open { background: #eef0f6; border: 1px solid #cfd6e6; }
+.mt-dot-current { background: #6a2cf5; }
+.mt-pal-subject { margin: 14px 0 8px; font-size: 13px; font-weight: 800; color: #5b5577; }
+.mt-palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.mt-pal-btn { height: 40px; border: 1px solid #e3e7ef; border-radius: 10px; background: #fff; font: inherit; font-weight: 800; color: #3b3560; cursor: pointer; }
+.mt-pal-btn.is-answered { background: #dcfce7; border-color: #86efac; color: #166534; }
+.mt-pal-btn.is-current { border: 2px solid #6a2cf5; }
+
+.mt-results { margin-top: 20px; }
+.mt-score-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px 32px; border-radius: 20px; background: linear-gradient(100deg, #4b1fc4, #6a2cf5 60%, #8f4cf8); color: #fff; }
+.mt-score-hero .mt-eyebrow { color: #e4d9ff; }
+.mt-score-hero h2 { margin: 6px 0 4px; font-size: 40px; color: #fff; }
+.mt-score-hero p { margin: 0; color: #ece6ff; font-size: 16px; }
+.mt-score-hero .mt-primary { background: #fff; color: #4a1fd6; box-shadow: none; }
+.mt-result-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+.mt-result-stats div { padding: 18px; border: 1px solid #ece8f8; border-radius: 16px; background: #fff; text-align: center; }
+.mt-result-stats b { display: block; font-size: 28px; }
+.mt-result-stats span { font-size: 14px; color: #5b5577; }
+
+.mt-review { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.mt-review-item { padding: 18px 20px; border: 1px solid #ece8f8; border-radius: 16px; }
+.mt-review-correct { border-left: 5px solid #22c55e; }
+.mt-review-wrong { border-left: 5px solid #ef4444; }
+.mt-review-open { border-left: 5px solid #94a3b8; }
+.mt-review-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 800; color: #5b5577; }
+.mt-review-status { color: #1b1f3b; }
+.mt-review-text { margin: 10px 0; font-size: 16px; font-weight: 700; line-height: 1.55; }
+.mt-review-options { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mt-review-option { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid #e3e7ef; border-radius: 10px; font-size: 15px; }
+.mt-review-option.is-correct { border-color: #22c55e; background: #f3fdf6; }
+.mt-review-option.is-wrong { border-color: #ef4444; background: #fff5f5; }
+.mt-tag-correct, .mt-tag-wrong { margin-left: auto; font-size: 13px; font-weight: 800; }
+.mt-tag-correct { color: #16a34a; }
+.mt-tag-wrong { color: #dc2626; }
+.mt-review-explain { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #f5f1ff; font-size: 14px; line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .mt-setup-grid, .mt-exam { grid-template-columns: 1fr; }
+  .mt-result-stats { grid-template-columns: repeat(2, 1fr); }
+}
