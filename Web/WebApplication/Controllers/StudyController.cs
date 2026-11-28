@@ -160,6 +160,14 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         return View();
     }
 
+    public IActionResult Checkout(string? plan)
+    {
+        var key = (plan ?? "premium").ToLowerInvariant();
+        if (key is not ("starter" or "premium" or "advance")) key = "premium";
+        logger.LogInformation("GET Study/Checkout ({Plan}) requested by {UserName}", key, User.Identity?.Name);
+        return View("Checkout", key);
+    }
+
     public IActionResult Performance() => ComingSoon("Performance");
 
     public IActionResult SavedQuestions() => ComingSoon("Saved Questions");

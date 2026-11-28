@@ -1,0 +1,140 @@
+@model string
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = "_DashboardLayout";
+
+    var (planName, planSub, oldPrice, price, save, featured, features) = Model switch
+    {
+        "starter" => ("Starter", "Basic preparation", "₹99", "₹49", "Save ₹50", false,
+            new[] { "Last 3 years of MCQs", "Sample chapters", "Audio for selected Q&A", "AI bot: 10 queries a day" }),
+        "advance" => ("Advance", "Best for complete preparation", "₹999", "₹499", "Save ₹500", false,
+            new[] { "Everything in Premium", "Unlimited AI doubt solving", "Mock tests and analytics", "Offline downloads and priority support" }),
+        _ => ("Premium", "Complete NEET preparation", "₹499", "₹299", "Save ₹200", true,
+            new[] { "All 10 years of MCQs", "Full subject-wise text", "Audio for all Q&A", "AI bot: 100 queries a day" }),
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-checkout.css?v=9">
+}
+
+<section class="nb-co" aria-labelledby="co-title">
+    <a class="nb-co-back" asp-controller="Study" asp-action="Pricing">&larr; Back to plans</a>
+
+    <div class="nb-co-head">
+        <div class="nb-co-title">
+            <img class="nb-co-cart" src="/assets/neetbee/checkout/co-cart.png" alt="" aria-hidden="true" width="78" height="78">
+            <div>
+                <h1 id="co-title">Checkout</h1>
+                <p>Review your plan, accept the terms and choose how to pay.</p>
+            </div>
+        </div>
+        <ol class="nb-co-steps" aria-label="Checkout progress">
+            <li class="is-active"><span>1</span>Checkout</li>
+            <li><span>2</span>Payment</li>
+            <li><span>3</span>Confirmation</li>
+        </ol>
+    </div>
+
+    <div class="nb-co-grid">
+        <div class="nb-co-main">
+            <div class="nb-card nb-co-panel">
+                <h2><img src="/assets/neetbee/checkout/co-terms-icon.png" alt="" aria-hidden="true" width="40" height="40">Terms and Conditions</h2>
+                <div class="nb-co-terms" tabindex="0">
+                    <ol>
+                        <li>Your plan gives access to NEET BEE content until the NEET 2027 exam.</li>
+                        <li>Payments are made in Indian Rupees (INR). Prices shown include applicable taxes.</li>
+                        <li>Access is tied to your account. Sharing your login details is not permitted.</li>
+                        <li>Refunds, cancellations and plan upgrades follow our <a href="#" class="nb-co-link">refund policy</a>.</li>
+                        <li>Content is for your personal study only and may not be copied or redistributed.</li>
+                    </ol>
+                </div>
+                <label class="nb-co-accept">
+                    <input type="checkbox" id="co-accept">
+                    <span>I have read and accept the Terms and Conditions.</span>
+                </label>
+            </div>
+
+            <div class="nb-co-notice" role="status">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 10.5v6M12 6.8v.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+                Please accept the Terms and Conditions to proceed.
+            </div>
+
+            <div class="nb-card nb-co-panel nb-co-payment">
+                <h2><img src="/assets/neetbee/checkout/co-payment-icon.png" alt="" aria-hidden="true" width="40" height="40">Payment Options</h2>
+                <fieldset class="nb-co-methods" id="co-methods" disabled>
+
+                <label class="nb-co-method">
+                    <input type="radio" name="payment-method" value="card">
+                    <span class="nb-co-radio" aria-hidden="true"></span>
+                    <img class="nb-co-method-icon" src="/assets/neetbee/checkout/co-method-card.png" alt="" aria-hidden="true" width="66" height="62">
+                    <span class="nb-co-method-text"><strong>Credit or Debit Card</strong><small>Visa, Mastercard, RuPay and more</small></span>
+                    <img class="nb-co-logos" src="/assets/neetbee/checkout/co-logos-card.png" alt="Visa, Mastercard, RuPay" width="222" height="38">
+                </label>
+
+                <label class="nb-co-method">
+                    <input type="radio" name="payment-method" value="netbanking">
+                    <span class="nb-co-radio" aria-hidden="true"></span>
+                    <img class="nb-co-method-icon" src="/assets/neetbee/checkout/co-method-bank.png" alt="" aria-hidden="true" width="74" height="62">
+                    <span class="nb-co-method-text"><strong>Net Banking</strong><small>Pay from your bank account</small></span>
+                    <img class="nb-co-logos" src="/assets/neetbee/checkout/co-logos-netbanking.png" alt="SBI, HDFC Bank, ICICI Bank" width="276" height="34">
+                </label>
+
+                <label class="nb-co-method">
+                    <input type="radio" name="payment-method" value="upi">
+                    <span class="nb-co-radio" aria-hidden="true"></span>
+                    <img class="nb-co-method-icon" src="/assets/neetbee/checkout/co-method-upi.png" alt="" aria-hidden="true" width="74" height="62">
+                    <span class="nb-co-method-text"><strong>UPI</strong><small>Google Pay, PhonePe, Paytm and more</small></span>
+                    <img class="nb-co-logos" src="/assets/neetbee/checkout/co-logos-upi.png" alt="Google Pay, PhonePe, Paytm" width="226" height="46">
+                </label>
+                </fieldset>
+            </div>
+        </div>
+
+        <aside class="nb-co-summary" aria-labelledby="co-summary-title">
+            <div class="nb-co-sum-head">
+                <img class="nb-co-trophy" src="/assets/neetbee/checkout/co-trophy.png" alt="" aria-hidden="true" width="104" height="90">
+                <div class="nb-co-sum-name">
+                    <h2 id="co-summary-title">@planName</h2>
+                    <p>@planSub</p>
+                </div>
+                @if (featured)
+                {
+                    <span class="nb-co-pop"><span aria-hidden="true">&#128081;</span> MOST POPULAR</span>
+                }
+            </div>
+
+            <div class="nb-co-sum-body">
+                <div class="nb-co-pricerow">
+                    <span>Plan Price</span>
+                    <s>@oldPrice</s>
+                    <span class="nb-co-save">@save</span>
+                </div>
+                <div class="nb-co-offer">
+                    <span>Offer Price</span>
+                    <strong>@price</strong>
+                </div>
+                <ul class="nb-co-features">
+                    @foreach (var feature in features)
+                    {
+                        <li><span aria-hidden="true">&#10003;</span>@feature</li>
+                    }
+                </ul>
+                <button type="button" class="nb-co-proceed" id="co-proceed" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    Proceed to Payment <span aria-hidden="true">&rarr;</span>
+                </button>
+            </div>
+
+            <div class="nb-co-trust">
+                <div><img src="/assets/neetbee/checkout/co-trust-shield.png" alt="" aria-hidden="true" width="52" height="52"><strong>Secure Payment</strong></div>
+                <div><img src="/assets/neetbee/checkout/co-trust-nosub.png" alt="" aria-hidden="true" width="52" height="52"><strong>No Recurring Subscription</strong></div>
+                <div><img src="/assets/neetbee/checkout/co-trust-calendar.png" alt="" aria-hidden="true" width="52" height="52"><strong>Valid till NEET 2027</strong></div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="/js/checkout.js?v=1"></script>
+}

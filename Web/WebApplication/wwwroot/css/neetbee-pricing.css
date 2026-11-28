@@ -292,3 +292,58 @@ body.neetbee-theme.dark .nb-plan-upgrade p span { color: #c6a8ff; }
 body.neetbee-theme.dark .nb-plan-top-feature { border-color: #54418c; background: #242149; color: #e6dcff; }
 body.neetbee-theme.dark .nb-pricing-foot { border-color: #383760; background: linear-gradient(110deg, #182345, #22234d); }
 body.neetbee-theme.dark .nb-pricing-foot li { border-color: #4a4275; }
+
+
+/* Plan comparison (below the plan cards) */
+.nb-compare { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: stretch; margin: 22px 0 26px; }
+.nb-compare-title { display: flex; align-items: center; gap: 14px; padding: 20px 22px; border-radius: 18px; background: #fff; box-shadow: 0 10px 26px rgba(60, 60, 140, 0.08); }
+.nb-compare-title h2 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.15; color: #0f0f3d; }
+.nb-compare-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 10px 26px rgba(60, 60, 140, 0.08); font-size: 15px; color: #14183a; }
+.nb-compare-table th, .nb-compare-table td { padding: 9px 14px; border-bottom: 1px solid #eceef6; text-align: center; font-weight: 600; }
+.nb-compare-table th:first-child, .nb-compare-table td:first-child { text-align: left; }
+.nb-compare-table thead th { padding: 10px 14px; font-weight: 800; font-size: 15px; color: #0f0f3d; }
+.nb-compare-table thead .c-starter { background: linear-gradient(90deg, #e3eeff, #d9e7ff); }
+.nb-compare-table thead .c-premium { background: linear-gradient(90deg, #ece2ff, #e2d4ff); }
+.nb-compare-table thead .c-advance { background: linear-gradient(90deg, #f3e6ff, #ead8ff); }
+.nb-compare-table thead th:first-child { background: #f5f6fb; }
+.nb-compare-table tbody th { font-weight: 700; }
+.nb-compare-table tbody th img { width: 24px; height: 22px; vertical-align: middle; margin-right: 10px; }
+.nb-compare-table tbody tr:last-child th, .nb-compare-table tbody tr:last-child td { border-bottom: 0; }
+.nb-compare-table .yes, .nb-compare-table .no { display: inline-block; width: 18px; margin-right: 6px; font-weight: 900; }
+.nb-compare-table .yes { color: #16a34a; }
+.nb-compare-table .no { color: #e11d48; }
+@media (max-width: 900px) {
+    .nb-compare { grid-template-columns: 1fr; }
+    .nb-compare-table { overflow-x: auto; display: block; }
+}
+
+/* Comparison data cells are left aligned */
+.nb-compare-table td { text-align: left; }
+
+/* Bottom assurance strip on the Pricing page */
+.nb-trust-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0 8px; padding: 14px 10px; border-radius: 18px; background: #fff; box-shadow: 0 10px 26px rgba(60, 60, 140, 0.08); }
+.nb-trust-strip > div { display: flex; align-items: center; gap: 14px; padding: 6px 18px; }
+.nb-trust-strip > div + div { border-left: 1px solid #e6e9f2; }
+.nb-trust-strip img { flex: none; width: 56px; height: 56px; }
+.nb-trust-strip span { display: flex; flex-direction: column; font-size: 14px; color: #5b6380; line-height: 1.35; }
+.nb-trust-strip strong { font-size: 17px; font-weight: 800; color: #0f0f3d; }
+@media (max-width: 900px) {
+    .nb-trust-strip { grid-template-columns: 1fr; }
+    .nb-trust-strip > div + div { border-left: 0; border-top: 1px solid #e6e9f2; }
+}
+
+/* Single assurance strip at the bottom of the Pricing page */
+.nb-trust-strip { display: flex; flex-wrap: wrap; align-items: stretch; margin: 26px 0 10px; padding: 22px 14px; border-radius: 20px; border: 1px solid #e3dcff; background: linear-gradient(180deg, #fcfbff, #f5f3ff); box-shadow: 0 10px 26px rgba(109, 63, 240, 0.1); }
+.nb-trust-strip > div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 4px 18px; }
+.nb-trust-strip > div + div { border-left: 1px solid #d9d2f5; }
+.nb-trust-strip img { flex: none; width: 64px; height: 64px; }
+.nb-trust-strip span { display: flex; flex-direction: column; font-size: 15px; color: #5b6380; line-height: 1.35; }
+.nb-trust-strip strong { font-size: 18px; font-weight: 800; color: #0f0f3d; line-height: 1.2; margin-bottom: 4px; }
+@media (max-width: 1100px) {
+    .nb-trust-strip > div { flex: 1 1 40%; padding: 12px 16px; }
+    .nb-trust-strip > div:nth-child(3n+1) { border-left: 0; }
+}
+@media (max-width: 640px) {
+    .nb-trust-strip > div { flex: 1 1 100%; border-left: 0 !important; border-top: 1px solid #d9d2f5; }
+    .nb-trust-strip > div:first-child { border-top: 0; }
+}

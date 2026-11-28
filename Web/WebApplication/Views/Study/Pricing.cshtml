@@ -14,7 +14,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-pricing.css?v=8">
+    <link rel="stylesheet" href="/css/neetbee-pricing.css?v=14">
 }
 
 <div class="nb-pricing-page" role="region" aria-labelledby="nb-pricing-title">
@@ -117,14 +117,14 @@
                             <li><span class="nb-plan-check" aria-hidden="true">✓</span><span>@feature</span></li>
                         }
                     </ul>
-                    <button type="button" class="nb-plan-btn open-auth" data-plan="@plan.Key">Get @plan.Name @if (plan.Featured) { <span aria-hidden="true">→</span> }</button>
+                    <a class="nb-plan-btn" href="@Url.Action("Checkout", "Study", new { plan = plan.Key })">Get @plan.Name @if (plan.Featured) { <span aria-hidden="true">→</span> }</a>
                     @if (plan.Key == "starter")
                     {
-                        <div class="nb-plan-upgrade"><p><strong>Already on Starter?</strong><span>Upgrade to Premium:<br>pay only ₹250 more</span></p><button class="open-auth" type="button" data-plan="premium" aria-label="Upgrade to Premium">Upgrade <span aria-hidden="true">↑</span></button></div>
+                        <div class="nb-plan-upgrade"><p><strong>Already on Starter?</strong><span>Upgrade to Premium:<br>pay only ₹250 more</span></p><a href="@Url.Action("Checkout", "Study", new { plan = "premium" })" aria-label="Upgrade to Premium">Upgrade <span aria-hidden="true">↑</span></a></div>
                     }
                     else if (plan.Key == "premium")
                     {
-                        <div class="nb-plan-upgrade"><p><strong>Already on Premium?</strong><span>Upgrade to Advance:<br>pay only ₹200 more</span></p><button class="open-auth" type="button" data-plan="advance" aria-label="Upgrade to Advance">Upgrade <span aria-hidden="true">↑</span></button></div>
+                        <div class="nb-plan-upgrade"><p><strong>Already on Premium?</strong><span>Upgrade to Advance:<br>pay only ₹200 more</span></p><a href="@Url.Action("Checkout", "Study", new { plan = "advance" })" aria-label="Upgrade to Advance">Upgrade <span aria-hidden="true">↑</span></a></div>
                     }
                     else
                     {
@@ -135,13 +135,73 @@
         </div>
     </section>
 
-    <ul class="nb-pricing-foot" aria-label="Plan availability and billing information">
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="23" rx="2"/><path d="M2 34h36M13 29l-2 5m16-5 2 5"/></svg><span>Available on website,<br>mobile app and tablet</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><circle cx="29" cy="15" r="5"/><path d="M4 34v-4a11 11 0 0 1 22 0v4H4Zm22-13a9 9 0 0 1 10 9v4h-7"/></svg><span>One account,<br>all devices</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v10c0 9-6 15-14 19C12 33 6 27 6 18V8l14-5Z"/><path d="m13 20 5 5 10-11"/></svg><span>Valid till<br>NEET 2027</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M25 12c-2-2-8-2-10 1-3 5 11 5 10 11-1 5-8 6-12 3m7-19v24m-9-18h18"/></svg><span>Prices in INR</span></li>
-    </ul>
+    <section class="nb-compare" aria-labelledby="nb-compare-title">
+        <div class="nb-compare-title">
+            <img src="/assets/neetbee/pricing/pc-bars.png" alt="" aria-hidden="true" width="40" height="34">
+            <h2 id="nb-compare-title">Plan<br>Comparison</h2>
+        </div>
+        <table class="nb-compare-table">
+            <thead>
+                <tr>
+                    <th scope="col">Feature</th>
+                    <th scope="col" class="c-starter">Starter (₹49)</th>
+                    <th scope="col" class="c-premium">Premium (₹299)</th>
+                    <th scope="col" class="c-advance">Advance (₹499)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row"><img src="/assets/neetbee/pricing/pc-row-mcq.png" alt="" aria-hidden="true" width="24" height="22">MCQs Coverage</th>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Last 3 years</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>All 10 years</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>All 10 years</td>
+                </tr>
+                <tr>
+                    <th scope="row"><img src="/assets/neetbee/pricing/pc-row-bot.png" alt="" aria-hidden="true" width="24" height="22">AI Bot Queries/Day</th>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>10</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>100</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Unlimited</td>
+                </tr>
+                <tr>
+                    <th scope="row"><img src="/assets/neetbee/pricing/pc-row-mock.png" alt="" aria-hidden="true" width="24" height="22">Mock Tests &amp; Analytics</th>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Limited</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Full access</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Full access</td>
+                </tr>
+                <tr>
+                    <th scope="row"><img src="/assets/neetbee/pricing/pc-row-download.png" alt="" aria-hidden="true" width="24" height="22">Offline Downloads</th>
+                    <td><span class="no" aria-hidden="true">&#10005;</span>Not available</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Available</td>
+                    <td><span class="yes" aria-hidden="true">&#10003;</span>Available</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+<section class="nb-trust-strip" aria-label="Payment and access assurances">
+        <div>
+            <img src="/assets/neetbee/pricing/ts-secure.png" alt="" aria-hidden="true" width="64" height="64">
+            <span><strong>Secure Payment</strong>Your payment is safe</span>
+        </div>
+        <div>
+            <img src="/assets/neetbee/pricing/ts-payment.png" alt="" aria-hidden="true" width="64" height="64">
+            <span><strong>Multiple<br>Payment Options</strong>Card, Net Banking, UPI</span>
+        </div>
+        <div>
+            <img src="/assets/neetbee/pricing/ts-upgrade.png" alt="" aria-hidden="true" width="64" height="64">
+            <span><strong>Flexible<br>Plan Upgrade</strong>Upgrade anytime</span>
+        </div>
+        <div>
+            <img src="/assets/neetbee/pricing/ts-access.png" alt="" aria-hidden="true" width="64" height="64">
+            <span><strong>Full Access<br>till NEET 2027</strong>Use on web &amp; mobile</span>
+        </div>
+        <div>
+            <img src="/assets/neetbee/pricing/ts-onetime.png" alt="" aria-hidden="true" width="64" height="64">
+            <span><strong>One-Time<br>Payment</strong>No recurring charges</span>
+        </div>
+    </section>
 </div>
+
 
 @section Scripts {
     <script src="/js/study.js"></script>

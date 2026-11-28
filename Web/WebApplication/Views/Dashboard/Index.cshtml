@@ -5,36 +5,40 @@
     var p = Model.Progress;
 }
 
-<section class="nb-welcome" aria-labelledby="welcome-title">
+<section class="nb-welcome nb-welcome-hero" aria-labelledby="welcome-title">
     <div>
-        <h1 id="welcome-title">Welcome back, @Model.UserName!</h1>
+        <h1 id="welcome-title"><span class="nb-welcome-line">Welcome back,</span><span class="nb-welcome-name">@Model.UserName! &#128075;</span></h1>
         <p class="nb-muted">Your NEET journey continues. Let's achieve your goal!</p>
     </div>
-    <img class="nb-welcome-bee" src="/img/neetbee-bee.png" alt="" width="120" height="120">
+    <img class="nb-welcome-art" src="/assets/neetbee/home/welcome-art.png?v=2" alt="" width="550" height="168">
 </section>
 
 <section class="nb-stats" aria-label="Learning statistics">
     <div class="nb-card nb-stat">
-        <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/flame.svg')" aria-hidden="true"></span>
+        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-streak.png" alt="" aria-hidden="true">
+        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-flame.png" alt="" aria-hidden="true">
         <div><strong>@p.StreakDays Days</strong><span>Learning Streak</span></div>
     </div>
     <div class="nb-card nb-stat">
-        <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/target.svg')" aria-hidden="true"></span>
+        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-goal.png" alt="" aria-hidden="true">
+        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-ring.png" alt="" aria-hidden="true">
         <div><strong>@(p.DailyGoalPercent)%</strong><span>Daily Goal Completed</span></div>
     </div>
     <div class="nb-card nb-stat">
-        <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/book.svg')" aria-hidden="true"></span>
+        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-courses.png" alt="" aria-hidden="true">
+        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-stack.png" alt="" aria-hidden="true">
         <div><strong>@p.CoursesEnrolled</strong><span>Courses Enrolled</span></div>
     </div>
     <div class="nb-card nb-stat">
-        <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/check.svg')" aria-hidden="true"></span>
+        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-questions.png" alt="" aria-hidden="true">
+        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-clipboard.png" alt="" aria-hidden="true">
         <div><strong>@p.QuestionsPracticed</strong><span>Questions Practiced</span></div>
     </div>
 </section>
 
 <section class="nb-section" aria-labelledby="continue-title">
-    <div class="nb-card nb-continue">
-        <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/play.svg')" aria-hidden="true"></span>
+    <div class="nb-card nb-continue nb-continue-hero">
+        <img class="nb-continue-cap" src="/assets/neetbee/home/continue-cap.png?v=5" alt="" aria-hidden="true">
         @if (p.ContinueLearning is { } lesson)
         {
             <div>
@@ -65,34 +69,73 @@
         <a class="nb-muted" asp-controller="Study" asp-action="Courses">View All Subjects →</a>
     </div>
     <div class="nb-subjects">
-        <article class="nb-card nb-subject">
-            <img class="nb-subject-banner" src="/assets/neetbee/biology-banner.svg" alt="Biology">
+        <article class="nb-card nb-subject nb-subject-biology">
+            <header class="nb-subject-head">
+                <img class="nb-subject-art" src="/assets/neetbee/subjects/biology-art.png" alt="" aria-hidden="true">
+                <img class="nb-subject-icon" src="/assets/neetbee/subjects/biology-icon.png" alt="" aria-hidden="true">
+                <div>
+                    <h3>BIOLOGY</h3>
+                    <p>BOTANY | ZOOLOGY</p>
+                </div>
+            </header>
             <div class="nb-subject-body">
-                <h3>Biology Masterclass</h3>
-                <p class="nb-muted">Botany + Zoology</p>
+                <div class="nb-subject-titlerow">
+                    <h3 class="nb-subject-name">Biology Masterclass</h3>
+                    <span class="nb-pill">Masterclass</span>
+                </div>
+                <p class="nb-muted">Botany &bull; Zoology</p>
+                <div class="nb-progress-label"><strong>@(p.BiologyPercent)% complete</strong></div>
                 <div class="nb-progress"><span style="width:@(p.BiologyPercent)%"></span></div>
-                <p>@(p.BiologyPercent)% complete</p>
-                <a class="nb-btn" asp-controller="Study" asp-action="Courses" asp-fragment="biology">Continue Biology →</a>
+                <ul class="nb-subject-meta">
+                    <li><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>@(p.BiologyPercent)%<small>Progress</small></li>
+                </ul>
+                <a class="nb-btn nb-btn-block" asp-controller="Study" asp-action="Courses" asp-fragment="biology">Continue Biology &rsaquo;</a>
             </div>
         </article>
-        <article class="nb-card nb-subject">
-            <img class="nb-subject-banner" src="/assets/neetbee/chemistry-banner.svg" alt="Chemistry">
+        <article class="nb-card nb-subject nb-subject-chemistry">
+            <header class="nb-subject-head">
+                <img class="nb-subject-art" src="/assets/neetbee/subjects/chemistry-art.png" alt="" aria-hidden="true">
+                <img class="nb-subject-icon" src="/assets/neetbee/subjects/chemistry-icon.png" alt="" aria-hidden="true">
+                <div>
+                    <h3>CHEMISTRY</h3>
+                    <p>PHYSICAL | ORGANIC | INORGANIC</p>
+                </div>
+            </header>
             <div class="nb-subject-body">
-                <h3>Chemistry Essentials</h3>
-                <p class="nb-muted">Physical + Organic + Inorganic Chemistry</p>
+                <div class="nb-subject-titlerow">
+                    <h3 class="nb-subject-name">Chemistry Essentials</h3>
+                    <span class="nb-pill">Essentials</span>
+                </div>
+                <p class="nb-muted">Physical &bull; Organic &bull; Inorganic Chemistry</p>
+                <div class="nb-progress-label"><strong>@(p.ChemistryPercent)% complete</strong></div>
                 <div class="nb-progress"><span style="width:@(p.ChemistryPercent)%"></span></div>
-                <p>@(p.ChemistryPercent)% complete</p>
-                <a class="nb-btn" asp-controller="Study" asp-action="Courses" asp-fragment="chemistry">Continue Chemistry →</a>
+                <ul class="nb-subject-meta">
+                    <li><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>@(p.ChemistryPercent)%<small>Progress</small></li>
+                </ul>
+                <a class="nb-btn nb-btn-block" asp-controller="Study" asp-action="Courses" asp-fragment="chemistry">Continue Chemistry &rsaquo;</a>
             </div>
         </article>
-        <article class="nb-card nb-subject">
-            <img class="nb-subject-banner" src="/assets/neetbee/physics-banner.svg" alt="Physics">
+        <article class="nb-card nb-subject nb-subject-physics">
+            <header class="nb-subject-head">
+                <img class="nb-subject-art" src="/assets/neetbee/subjects/physics-art.png" alt="" aria-hidden="true">
+                <img class="nb-subject-icon" src="/assets/neetbee/subjects/physics-icon.png" alt="" aria-hidden="true">
+                <div>
+                    <h3>PHYSICS</h3>
+                    <p>CONCEPTS | NUMERICALS</p>
+                </div>
+            </header>
             <div class="nb-subject-body">
-                <h3>Physics Accelerator</h3>
-                <p class="nb-muted">Concepts + Numericals</p>
+                <div class="nb-subject-titlerow">
+                    <h3 class="nb-subject-name">Physics Accelerator</h3>
+                    <span class="nb-pill">Accelerator</span>
+                </div>
+                <p class="nb-muted">Concepts &bull; Numericals</p>
+                <div class="nb-progress-label"><strong>@(p.PhysicsPercent)% complete</strong></div>
                 <div class="nb-progress"><span style="width:@(p.PhysicsPercent)%"></span></div>
-                <p>@(p.PhysicsPercent)% complete</p>
-                <a class="nb-btn" asp-controller="Study" asp-action="Courses" asp-fragment="physics">Continue Physics →</a>
+                <ul class="nb-subject-meta">
+                    <li><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>@(p.PhysicsPercent)%<small>Progress</small></li>
+                </ul>
+                <a class="nb-btn nb-btn-block" asp-controller="Study" asp-action="Courses" asp-fragment="physics">Continue Physics &rsaquo;</a>
             </div>
         </article>
     </div>
