@@ -759,3 +759,21 @@ body.dark .email-code-card .email-code-email input { background-image: url("data
 .register-card .captcha-refresh,.email-code-card .captcha-refresh{position:absolute;right:0;width:54px;height:54px;flex-basis:54px;padding:12px;border-radius:13px}
 .register-card .captcha-field input:not([type="hidden"]),.email-code-card .captcha-field input:not([type="hidden"]){padding-left:44px;background-repeat:no-repeat;background-position:15px center;background-size:19px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
 @media (max-width:560px){.register-card .captcha-refresh,.email-code-card .captcha-refresh{width:48px;flex-basis:48px}}
+
+/* Login left-side art: transparent, same artwork and framing as the Register page */
+.auth-hero-full img { flex: 0 0 auto; align-self: center; width: 100%; height: auto; max-height: 100%; min-height: 0; object-fit: contain; background: none; border-radius: 0; box-shadow: none; clip-path: none; }
+
+/* Login left side: live text above the transparent artwork */
+.login-hero { flex-direction: column; justify-content: center; padding: 8px 0; }
+.login-hero-text { padding: 0 8px 0 12px; }
+.login-hero-text h2 { margin: 0 0 8px; font-size: 46px; line-height: 1.08; font-weight: 900; color: #0d1b4b; letter-spacing: -.6px; }
+.login-hero-text h2 span { color: #078fbd; }
+.login-hero-tag { margin: 0 0 16px; font-size: 18px; font-weight: 600; color: #2b3d66; }
+.login-hero-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.login-hero-points li { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; color: #0d1b4b; }
+.login-hero-points li::before { content: ""; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #14b8e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/13px no-repeat; }
+.login-hero img { max-height: none; margin-top: 12px; }
+body.dark .login-hero-text h2, body.dark .login-hero-points li { color: #eaf2ff; }
+body.dark .login-hero-text h2 span { color: #33c9ed; }
+body.dark .login-hero-tag { color: #b9c9e6; }
+@media (max-width: 1000px) { .login-hero { display: none; } }
