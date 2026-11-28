@@ -129,8 +129,12 @@
     function highlight(seg) {
         clearHighlight();
         const card = seg.closest(".vqa-card");
-        setOpen(card, true);
+        if (expandMode !== "current") setOpen(card, true);
         card.classList.add("is-active");
+        const toggleBtn = card.querySelector(".vqa-toggle");
+        if (toggleBtn) toggleBtn.focus({ preventScroll: true });
+        card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        if (expandMode === "current") cards().forEach((c) => setOpen(c, c === card));
         seg.classList.add("is-speaking");
         seg.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         const n = card.dataset.q;
@@ -516,12 +520,22 @@
     }
 
     // ---------- Loading another page in place (keeps speech running) ----------
+    // Shared "Please wait..." overlay (js/loading.js); a no-op if that script is not on the page.
+    const showLoading = (message) => { if (typeof window.showLoading === "function") window.showLoading(message); };
+    const hideLoading = () => { if (typeof window.hideLoading === "function") window.hideLoading(); };
+
     async function loadPage(page) {
         const url = new URL(window.location.href);
         url.searchParams.set("page", String(page));
-        const res = await fetch(url, { headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+        let doc;
+        showLoading("Loading questions");
+        try {
+            const res = await fetch(url, { headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            doc = new DOMParser().parseFromString(await res.text(), "text/html");
+        } finally {
+            hideLoading();
+        }
         for (const id of ["vqa-list", "vqa-progress", "vqa-pager-top", "vqa-pager-wrap"]) {
             const fresh = doc.getElementById(id);
             const current = $(id);
@@ -566,6 +580,26 @@
             setOpen(card, !card.classList.contains("is-open"));
         }
     });
+
+    // ---------- Question view: current question only, or every question expanded ----------
+    const EXPAND_KEY = "neetbee-vqa-expand";
+    let expandMode = "current";
+    try { if (localStorage.getItem(EXPAND_KEY) === "all") expandMode = "all"; } catch { /* storage blocked */ }
+    const expandBtns = Array.from(root.querySelectorAll("[data-expand]"));
+    function applyExpand(focusCard) {
+        const focus = focusCard || cards().find((c) => c.classList.contains("is-active")) || cards()[0];
+        cards().forEach((c) => setOpen(c, expandMode === "all" || c === focus));
+        expandBtns.forEach((b) => {
+            const on = b.dataset.expand === expandMode;
+            b.classList.toggle("is-on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+    }
+    expandBtns.forEach((b) => b.addEventListener("click", () => {
+        expandMode = b.dataset.expand === "all" ? "all" : "current";
+        try { localStorage.setItem(EXPAND_KEY, expandMode); } catch { /* storage blocked */ }
+        applyExpand();
+    }));
 
     // ---------- Settings: voice, speed and reading mode (remembered on this device) ----------
     const SETTINGS_KEY = "neetbee-vqa-settings";
@@ -713,6 +747,7 @@
         url.searchParams.set("size", String(size));
         url.searchParams.set("page", String(Math.floor((first - 1) / size) + 1));
         stop();
+        if (typeof window.showLoading === "function") window.showLoading("Loading questions");
         window.location.assign(url);
     });
 
@@ -739,10 +774,8 @@
     if (!cards().length) els.play.disabled = true;
     // Open the card the user will continue from.
     const resumeCard = nextUnheard() && cardFor(nextUnheard());
-    if (resumeCard) {
-        cards().forEach((c) => setOpen(c, c === resumeCard));
-        resumeCard.classList.add("is-resume");
-    }
+    if (resumeCard) resumeCard.classList.add("is-resume");
+    applyExpand(resumeCard || null);
     if (!useAzure) {
         if (synth && synth.getVoices().length === 0) {
             if (synth.addEventListener) synth.addEventListener("voiceschanged", describeBrowserVoice, { once: true });

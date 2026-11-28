@@ -19,6 +19,8 @@
     --vqa-ok-border: #bfe9cd;
     --vqa-speak-bg: #fff6d6;
     --vqa-speak-border: #f5c542;
+    --vqa-active: #0ea5a4;
+    --vqa-active-soft: rgba(14, 165, 164, 0.18);
 
     max-width: 960px;
     margin: 0 auto;
@@ -44,6 +46,8 @@ body.neetbee-theme.dark .vqa {
     --vqa-ok-border: rgba(74, 222, 128, 0.35);
     --vqa-speak-bg: rgba(250, 204, 21, 0.14);
     --vqa-speak-border: #facc15;
+    --vqa-active: #2dd4bf;
+    --vqa-active-soft: rgba(45, 212, 191, 0.2);
 }
 
 .vqa *, .vqa *::before, .vqa *::after { box-sizing: border-box; }
@@ -234,7 +238,12 @@ body.neetbee-theme.dark .vqa-ctl-stop { color: #f87171; border-color: #f87171; }
 /* ---------- Question cards ---------- */
 .vqa-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .vqa-card { overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-.vqa-card.is-active { border-color: var(--vqa-accent-2); box-shadow: 0 0 0 3px var(--vqa-accent-soft), var(--vqa-shadow); }
+.vqa-card.is-active { border: 2px solid var(--vqa-active); box-shadow: 0 0 0 4px var(--vqa-active-soft), var(--vqa-shadow); }
+.vqa-card.is-active { position: relative; }
+.vqa-card.is-active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--vqa-active); }
+.vqa-card.is-active .vqa-card-head { background: var(--vqa-active-soft); }
+.vqa-card.is-active .vqa-toggle:focus-visible,
+.vqa-card.is-active .vqa-toggle:focus { outline: 3px solid var(--vqa-active); outline-offset: 2px; }
 
 .vqa-card-head {
     display: flex;

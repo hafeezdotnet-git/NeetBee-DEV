@@ -103,7 +103,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=17">
+    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=19">
 }
 
 @Html.AntiForgeryToken()
@@ -425,7 +425,7 @@
     <div class="vqa-expand" role="group" aria-label="Question view">
         <span class="vqa-expand-label">View</span>
         <button type="button" class="vqa-expand-opt" data-expand="current" aria-pressed="false">Current question</button>
-        <button type="button" class="vqa-expand-opt" data-expand="all" aria-pressed="false">Expand all questions</button>
+        <button type="button" class="vqa-expand-opt" data-expand="all" aria-pressed="false">View All Questions - MCQ's &amp; Answers</button>
     </div>
 
     <ol class="vqa-list" id="vqa-list" data-page="@Model.Page" data-total-pages="@Model.TotalPages">
@@ -493,5 +493,5 @@
 </div>
 
 @section Scripts {
-    <script src="/js/voice-qa.js?v=11"></script>
+    <script src="/js/voice-qa.js?v=12"></script>
 }

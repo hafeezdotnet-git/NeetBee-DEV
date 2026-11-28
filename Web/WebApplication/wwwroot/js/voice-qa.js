@@ -131,6 +131,9 @@
         const card = seg.closest(".vqa-card");
         if (expandMode !== "current") setOpen(card, true);
         card.classList.add("is-active");
+        const toggleBtn = card.querySelector(".vqa-toggle");
+        if (toggleBtn) toggleBtn.focus({ preventScroll: true });
+        card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         if (expandMode === "current") cards().forEach((c) => setOpen(c, c === card));
         seg.classList.add("is-speaking");
         seg.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
