@@ -129,8 +129,9 @@
     function highlight(seg) {
         clearHighlight();
         const card = seg.closest(".vqa-card");
-        setOpen(card, true);
+        if (expandMode !== "current") setOpen(card, true);
         card.classList.add("is-active");
+        if (expandMode === "current") cards().forEach((c) => setOpen(c, c === card));
         seg.classList.add("is-speaking");
         seg.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         const n = card.dataset.q;
@@ -577,6 +578,26 @@
         }
     });
 
+    // ---------- Question view: current question only, or every question expanded ----------
+    const EXPAND_KEY = "neetbee-vqa-expand";
+    let expandMode = "current";
+    try { if (localStorage.getItem(EXPAND_KEY) === "all") expandMode = "all"; } catch { /* storage blocked */ }
+    const expandBtns = Array.from(root.querySelectorAll("[data-expand]"));
+    function applyExpand(focusCard) {
+        const focus = focusCard || cards().find((c) => c.classList.contains("is-active")) || cards()[0];
+        cards().forEach((c) => setOpen(c, expandMode === "all" || c === focus));
+        expandBtns.forEach((b) => {
+            const on = b.dataset.expand === expandMode;
+            b.classList.toggle("is-on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+    }
+    expandBtns.forEach((b) => b.addEventListener("click", () => {
+        expandMode = b.dataset.expand === "all" ? "all" : "current";
+        try { localStorage.setItem(EXPAND_KEY, expandMode); } catch { /* storage blocked */ }
+        applyExpand();
+    }));
+
     // ---------- Settings: voice, speed and reading mode (remembered on this device) ----------
     const SETTINGS_KEY = "neetbee-vqa-settings";
     function loadSettings() {
@@ -750,10 +771,8 @@
     if (!cards().length) els.play.disabled = true;
     // Open the card the user will continue from.
     const resumeCard = nextUnheard() && cardFor(nextUnheard());
-    if (resumeCard) {
-        cards().forEach((c) => setOpen(c, c === resumeCard));
-        resumeCard.classList.add("is-resume");
-    }
+    if (resumeCard) resumeCard.classList.add("is-resume");
+    applyExpand(resumeCard || null);
     if (!useAzure) {
         if (synth && synth.getVoices().length === 0) {
             if (synth.addEventListener) synth.addEventListener("voiceschanged", describeBrowserVoice, { once: true });

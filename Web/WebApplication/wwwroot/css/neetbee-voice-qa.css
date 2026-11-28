@@ -1027,3 +1027,42 @@ body.neetbee-theme.dark .vqa-assistant-card p, body.neetbee-theme.dark .vqa-moti
     .vqa-engine { padding: 7px 9px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .vqa-chip span { transition: none; } }
+
+/* Voice Q&A header: keep the speaker and ⋮ buttons pinned to the right edge on every width. */
+.vqa-head { justify-items: stretch; }
+.vqa-head-tools { justify-self: end; margin-left: auto; flex: none; }
+@media (max-width: 640px) {
+    .vqa-head { display: flex; flex-wrap: nowrap; align-items: center; }
+    .vqa-head-copy { flex: 1 1 auto; min-width: 0; }
+    .vqa-head-tools { margin-left: auto; display: flex; flex: none; justify-content: flex-end; }
+}
+
+/* Mobile: reserve only the width of the Go Premium button (50px at right:14px) so the speaker and ⋮ sit just left of it. */
+@media (max-width: 760px) {
+    body.has-premium-fab .vqa-head { padding-right: 64px; }
+    body.has-premium-fab .vqa-head-tools { margin-right: 0; }
+    .vqa .vqa-head, .vqa-head { margin-right: 0; }
+}
+
+/* Mobile: the speaker and ⋮ buttons go flush to the right edge of the card. */
+@media (max-width: 760px) {
+    body.has-premium-fab .vqa-head { padding-right: 0; }
+    .vqa-head { padding-right: 0; }
+    .vqa-head-tools { margin-left: auto; margin-right: 0; justify-self: end; }
+}
+
+/* Mobile: the ⋮ menu opens full width across the Voice Q&A header. */
+@media (max-width: 760px) {
+    .vqa-head { position: relative; }
+    .vqa-head-tools { position: static; }
+    .vqa-menu { position: static; }
+    .vqa-menu-panel { left: 0; right: 0; width: auto; top: calc(100% + 6px); }
+}
+
+/* Question view: "Current question" / "Expand all questions" */
+.vqa-expand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.vqa-expand-label { font-size: 13px; font-weight: 700; color: var(--vqa-muted); }
+.vqa-expand-opt { padding: 8px 14px; border: 1.5px solid var(--vqa-border); border-radius: 999px; background: var(--vqa-field-bg); color: var(--vqa-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.vqa-expand-opt.is-on { border-color: var(--vqa-accent-2); background: var(--vqa-accent-soft); color: var(--vqa-accent-text); }
+.vqa-expand-opt:focus-visible { outline: 3px solid var(--vqa-accent-2); outline-offset: 2px; }
+@media (max-width: 760px) { .vqa-expand-opt { flex: 1 1 auto; text-align: center; } }

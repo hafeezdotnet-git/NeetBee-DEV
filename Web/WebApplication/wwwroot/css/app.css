@@ -777,3 +777,49 @@ body.dark .login-hero-text h2, body.dark .login-hero-points li { color: #eaf2ff;
 body.dark .login-hero-text h2 span { color: #33c9ed; }
 body.dark .login-hero-tag { color: #b9c9e6; }
 @media (max-width: 1000px) { .login-hero { display: none; } }
+
+/* Reset password: three columns with side art and a centred card, as in the design */
+.page-main:has(.reset-layout) { min-height: 70vh; padding: 28px 24px; place-items: center; background: radial-gradient(ellipse at 50% 35%, #ffffff 0, transparent 55%), linear-gradient(160deg, #f1ecff 0%, #e7e9ff 55%, #f4efff 100%); }
+.reset-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 500px) minmax(0, 1fr); align-items: center; gap: 28px; width: min(1240px, 100%); }
+.reset-art svg { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+.reset-card { width: 100%; max-width: 500px; margin: 0 auto; padding: 30px 36px 26px; border-radius: 26px; background: #ffffff; box-shadow: 0 20px 50px rgba(79, 70, 229, .14); text-align: center; }
+.reset-card .reset-icon { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 20px; background: #ece9ff; display: grid; place-items: center; color: #6d28d9; }
+.reset-card .reset-icon svg { width: 34px; height: 34px; }
+.reset-card h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.15; font-weight: 900; color: #1e1b4b; text-align: center; }
+.reset-card h1 span { color: #7c3aed; }
+.reset-card .sub { margin: 0 0 16px; color: #4b5563; font-size: 15px; line-height: 1.55; text-align: center; }
+.reset-card .sub strong { color: #1e1b4b; word-break: break-all; }
+.reset-card .sub .accent { color: #7c3aed; font-weight: 800; }
+.reset-card .alert { text-align: left; background: #e7f9ee; color: #14532d; border: 0; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.reset-card .field { text-align: left; margin-bottom: 14px; }
+.reset-card .field label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 800; color: #1e1b4b; }
+.reset-card .field input:not([type="hidden"]) { height: 48px; padding: 10px 44px 10px 46px; border: 1.5px solid #d6dbe8; border-radius: 14px; background-color: #fff; font-size: 15px; }
+.reset-card .field input::placeholder { color: #8a93a8; opacity: 1; }
+.reset-card .field input:focus { outline: 2px solid #c4b5fd; border-color: #7c3aed; }
+.reset-card .field .pw-wrap { position: relative; }
+.reset-card .field .pw-wrap::before { content: ""; position: absolute; z-index: 1; left: 15px; top: 15px; width: 18px; height: 18px; pointer-events: none; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.reset-card .pw-toggle { z-index: 2; }
+.reset-card .code-input { height: 58px; padding: 10px 14px; text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 14px; text-indent: 14px; }
+.reset-card .field-error { min-height: 0; }
+.reset-card .btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 4px; border-radius: 14px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #fff; font-size: 17px; font-weight: 900; box-shadow: 0 10px 22px rgba(124, 58, 237, .3); }
+.reset-card .btn-primary svg { width: 20px; height: 20px; }
+.reset-card .reset-divider { border-top: 1px solid #e5e7eb; margin: 18px 0 14px; }
+.reset-card .auth-switch { margin: 0 0 10px; color: #4b5563; font-size: 15px; }
+.reset-card .auth-switch a { color: #7c3aed; font-weight: 800; }
+.reset-card .reset-back a { display: inline-flex; align-items: center; gap: 8px; }
+.reset-card .reset-back svg { width: 18px; height: 18px; }
+@media (max-width: 1000px) { .reset-layout { grid-template-columns: minmax(0, 1fr); } .reset-art { display: none; } }
+body.dark .page-main:has(.reset-layout) { background: linear-gradient(160deg, #0f1a3a 0%, #151d45 55%, #0f1a3a 100%); }
+body.dark .reset-card { background: #122951; color: #edf5ff; }
+body.dark .reset-card h1, body.dark .reset-card .field label { color: #f1f6ff; }
+body.dark .reset-card .field input:not([type="hidden"]) { background-color: #0b1b3d; border-color: #40577d; color: #f4f8ff; }
+
+/* Side artwork is shown on web only; hide it on mobile and keep the form in one column */
+@media (max-width: 768px) {
+    .register-promo, .register-art, .auth-hero, .auth-hero-full, .login-hero,
+    .email-code-hero, .reset-request-hero, .reset-art { display: none !important; }
+    .register-layout, .auth-layout, .reset-layout, .reset-request-layout, .email-code-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        justify-content: center;
+    }
+}
