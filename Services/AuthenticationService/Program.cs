@@ -27,6 +27,7 @@ builder.Services.AddOptions<AuthOptions>()
 builder.Services.AddSingleton<IValidateOptions<AuthOptions>, AuthOptionsValidator>();
 
 var jwt = builder.Configuration.GetSection($"{AuthOptions.SectionName}:Jwt").Get<JwtOptions>() ?? new JwtOptions();
+builder.Services.Configure<iTutor.AuthenticationService.Configuration.AdminApiOptions>(builder.Configuration.GetSection(iTutor.AuthenticationService.Configuration.AdminApiOptions.SectionName));
 
 // ---- Persistence (SQL Server, Windows Authentication) -----------------------
 builder.Services.AddDbContext<AppDbContext>(options =>

@@ -50,7 +50,18 @@ public sealed record TokenResponse(
     string AccessToken,
     string RefreshToken,
     string TokenType,
-    int ExpiresIn);
+    int ExpiresIn,
+    bool MustChangePassword = false);
+
+public sealed record ChangePasswordRequest(
+    [Required, StringLength(128, MinimumLength = 1)] string CurrentPassword,
+    [Required, StringLength(128, MinimumLength = 8)] string NewPassword);
+
+public sealed record AdminUserSearchRequest([Required, StringLength(256, MinimumLength = 3)] string Query);
+
+public sealed record AdminResetPasswordRequest([Required, StringLength(128, MinimumLength = 8)] string NewPassword);
+
+public sealed record AdminUserSummary(int Id, string UserName, string Email, string? MobileNumber, bool IsActive, bool MustChangePassword);
 
 public enum AuthStatus
 {

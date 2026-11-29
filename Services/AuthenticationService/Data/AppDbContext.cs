@@ -29,6 +29,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(u => u.CreatedAt).HasColumnType("datetime2(7)");
             e.HasIndex(u => u.UserName).IsUnique();
             e.HasIndex(u => u.Email).IsUnique();
+            e.Property(u => u.MobileNumber).HasMaxLength(20).IsRequired(false);
+            e.HasIndex(u => u.MobileNumber);
+            e.Property(u => u.MustChangePassword).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<EmailOtpCode>(e =>

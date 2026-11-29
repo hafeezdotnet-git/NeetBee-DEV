@@ -1,0 +1,196 @@
+@model HelpDeskTicket
+@{
+    ViewData["Title"] = "Message";
+    Layout = "_AdminLayout";
+    ViewData["MsgTab"] = "inbox";
+    var statusOptions = AdminMessagesViewModel.TicketStatuses.ToList();
+    if (!statusOptions.Contains(Model.Status)) statusOptions.Insert(0, Model.Status);
+    var user = ViewData["UserMatch"] as UserMatch;
+    var prevId = ViewData["PrevId"] as Guid?;
+    var nextId = ViewData["NextId"] as Guid?;
+    var statusClass = Model.Status == "Open" ? "am-pill-open" : Model.Status == "In Progress" ? "am-pill-progress" : "am-pill-closed";
+    var initial = Model.UserName.Length > 0 ? char.ToUpperInvariant(Model.UserName[0]) : '?';
+}
+<link rel="stylesheet" href="~/css/neetbee-admin-messages.css" asp-append-version="true" />
+
+<section class="am-banner am-banner-thread">
+    <span class="am-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="34" height="34"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </span>
+    <div class="am-thread-title">
+        <h1>@Model.Subject</h1>
+        <p>
+            <span class="am-id">@Model.Code</span>
+            <span>from @Model.UserName &middot; @Model.Category &middot; Status: @Model.Status</span>
+        </p>
+    </div>
+    <div class="am-thread-nav">
+        @if (prevId is Guid prev)
+        {
+            <a class="am-btn am-btn-light" asp-controller="AdminMessages" asp-action="Thread" asp-route-id="@prev">&lsaquo; Prev</a>
+        }
+        else
+        {
+            <span class="am-btn am-btn-light am-disabled">&lsaquo; Prev</span>
+        }
+        @if (nextId is Guid next)
+        {
+            <a class="am-btn am-btn-light" asp-controller="AdminMessages" asp-action="Thread" asp-route-id="@next">Next &rsaquo;</a>
+        }
+        else
+        {
+            <span class="am-btn am-btn-light am-disabled">Next &rsaquo;</span>
+        }
+    </div>
+</section>
+
+<a class="am-back" asp-controller="AdminMessages" asp-action="Index">&larr; Back to Inbox</a>
+
+@if (ViewData["Error"] is string error)
+{
+    <p class="rp-error" role="alert">@error</p>
+}
+@if (ViewData["Notice"] is string notice)
+{
+    <p class="am-notice" role="status">@notice</p>
+}
+
+<div class="am-thread-layout">
+    <div class="am-thread-main">
+        <section class="am-inbox">
+            <h2 class="am-card-title">Conversation <span class="am-muted">(@(Model.AllReplies.Count + 1) Messages)</span></h2>
+
+            <div class="am-msg-row">
+                <span class="am-avatar" style="background:#7c3aed" aria-hidden="true">@initial</span>
+                <div class="am-msg-body">
+                    <div class="am-msg-head"><strong>@Model.UserName</strong><span>@Model.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span></div>
+                    <div class="am-bubble">@Model.Description</div>
+                </div>
+            </div>
+
+            @foreach (var reply in Model.AllReplies)
+            {
+                var fromSupport = reply.Author == "Support";
+                var replyInitial = fromSupport ? "A" : (reply.Author.Length > 0 ? char.ToUpperInvariant(reply.Author[0]).ToString() : "?");
+                <div class="am-msg-row">
+                    <span class="am-avatar" style="background:@(fromSupport ? "#2563eb" : "#7c3aed")" aria-hidden="true">@replyInitial</span>
+                    <div class="am-msg-body">
+                        <div class="am-msg-head">
+                            <strong>@(fromSupport ? "Admin" : reply.Author)</strong>
+                            @if (fromSupport)
+                            {
+                                <span class="am-you">(You)</span>
+                            }
+                            <span>@reply.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+                        </div>
+                        <div class="am-bubble @(fromSupport ? "am-bubble-admin" : "")">
+                            <span>@reply.Message</span>
+                            @if (fromSupport)
+                            {
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M2 12l5 5L17 6"/><path d="M11 12l5 5L22 6"/></svg>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="am-inbox" id="am-reply">
+            <h2 class="am-card-title">Send a Reply</h2>
+            <form asp-controller="AdminMessages" asp-action="Reply" method="post">
+                <input type="hidden" name="ticketId" value="@Model.Id" />
+                <textarea name="replyText" class="cp-input cp-textarea am-reply-text" rows="6" maxlength="1000" placeholder="Type your reply here..."></textarea>
+
+                <div class="am-reply-foot">
+                    <label class="am-status-field" for="am-status">
+                        Change Status:
+                        <select id="am-status" name="status">
+                            @foreach (var s in statusOptions)
+                            {
+                                <option value="@s" selected="@(s == Model.Status ? "selected" : null)">@s</option>
+                            }
+                        </select>
+                    </label>
+                    <div class="am-reply-buttons">
+                        <button type="reset" class="am-btn">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="16" height="16"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                            Clear
+                        </button>
+                        <button type="submit" class="am-btn am-btn-primary">
+                            Send Reply
+                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <aside class="am-thread-side">
+        <section class="am-inbox am-side-card">
+            <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                Ticket Details
+            </h3>
+            <dl class="am-kv">
+                <dt>Ticket ID</dt><dd><span class="am-id">@Model.Code</span></dd>
+                <dt>Category</dt><dd>@Model.Category</dd>
+                <dt>Status</dt><dd><span class="am-pill @statusClass">@Model.Status</span></dd>
+                <dt>Created On</dt><dd>@Model.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+                <dt>Last Updated</dt><dd>@Model.LastUpdatedUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+            </dl>
+        </section>
+
+        <section class="am-inbox am-side-card">
+            <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" width="20" height="20"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>
+                User Details
+            </h3>
+            <dl class="am-kv">
+                <dt>Username</dt><dd>@Model.UserName</dd>
+                <dt>Email</dt><dd>@(string.IsNullOrEmpty(user?.Email) ? "-" : user!.Email)</dd>
+                <dt>Mobile</dt><dd>@(string.IsNullOrEmpty(user?.MobileNumber) ? "-" : user!.MobileNumber)</dd>
+            </dl>
+        </section>
+
+        <section class="am-inbox am-side-card">
+            <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="#7c3aed" width="20" height="20"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>
+                Quick Actions
+            </h3>
+            @if (Model.Status != "Open")
+            {
+                <form asp-controller="AdminMessages" asp-action="Reply" method="post">
+                    <input type="hidden" name="ticketId" value="@Model.Id" />
+                    <input type="hidden" name="replyText" value="" />
+                    <input type="hidden" name="status" value="Open" />
+                    <button type="submit" class="am-quick">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2563eb" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="#2563eb"/></svg>
+                        Mark as Open
+                    </button>
+                </form>
+            }
+            @if (Model.Status != "Closed")
+            {
+                <form asp-controller="AdminMessages" asp-action="Reply" method="post">
+                    <input type="hidden" name="ticketId" value="@Model.Id" />
+                    <input type="hidden" name="replyText" value="" />
+                    <input type="hidden" name="status" value="Closed" />
+                    <button type="submit" class="am-quick">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="9" fill="#16a34a" stroke="none"/><path d="M8 12l3 3 5-6" stroke="#fff"/></svg>
+                        Mark as Closed
+                    </button>
+                </form>
+            }
+            <form asp-controller="AdminMessages" asp-action="Delete" method="post"
+                  data-confirm="This message will be removed from the inbox and the student's Helpdesk."
+                  data-confirm-title="Delete this message?" data-confirm-ok="Yes, delete" data-confirm-cancel="Cancel">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="am-quick am-quick-danger">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                    Delete Ticket
+                </button>
+            </form>
+        </section>
+    </aside>
+</div>

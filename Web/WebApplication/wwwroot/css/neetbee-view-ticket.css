@@ -120,3 +120,43 @@
 
 /* Bee image sits before the title text */
 .vt-hero .vt-mascot { justify-self: start; }
+
+/* Phones: View Ticket and reply fit the screen */
+@media (max-width: 760px) {
+    .vt-page, .vt-layout, .vt-main, .vt-side, .vt-form, .vt-card { min-width: 0; }
+    .vt-hero { padding: 18px; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    .vt-hero-icon { width: 64px; height: 64px; border-radius: 16px; }
+    .vt-hero-icon svg { width: 36px; height: 36px; }
+    .vt-hero h1 { font-size: 26px; }
+    .vt-hero-copy p, .vt-points { font-size: 15px; }
+    .vt-hero .vt-mascot { height: 92px; max-width: 110px; }
+    .vt-back { width: 100%; height: 50px; padding: 0 16px; box-sizing: border-box; justify-content: center; font-size: 16px; }
+
+    .vt-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 16px; }
+    .vt-info-main { grid-column: 1 / -1; }
+    .vt-info-main h2 { font-size: 19px; overflow-wrap: anywhere; }
+    .vt-field { padding: 0; min-width: 0; }
+    .vt-field > div { min-width: 0; }
+    .vt-field b { font-size: 16px; overflow-wrap: anywhere; }
+
+    .vt-card { padding: 16px; border-radius: 16px; }
+    .vt-card-head { flex-wrap: wrap; }
+    .vt-card-head h2 { font-size: 20px; }
+    .vt-card-head span { margin-left: 0; width: 100%; }
+    .vt-thread { padding-left: 22px; gap: 18px; }
+    .vt-thread::before { left: 6px; }
+    .vt-msg::before { left: -20px; }
+    .vt-msg { gap: 10px; }
+    .vt-avatar { width: 40px; height: 40px; }
+    .vt-avatar svg { width: 20px; height: 20px; }
+    .vt-msg-head { font-size: 15px; }
+    .vt-bubble { padding: 12px 14px; }
+    .vt-bubble p { font-size: 15px; }
+    .vt-textarea textarea { min-height: 120px; font-size: 16px; }
+
+    .vt-foot { flex-direction: column; align-items: stretch; gap: 12px; }
+    .vt-attach { width: 100%; height: 50px; justify-content: center; box-sizing: border-box; }
+    .vt-hint { min-width: 0; }
+    .vt-buttons { flex-direction: column-reverse; margin-left: 0; width: 100%; gap: 10px; }
+    .vt-btn, .vt-btn-send { width: 100%; min-width: 0; height: 50px; font-size: 16px; }
+}

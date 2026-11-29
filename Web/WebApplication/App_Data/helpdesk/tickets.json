@@ -6,10 +6,31 @@
     "category": "Mock tests",
     "priority": "Normal",
     "description": "Test ticket sytem",
-    "status": "Open",
+    "status": "In Progress",
     "createdUtc": "2026-11-29T07:12:17.6437187Z",
     "attachmentFile": null,
     "attachmentName": null,
+    "replies": [
+      {
+        "id": "488f0643-5c30-4294-b803-5788ce5e8894",
+        "author": "Support",
+        "message": "we are looking into it. once it is done we will let you know.",
+        "createdUtc": "2026-11-29T11:42:34.0397926Z",
+        "attachmentFile": null,
+        "attachmentName": null
+      }
+    ],
+    "allReplies": [
+      {
+        "id": "488f0643-5c30-4294-b803-5788ce5e8894",
+        "author": "Support",
+        "message": "we are looking into it. once it is done we will let you know.",
+        "createdUtc": "2026-11-29T11:42:34.0397926Z",
+        "attachmentFile": null,
+        "attachmentName": null
+      }
+    ],
+    "lastUpdatedUtc": "2026-11-29T11:42:34.0397926Z",
     "code": "HD-15275D"
   }
 ]

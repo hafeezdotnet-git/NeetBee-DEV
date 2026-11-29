@@ -286,6 +286,25 @@ public sealed class AuthController(IAuthService auth, CaptchaValidator captcha, 
     }
 
     /// <summary>Returns the identity from a valid access token (protected endpoint).</summary>
+    /// <summary>Signed-in user changes their own password (also used for the forced change after an admin reset).</summary>
+    [HttpPost("password/change")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        var id = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (!int.TryParse(id, out var userId))
+            return Unauthorized();
+
+        var outcome = await auth.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword, cancellationToken);
+        logger.LogInformation("POST api/auth/password/change for UserId {UserId} finished with status {Status}", userId, outcome.Status);
+
+        return outcome.Status == AuthStatus.Ok && outcome.Tokens is not null
+            ? Ok(outcome.Tokens)
+            : Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Password not changed");
+    }
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]

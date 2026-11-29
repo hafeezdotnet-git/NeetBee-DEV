@@ -1,0 +1,183 @@
+@model AdminMessagesViewModel
+@{
+    ViewData["Title"] = "Send message";
+    Layout = "_AdminLayout";
+}
+
+<section class="am-banner">
+    <span class="am-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="34" height="34"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+    </span>
+    <div>
+        <h1>Send a Message</h1>
+        <p>Send a message to one user, selected users, or all active users.</p>
+    </div>
+    <svg class="am-banner-art" viewBox="0 0 200 120" width="200" height="120" aria-hidden="true">
+        <path d="M30 50 L100 86 L170 50 L170 104 L30 104 Z" fill="#60a5fa"/>
+        <rect x="58" y="18" width="84" height="58" rx="6" fill="#ffffff"/>
+        <path d="M58 26 L100 56 L142 26" fill="none" stroke="#a78bfa" stroke-width="4"/>
+        <path d="M150 14 L190 2 L168 40 Z" fill="#ffffff" opacity=".85"/>
+    </svg>
+</section>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="rp-error" role="alert">@Model.Error</p>
+}
+
+@await Html.PartialAsync("_MessageTabs")
+
+<form asp-controller="AdminMessages" asp-action="Send" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="Selected" value="@Model.Selected" />
+
+    <section class="am-inbox">
+        <div class="cp-section-head">
+            <span class="cp-num" aria-hidden="true">1</span>
+            <h2>Select Recipients</h2>
+        </div>
+
+        <div class="cp-radios" role="radiogroup" aria-label="Send to">
+            <label class="cp-radio">
+                <input type="radio" name="Audience" value="Single" checked="@(Model.Audience == "Single" ? "checked" : null)" />
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>
+                One User
+            </label>
+            <label class="cp-radio">
+                <input type="radio" name="Audience" value="Multiple" checked="@(Model.Audience == "Multiple" ? "checked" : null)" />
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+                Selected Users
+            </label>
+            <label class="cp-radio">
+                <input type="radio" name="Audience" value="All" checked="@(Model.Audience == "All" ? "checked" : null)" />
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+                All Active Users (@Model.ActiveUserCount.ToString("N0"))
+            </label>
+        </div>
+
+        @if (Model.Audience == "All")
+        {
+            <p class="am-muted">The message goes to all @Model.ActiveUserCount.ToString("N0") active users.</p>
+        }
+        else
+        {
+            <label class="cp-label" for="am-query">Find a user by email address or mobile number <span class="cp-req" aria-hidden="true">*</span></label>
+            <div class="cp-search">
+                <div>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                    <input id="am-query" name="Query" type="text" value="@Model.Query" placeholder="e.g. student@example.com or 9876543210" autocomplete="off" />
+                </div>
+                <button type="submit" class="am-btn am-btn-primary" formaction="/Admin/Messages/compose/search">Search</button>
+            </div>
+
+            @if (Model.Results.Count > 0)
+            {
+                <div class="rp-table-wrap" style="margin-top:14px">
+                    <table class="am-table">
+                        <thead>
+                            <tr><th>User name</th><th>Email</th><th>Mobile</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var u in Model.Results)
+                        {
+                            var chosen = Model.Recipients.Any(r => r.Id == u.Id);
+                            <tr>
+                                <td><strong>@u.UserName</strong></td>
+                                <td>@u.Email</td>
+                                <td>@(string.IsNullOrEmpty(u.MobileNumber) ? "-" : u.MobileNumber)</td>
+                                <td>
+                                    <button type="submit" name="AddId" value="@u.Id" formaction="/Admin/Messages/compose/add" class="am-btn am-btn-primary" disabled="@(chosen ? "disabled" : null)">@(chosen ? "Added" : "Add")</button>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <p class="am-muted">No user found for that email or mobile number.</p>
+            }
+
+            <div class="cp-chips">
+                @if (Model.Recipients.Count == 0)
+                {
+                    <span class="am-muted">No users chosen yet. Search above and click Add.</span>
+                }
+                @foreach (var r in Model.Recipients)
+                {
+                    <span class="cp-chip">
+                        @r.UserName (@r.Email)
+                        <button type="submit" name="RemoveId" value="@r.Id" formaction="/Admin/Messages/compose/remove" aria-label="Remove @r.UserName">&times;</button>
+                    </span>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="am-inbox">
+        <div class="cp-section-head">
+            <span class="cp-num" aria-hidden="true">2</span>
+            <h2>Message Details</h2>
+        </div>
+
+        <label class="cp-label" for="am-subject">Subject <span class="cp-req" aria-hidden="true">*</span></label>
+        <input id="am-subject" name="Subject" type="text" class="cp-input" maxlength="150" placeholder="Enter message subject..." value="@Model.Subject" />
+
+        <label class="cp-label" for="am-body">Message <span class="cp-req" aria-hidden="true">*</span></label>
+        <textarea id="am-body" name="Body" class="cp-input cp-textarea" rows="8" maxlength="4000" placeholder="Type your message here...">@Model.Body</textarea>
+        <div class="cp-attach-row">
+            <label class="am-btn cp-attach" for="cp-files">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                Attach Files
+            </label>
+            <input id="cp-files" type="file" name="Attachments" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" hidden />
+            <span class="cp-hint">(Max 10 MB per file. Allowed: PDF, DOC, DOCX, JPG, PNG)</span>
+            <ul id="cp-file-list" class="cp-file-list" aria-live="polite"></ul>
+            <p id="cp-file-error" class="rp-error" role="alert" hidden></p>
+        </div>
+
+        <div class="cp-foot">
+            <button type="submit" class="am-btn am-btn-primary cp-send">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+                Send Message
+            </button>
+        </div>
+    </section>
+<script>
+    (function () {
+        var input = document.getElementById('cp-files');
+        if (!input) return;
+        var list = document.getElementById('cp-file-list');
+        var error = document.getElementById('cp-file-error');
+        var allowed = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
+        var maxBytes = 10 * 1024 * 1024;
+        var maxFiles = 5;
+
+        input.addEventListener('change', function () {
+            list.innerHTML = '';
+            error.hidden = true;
+            error.textContent = '';
+            var files = Array.prototype.slice.call(input.files);
+            var problem = '';
+            if (files.length > maxFiles) problem = 'You can attach up to ' + maxFiles + ' files.';
+            files.forEach(function (file) {
+                var name = file.name.toLowerCase();
+                var ok = allowed.some(function (ext) { return name.endsWith(ext); });
+                if (!ok) problem = file.name + ' is not an allowed file type.';
+                else if (file.size > maxBytes) problem = file.name + ' is larger than 10 MB.';
+            });
+            if (problem) {
+                input.value = '';
+                error.textContent = problem;
+                error.hidden = false;
+                return;
+            }
+            files.forEach(function (file) {
+                var item = document.createElement('li');
+                item.textContent = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+                list.appendChild(item);
+            });
+        });
+    })();
+</script>
+</form>

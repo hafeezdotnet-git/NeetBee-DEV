@@ -1,0 +1,156 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\011_user_admin_reset.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:011_user_admin_reset.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\009_password_reset_otp.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:009_password_reset_otp.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\004_create_questions.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:004_create_questions.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\006_create_voice_qa_progress.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:006_create_voice_qa_progress.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\007_create_user_plans.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:007_create_user_plans.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\008_create_payment_transactions.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:008_create_payment_transactions.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\003_email_otp.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:003_email_otp.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\012_admin_messages.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:012_admin_messages.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "009_password_reset_otp.sql - localhost.NEET_BEE (HAFF\\WELCOME (73))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\009_password_reset_otp.sql",
+              "RelativeDocumentMoniker": "009_password_reset_otp.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\009_password_reset_otp.sql - localhost.NEET_BEE (HAFF\\WELCOME (73))",
+              "RelativeToolTip": "009_password_reset_otp.sql - localhost.NEET_BEE (HAFF\\WELCOME (73))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:51:14.692Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (73))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "004_create_questions.sql - localhost.NEET_BEE (HAFF\\WELCOME (72))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\004_create_questions.sql",
+              "RelativeDocumentMoniker": "004_create_questions.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\004_create_questions.sql - localhost.NEET_BEE (HAFF\\WELCOME (72))",
+              "RelativeToolTip": "004_create_questions.sql - localhost.NEET_BEE (HAFF\\WELCOME (72))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:51:06.031Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (72))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "006_create_voice_qa_progress.sql - localhost.NEET_BEE (HAFF\\WELCOME (71))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\006_create_voice_qa_progress.sql",
+              "RelativeDocumentMoniker": "006_create_voice_qa_progress.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\006_create_voice_qa_progress.sql - localhost.NEET_BEE (HAFF\\WELCOME (71))",
+              "RelativeToolTip": "006_create_voice_qa_progress.sql - localhost.NEET_BEE (HAFF\\WELCOME (71))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:50:43.777Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (71))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "007_create_user_plans.sql - localhost.NEET_BEE (HAFF\\WELCOME (70))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\007_create_user_plans.sql",
+              "RelativeDocumentMoniker": "007_create_user_plans.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\007_create_user_plans.sql - localhost.NEET_BEE (HAFF\\WELCOME (70))",
+              "RelativeToolTip": "007_create_user_plans.sql - localhost.NEET_BEE (HAFF\\WELCOME (70))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:50:36.821Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (70))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "011_user_admin_reset.sql - localhost.NEET_BEE (HAFF\\WELCOME (60))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\011_user_admin_reset.sql",
+              "RelativeDocumentMoniker": "011_user_admin_reset.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\011_user_admin_reset.sql - localhost.NEET_BEE (HAFF\\WELCOME (60))",
+              "RelativeToolTip": "011_user_admin_reset.sql - localhost.NEET_BEE (HAFF\\WELCOME (60))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:48:58.884Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (60))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "008_create_payment_transactions.sql - localhost.NEET_BEE (HAFF\\WELCOME (69))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\008_create_payment_transactions.sql",
+              "RelativeDocumentMoniker": "008_create_payment_transactions.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\008_create_payment_transactions.sql - localhost.NEET_BEE (HAFF\\WELCOME (69))",
+              "RelativeToolTip": "008_create_payment_transactions.sql - localhost.NEET_BEE (HAFF\\WELCOME (69))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:50:24.417Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (69))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "003_email_otp.sql - localhost.NEET_BEE (HAFF\\WELCOME (68))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\003_email_otp.sql",
+              "RelativeDocumentMoniker": "003_email_otp.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\003_email_otp.sql - localhost.NEET_BEE (HAFF\\WELCOME (68))",
+              "RelativeToolTip": "003_email_otp.sql - localhost.NEET_BEE (HAFF\\WELCOME (68))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:50:16.629Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (68))",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "012_admin_messages.sql - localhost.NEET_BEE (HAFF\\WELCOME (62))",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\012_admin_messages.sql",
+              "RelativeDocumentMoniker": "012_admin_messages.sql",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Database\\012_admin_messages.sql - localhost.NEET_BEE (HAFF\\WELCOME (62))",
+              "RelativeToolTip": "012_admin_messages.sql - localhost.NEET_BEE (HAFF\\WELCOME (62))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-29T08:49:17.592Z",
+              "EditorCaption": " - localhost.NEET_BEE (HAFF\\WELCOME (62))",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

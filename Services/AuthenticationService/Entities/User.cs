@@ -18,5 +18,11 @@ public sealed class User
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Digits only, e.g. 9876543210. Optional. Used by admin search.</summary>
+    public string? MobileNumber { get; set; }
+
+    /// <summary>When true, the user must choose a new password before using the app.</summary>
+    public bool MustChangePassword { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }

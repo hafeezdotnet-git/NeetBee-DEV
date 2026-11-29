@@ -596,6 +596,7 @@ public sealed class AuthService(
         }
 
         user.PasswordHash = passwordHasher.HashPassword(user, newPassword);
+        user.MustChangePassword = false;
         await db.RefreshTokens
             .Where(r => r.UserId == user.Id && r.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, now), cancellationToken);
@@ -892,10 +893,77 @@ public sealed class AuthService(
                 .SetProperty(r => r.RevokedByIp, ipAddress), cancellationToken);
     }
 
+    /// <summary>The signed-in user changes their own password. Old sessions end and a new token pair is returned.</summary>
+    public async Task<AuthOutcome> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null || !user.IsActive)
+            return new AuthOutcome(AuthStatus.Invalid, Message: "Account not found.");
+
+        if (user.PasswordHash is null
+            || passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword) == PasswordVerificationResult.Failed)
+        {
+            logger.LogWarning("Password change failed for user {UserId}: current password is wrong", user.Id);
+            return new AuthOutcome(AuthStatus.Invalid, Message: "Your current password is incorrect.");
+        }
+
+        var now = DateTime.UtcNow;
+        user.PasswordHash = passwordHasher.HashPassword(user, newPassword);
+        user.MustChangePassword = false;
+        await db.RefreshTokens
+            .Where(r => r.UserId == user.Id && r.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, now), cancellationToken);
+
+        var rawRefresh = tokens.CreateRefreshToken();
+        AddRefreshToken(user.Id, Guid.NewGuid(), TokenHasher.Hash(rawRefresh), null, now);
+        await db.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Password changed for user {UserId}", user.Id);
+        return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
+    }
+
+    /// <summary>Admin lookup by email (contains @) or by mobile number (digits). Returns at most 10 matches.</summary>
+    public async Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string query, CancellationToken cancellationToken)
+    {
+        var text = query.Trim();
+        var isEmail = text.Contains('@');
+        var email = text.ToLowerInvariant();
+        var digits = new string(text.Where(char.IsDigit).ToArray());
+
+        if (!isEmail && digits.Length == 0)
+            return [];
+
+        return await db.Users.AsNoTracking()
+            .Where(u => isEmail ? u.Email == email : u.MobileNumber == digits)
+            .OrderBy(u => u.Id)
+            .Take(10)
+            .Select(u => new AdminUserSummary(u.Id, u.UserName, u.Email, u.MobileNumber, u.IsActive, u.MustChangePassword))
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Admin sets a temporary password. The user must change it at next sign-in and all sessions end.</summary>
+    public async Task<AuthOutcome> AdminResetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null)
+            return new AuthOutcome(AuthStatus.Invalid, Message: "User not found.");
+
+        var now = DateTime.UtcNow;
+        user.PasswordHash = passwordHasher.HashPassword(user, newPassword);
+        user.MustChangePassword = true;
+        await db.RefreshTokens
+            .Where(r => r.UserId == user.Id && r.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, now), cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Admin reset password for user {UserId}; change required at next sign-in", user.Id);
+        return new AuthOutcome(AuthStatus.Ok);
+    }
+
     private TokenResponse BuildTokenResponse(User user, string refreshToken)
     {
         logger.LogDebug("Issuing access and refresh tokens for user {UserId}", user.Id);
-        return new(tokens.CreateAccessToken(user), refreshToken, "Bearer", _jwt.AccessTokenExpiryMinutes * 60);
+        return new(tokens.CreateAccessToken(user), refreshToken, "Bearer", _jwt.AccessTokenExpiryMinutes * 60, user.MustChangePassword);
     }
 
     private static AuthOutcome InvalidCredentials() =>

@@ -1,31 +1,133 @@
+@{
+    var fullPage = ViewData["FullPage"] is true;
+    var active = ViewData["Active"] as string ?? string.Empty;
+    var isAdmin = User.IsInRole("Admin");
+    string Cls(string key) => active == key ? "as-link is-active" : "as-link";
+}
 <!doctype html>
 <html lang="en">
 <head>
     <partial name="_Head" />
     <link rel="stylesheet" href="/css/neetbee-admin.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-admin-shell.css?v=4">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="admin-body@(ViewData["FullPage"] is true ? " ad-full" : string.Empty)">
-    @if (ViewData["FullPage"] is not true)
-    {
-    <header class="ad-top">
-        <a class="ad-brand" asp-controller="Admin" asp-action="Dashboard">
-            <img src="/img/neetbee-logo.png" alt="NEET BEE" width="120" height="62">
-            <span>Admin</span>
-        </a>
-        @if (User.IsInRole("Admin"))
-        {
-            <form class="ad-logout" asp-controller="AdminAccount" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
-                <button type="submit">Log out</button>
-            </form>
-        }
-    </header>
-    }
-    <main class="@(ViewData["FullPage"] is true ? "ad-full-main" : "ad-main")">
+<body class="admin-body@(fullPage ? " ad-full" : " as-page")">
+@if (fullPage)
+{
+    <main class="ad-full-main">
         @RenderBody()
     </main>
-    @await RenderSectionAsync("Scripts", required: false)
-    <script src="/js/confirm-dialog.js?v=1"></script>
+}
+else
+{
+    <div class="as-shell">
+        <header class="as-top">
+            <div class="as-top-left">
+                <a class="as-brand" asp-controller="Admin" asp-action="Dashboard">
+                    <img src="/img/neetbee-logo.png" alt="NEET BEE" width="150" height="78">
+                </a>
+                <span class="as-pill">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 18h18l-1.5-9-4.5 4-3-6-3 6-4.5-4z"/><path d="M4 21h16"/></svg>
+                    Admin Portal
+                </span>
+            </div>
+            <div class="as-top-right">
+                <button type="button" class="as-icon-btn" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+                    <span class="as-badge">3</span>
+                </button>
+                <button type="button" class="as-icon-btn" aria-label="Help">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>
+                </button>
+                <details class="as-profile">
+                    <summary>
+                        <span class="as-avatar" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21c.8-4.2 3.9-6.5 7.5-6.5s6.7 2.3 7.5 6.5"/></svg>
+                        </span>
+                        <span class="as-who"><strong>Admin</strong><small>Super Admin</small></span>
+                        <svg class="as-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M6 14l6-6 6 6"/></svg>
+                    </summary>
+                    <div class="as-menu">
+                        <a class="as-menu-item" asp-controller="Admin" asp-action="ChangePassword">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
+                            Change Password
+                        </a>
+                        @if (isAdmin)
+                        {
+                            <form asp-controller="AdminAccount" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
+                                <button type="submit" class="as-menu-item is-danger">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg>
+                                    Log out
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </details>
+            </div>
+        </header>
+
+        <div class="as-body">
+            <aside class="as-side">
+                <nav class="as-nav" aria-label="Admin navigation">
+                    <a class="@Cls("dashboard")" asp-controller="Admin" asp-action="Dashboard">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="@Cls("messages")" asp-controller="AdminMessages" asp-action="Index">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                        <span>Messages</span>
+                    </a>
+                    <a class="@Cls("email")" asp-controller="Admin" asp-action="EmailToUsers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                        <span>Email to Users</span>
+                        <em class="as-new">NEW</em>
+                    </a>
+                    <a class="@Cls("links")" asp-controller="AdminUserLinks" asp-action="Index">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+                        <span>Manage User Links</span>
+                    </a>
+                    <a class="@Cls("templates")" asp-controller="Admin" asp-action="MessageTemplates">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>
+                        <span>Message Templates</span>
+                    </a>
+                    <span class="as-divider" aria-hidden="true"></span>
+                    <a class="@Cls("users")" asp-controller="Admin" asp-action="Users">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+                        <span>Users</span>
+                    </a>
+                    <a class="@Cls("reset")" asp-controller="Admin" asp-action="ResetPassword">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+                        <span>Reset Password</span>
+                    </a>
+                    <a class="@Cls("password")" asp-controller="Admin" asp-action="ChangePassword">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
+                        <span>Change Password</span>
+                    </a>
+                    <a class="@Cls("reports")" asp-controller="Admin" asp-action="Reports">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                        <span>Reports &amp; Analytics</span>
+                    </a>
+                    <a class="@Cls("settings")" asp-controller="Admin" asp-action="Settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+                <div class="as-side-art" aria-hidden="true">
+                    <span class="as-art-ball">NEET</span>
+                    <span class="as-art-books"><i></i><i></i><i></i></span>
+                </div>
+            </aside>
+
+            <main class="as-main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+@await RenderSectionAsync("Scripts", required: false)
+<script src="/js/admin-shell.js?v=1"></script>
+<script src="/js/confirm-dialog.js?v=1"></script>
 </body>
 </html>

@@ -5,7 +5,10 @@ using System.Text.Json;
 
 namespace iTutor.Web.Services;
 
-public sealed record TokenResponse(string AccessToken, string RefreshToken, string TokenType, int ExpiresIn);
+public sealed record TokenResponse(string AccessToken, string RefreshToken, string TokenType, int ExpiresIn, bool MustChangePassword = false);
+
+/// <summary>A user found by the admin search.</summary>
+public sealed record AdminUserMatch(int Id, string UserName, string Email, string? MobileNumber, bool IsActive, bool MustChangePassword);
 
 public sealed record CurrentUser(string Id, string UserName);
 public sealed record CaptchaChallenge(string Id, string ImageData);
@@ -13,12 +16,15 @@ public sealed record CaptchaChallenge(string Id, string ImageData);
 public sealed record GatewayResult<T>(bool Ok, T? Value, string? Error);
 
 /// <summary>Calls the API Gateway (and through it, the authentication service) from the server.</summary>
-public sealed class GatewayClient(HttpClient http)
+public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
 {
     private const string Unreachable = "Cannot reach the sign-in service. Please try again shortly.";
     private const string Unexpected = "Unexpected response from the sign-in service.";
+    private const string NotConfigured = "Admin access is not configured. Set AdminApi:Key on the web app and the auth service.";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    private string AdminKey => configuration["AdminApi:Key"] ?? string.Empty;
 
     public async Task<GatewayResult<CaptchaChallenge>> GetCaptchaAsync(CancellationToken ct)
     {
@@ -267,6 +273,86 @@ public sealed class GatewayClient(HttpClient http)
     }
 
     /// <summary>Reads the developer-only code from an accepted response. Null when the response has none.</summary>
+    /// <summary>The signed-in user sets a new password. Returns fresh tokens so the session can continue.</summary>
+    public async Task<GatewayResult<TokenResponse>> ChangePasswordAsync(string accessToken, string currentPassword, string newPassword, CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/password/change")
+            {
+                Content = JsonContent.Create(new { currentPassword, newPassword }, options: JsonOptions)
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+            using var response = await http.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GatewayResult<TokenResponse>(false, default, await ReadErrorAsync(response, ct));
+
+            var tokens = await response.Content.ReadFromJsonAsync<TokenResponse>(JsonOptions, ct);
+            return tokens is null
+                ? new GatewayResult<TokenResponse>(false, default, Unexpected)
+                : new GatewayResult<TokenResponse>(true, tokens, null);
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<TokenResponse>(false, default, Unreachable);
+        }
+    }
+
+    /// <summary>Admin search by email or mobile number. Server-to-server, protected by the admin key.</summary>
+    public async Task<GatewayResult<IReadOnlyList<AdminUserMatch>>> AdminSearchUsersAsync(string query, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(AdminKey))
+            return new GatewayResult<IReadOnlyList<AdminUserMatch>>(false, null, NotConfigured);
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/admin/users/search")
+            {
+                Content = JsonContent.Create(new { query }, options: JsonOptions)
+            };
+            request.Headers.Add("X-Admin-Key", AdminKey);
+
+            using var response = await http.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GatewayResult<IReadOnlyList<AdminUserMatch>>(false, null, await ReadErrorAsync(response, ct));
+
+            var users = await response.Content.ReadFromJsonAsync<List<AdminUserMatch>>(JsonOptions, ct);
+            return users is null
+                ? new GatewayResult<IReadOnlyList<AdminUserMatch>>(false, null, Unexpected)
+                : new GatewayResult<IReadOnlyList<AdminUserMatch>>(true, users, null);
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<IReadOnlyList<AdminUserMatch>>(false, null, Unreachable);
+        }
+    }
+
+    /// <summary>Admin sets a temporary password for one user. The user must change it at next sign-in.</summary>
+    public async Task<GatewayResult<bool>> AdminResetPasswordAsync(int userId, string newPassword, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(AdminKey))
+            return new GatewayResult<bool>(false, false, NotConfigured);
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"api/auth/admin/users/{userId}/reset-password")
+            {
+                Content = JsonContent.Create(new { newPassword }, options: JsonOptions)
+            };
+            request.Headers.Add("X-Admin-Key", AdminKey);
+
+            using var response = await http.SendAsync(request, ct);
+            return response.StatusCode == HttpStatusCode.NoContent
+                ? new GatewayResult<bool>(true, true, null)
+                : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<bool>(false, false, Unreachable);
+        }
+    }
+
     private static async Task<string?> ReadDevCodeAsync(HttpResponseMessage response, CancellationToken ct)
     {
         try

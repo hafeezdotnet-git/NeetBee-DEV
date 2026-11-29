@@ -1131,3 +1131,46 @@ body.nb-sidebar-collapsed .nb-sidebar-toggle { top: 22px; }
   .nb-brand-title { white-space: nowrap; }
   .nb-brand-subtitle { white-space: nowrap; font-size: 11px; }
 }
+
+/* Header logout: icon button with the username beside it. */
+.nb-logout-icon { color: #be185d; border-color: #fbcfe8; background: #fff1f7; }
+.nb-logout-icon:hover { background: #fce7f3; }
+.nb-logout-icon .nb-icon { width: 18px; height: 18px; }
+
+/* Merged profile menu: username, with Log out, Change Password and Settings in the dropdown. */
+.nb-profile-menu { position: relative; }
+.nb-profile-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+.nb-profile-menu > summary::-webkit-details-marker { display: none; }
+.nb-profile-chevron { flex: none; transition: transform .15s ease; }
+.nb-profile-menu[open] .nb-profile-chevron { transform: rotate(180deg); }
+.nb-profile-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 210px; padding: 6px; border-radius: 12px; background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 12px 30px rgba(15, 23, 42, .14); }
+.nb-profile-list .nb-logout-form { margin: 0; }
+.nb-profile-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: #1f2937; font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.nb-profile-item:hover { background: #f3f4f6; }
+.nb-profile-item .nb-icon { width: 18px; height: 18px; }
+.nb-profile-danger { color: #dc2626; }
+
+
+/* Mobile: the profile menu stays a dropdown under the icon, kept inside the screen width. */
+@media (max-width: 760px) {
+    .nb-profile-list { min-width: 240px; max-width: calc(100vw - 24px); }
+}
+
+/* Phones: search sits before the kebab (⋮) button in the top-right corner. */
+@media (max-width: 760px) {
+    .nb-search-wrap { order: 5; }
+    .nb-kebab-btn { order: 8; }
+}
+
+/* Profile menu: full width on phones */
+@media (max-width: 760px) {
+    .nb-profile-menu { position: static; }
+    .nb-profile-list {
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        border-radius: 16px;
+    }
+}

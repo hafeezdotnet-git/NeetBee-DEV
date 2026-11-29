@@ -256,6 +256,7 @@
 }
 
 /* Small admin sign-in icon in the footer bar */
-.nb-footer-admin { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; color: #D6E5FF; border: 1px solid rgba(214, 229, 255, .35); background: rgba(255, 255, 255, .06); }
-.nb-footer-admin:hover, .nb-footer-admin:focus-visible { color: #24B8F0; border-color: #24B8F0; }
-.nb-footer-admin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nb-footer .nb-footer-admin { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 34px; height: 34px; padding: 0; border-radius: 9px; color: #D6E5FF; border: 1px solid rgba(214, 229, 255, .35); background: rgba(255, 255, 255, .06); line-height: 0; text-decoration: none; }
+.nb-footer .nb-footer-admin:hover, .nb-footer .nb-footer-admin:focus-visible { color: #24B8F0; border-color: #24B8F0; }
+.nb-footer .nb-footer-admin .nb-admin-ico { display: block; width: 18px; height: 18px; flex: 0 0 auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nb-footer .nb-footer-admin .nb-admin-ico circle[fill] { fill: currentColor; stroke: none; }

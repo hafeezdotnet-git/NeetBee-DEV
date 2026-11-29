@@ -6,6 +6,12 @@ public interface IAuthService
 {
     Task<AuthOutcome> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
 
+    Task<AuthOutcome> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string query, CancellationToken cancellationToken);
+
+    Task<AuthOutcome> AdminResetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken);
+
     Task<AuthOutcome> LoginAsync(LoginRequest request, string? ipAddress, CancellationToken cancellationToken);
 
     Task<AuthOutcome> RefreshAsync(string refreshToken, string? ipAddress, CancellationToken cancellationToken);

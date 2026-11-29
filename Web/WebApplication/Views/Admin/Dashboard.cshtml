@@ -1,32 +1,179 @@
 @{
+    ViewData["Title"] = "Admin Dashboard";
     Layout = "_AdminLayout";
 }
 
-<section class="ad-hero">
-    <h1>Admin Dashboard</h1>
-    <p>Choose what you want to manage.</p>
+<section class="db-hero">
+    <span class="db-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-8"/></svg>
+    </span>
+    <div class="db-hero-copy">
+        <h1>Admin Dashboard</h1>
+        <p>Manage messages, send emails, user links, templates and user accounts for NEETBee.</p>
+    </div>
+    <div class="db-hero-art" aria-hidden="true">
+        <span class="db-book db-book-physics">Physics</span>
+        <span class="db-book db-book-chem">Chemistry</span>
+        <span class="db-book db-book-bio">Biology</span>
+        <span class="db-laptop"><b>NEETBee</b></span>
+        <span class="db-plant"></span>
+    </div>
 </section>
 
-<section class="ad-grid" aria-label="Admin sections">
-    <a class="ad-tile" asp-action="Messages">
-        <span class="ad-tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </span>
-        <strong>Messages</strong>
-        <small>Read and reply to messages</small>
-    </a>
-    <a class="ad-tile" asp-action="UserLinks">
-        <span class="ad-tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-        </span>
-        <strong>Manage User Links</strong>
-        <small>Links shown to users</small>
-    </a>
-    <a class="ad-tile" asp-action="MessageTemplates">
-        <span class="ad-tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
-        </span>
-        <strong>Manage Message Templates</strong>
-        <small>Reusable message text</small>
-    </a>
+<section class="db-tiles" aria-label="Quick actions">
+        <a class="db-tile tile-blue" href="/Admin/Messages">
+            <span class="db-tile-icon"><span class="db-tile-badge">12</span><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="3"/><path d="M8 21l3-4"/></svg></span>
+            <span class="db-tile-copy"><strong>Messages</strong><small>Read and reply to messages</small></span>
+            <span class="db-tile-go"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="db-tile tile-peach" href="/Admin/EmailToUsers">
+            <span class="db-tile-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <span class="db-tile-copy"><strong>Email to Users</strong><small>Compose and send emails to users (individual or bulk)</small></span>
+            <span class="db-tile-go"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="db-tile tile-lilac" href="/Admin/UserLinks">
+            <span class="db-tile-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+            <span class="db-tile-copy"><strong>Manage User Links</strong><small>Create and control user links</small></span>
+            <span class="db-tile-go"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="db-tile tile-orange" href="/Admin/MessageTemplates">
+            <span class="db-tile-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg></span>
+            <span class="db-tile-copy"><strong>Message Templates</strong><small>Reusable message and email templates</small></span>
+            <span class="db-tile-go"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="db-tile tile-green" href="/Admin/ResetPassword">
+            <span class="db-tile-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 21c.6-4 3-6 6-6"/><circle cx="17" cy="16" r="3"/><path d="M19 18l3 3"/></svg></span>
+            <span class="db-tile-copy"><strong>Reset Password</strong><small>Reset a user's password</small></span>
+            <span class="db-tile-go"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+</section>
+
+<section class="db-stats" aria-label="Summary">
+        <div class="db-stat">
+            <span class="db-stat-icon stat-blue"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="3"/><path d="M8 21l3-4"/></svg></span>
+            <div class="db-stat-copy"><small>Total Messages</small><strong>1,248</strong></div>
+            <span class="db-delta">&uarr; +18%</span>
+        </div>
+        <div class="db-stat">
+            <span class="db-stat-icon stat-purple"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <div class="db-stat-copy"><small>Emails Sent</small><strong>356</strong></div>
+            <span class="db-delta">&uarr; +25%</span>
+        </div>
+        <div class="db-stat">
+            <span class="db-stat-icon stat-lilac"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+            <div class="db-stat-copy"><small>Active User Links</small><strong>36</strong></div>
+            <span class="db-delta">&uarr; +9%</span>
+        </div>
+        <div class="db-stat">
+            <span class="db-stat-icon stat-violet"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg></span>
+            <div class="db-stat-copy"><small>Message Templates</small><strong>24</strong></div>
+            <span class="db-delta">&uarr; +20%</span>
+        </div>
+        <div class="db-stat">
+            <span class="db-stat-icon stat-indigo"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg></span>
+            <div class="db-stat-copy"><small>Total Users (Linked)</small><strong>5,320</strong></div>
+            <span class="db-delta">&uarr; +12%</span>
+        </div>
+</section>
+
+<section class="db-grid">
+    <article class="db-card db-trend">
+        <header class="db-card-head">
+            <h2><span class="db-h-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-8"/></svg></span>Messages Trend</h2>
+            <button type="button" class="db-select">Last 30 Days <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        </header>
+        <svg class="db-trend-svg" viewBox="0 0 540 260" role="img" aria-label="Messages trend for the last 30 days">
+  <defs><linearGradient id="dbArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs>
+  <line x1="40" x2="520" y1="200.0" y2="200.0" class="db-gl"/><text x="28" y="205.0" class="db-axis" text-anchor="end">0</text><line x1="40" x2="520" y1="164.0" y2="164.0" class="db-gl"/><text x="28" y="169.0" class="db-axis" text-anchor="end">20</text><line x1="40" x2="520" y1="128.0" y2="128.0" class="db-gl"/><text x="28" y="133.0" class="db-axis" text-anchor="end">40</text><line x1="40" x2="520" y1="92.0" y2="92.0" class="db-gl"/><text x="28" y="97.0" class="db-axis" text-anchor="end">60</text><line x1="40" x2="520" y1="56.0" y2="56.0" class="db-gl"/><text x="28" y="61.0" class="db-axis" text-anchor="end">80</text><line x1="40" x2="520" y1="20.0" y2="20.0" class="db-gl"/><text x="28" y="25.0" class="db-axis" text-anchor="end">100</text>
+  <path d="M40.0,192.8 C48.9,181.4 75.6,134.3 93.3,124.4 C111.1,114.5 128.9,138.8 146.7,133.4 C164.4,128.0 182.2,94.1 200.0,92.0 C217.8,89.9 235.6,122.3 253.3,120.8 C271.1,119.3 288.9,83.9 306.7,83.0 C324.4,82.1 342.2,116.9 360.0,115.4 C377.8,113.9 395.6,75.5 413.3,74.0 C431.1,72.5 448.9,111.2 466.7,106.4 C484.4,101.6 511.1,55.4 520.0,45.2 L520.0,200 L40.0,200 Z" fill="url(#dbArea)"/>
+  <path d="M40.0,192.8 C48.9,181.4 75.6,134.3 93.3,124.4 C111.1,114.5 128.9,138.8 146.7,133.4 C164.4,128.0 182.2,94.1 200.0,92.0 C217.8,89.9 235.6,122.3 253.3,120.8 C271.1,119.3 288.9,83.9 306.7,83.0 C324.4,82.1 342.2,116.9 360.0,115.4 C377.8,113.9 395.6,75.5 413.3,74.0 C431.1,72.5 448.9,111.2 466.7,106.4 C484.4,101.6 511.1,55.4 520.0,45.2" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="40.0" cy="192.8" r="4.5" class="db-dot"/><circle cx="93.3" cy="124.4" r="4.5" class="db-dot"/><circle cx="146.7" cy="133.4" r="4.5" class="db-dot"/><circle cx="200.0" cy="92.0" r="4.5" class="db-dot"/><circle cx="253.3" cy="120.8" r="4.5" class="db-dot"/><circle cx="306.7" cy="83.0" r="4.5" class="db-dot"/><circle cx="360.0" cy="115.4" r="4.5" class="db-dot"/><circle cx="413.3" cy="74.0" r="4.5" class="db-dot"/><circle cx="466.7" cy="106.4" r="4.5" class="db-dot"/><circle cx="520.0" cy="45.2" r="4.5" class="db-dot"/>
+  <g class="db-tip"><rect x="498.0" y="-4.8" width="44" height="30" rx="8"/><text x="520.0" y="16.2" text-anchor="middle">86</text><path d="M514.0,25.2 L520.0,32.2 L526.0,25.2 Z"/></g>
+  <text x="40.0" y="226" class="db-axis" text-anchor="start">1 Nov</text><text x="108.6" y="226" class="db-axis" text-anchor="middle">5 Nov</text><text x="177.1" y="226" class="db-axis" text-anchor="middle">9 Nov</text><text x="245.7" y="226" class="db-axis" text-anchor="middle">13 Nov</text><text x="314.3" y="226" class="db-axis" text-anchor="middle">17 Nov</text><text x="382.9" y="226" class="db-axis" text-anchor="middle">21 Nov</text><text x="451.4" y="226" class="db-axis" text-anchor="middle">25 Nov</text><text x="520.0" y="226" class="db-axis" text-anchor="end">29 Nov</text>
+</svg>
+    </article>
+
+    <article class="db-card db-usage">
+        <header class="db-card-head">
+            <h2><span class="db-h-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-8"/></svg></span>User Link Usage</h2>
+        </header>
+        <div class="db-usage-body">
+            <svg class="db-donut-svg" viewBox="0 0 180 180" role="img" aria-label="User link usage: 24 active, 8 expired, 4 disabled"><circle r="70" cx="90" cy="90" fill="none" stroke="#7c3aed" stroke-width="30" stroke-dasharray="293.22 439.82" stroke-dashoffset="-0.00" transform="rotate(-90 90 90)"/><circle r="70" cx="90" cy="90" fill="none" stroke="#2563eb" stroke-width="30" stroke-dasharray="97.74 439.82" stroke-dashoffset="-293.22" transform="rotate(-90 90 90)"/><circle r="70" cx="90" cy="90" fill="none" stroke="#f59e0b" stroke-width="30" stroke-dasharray="48.87 439.82" stroke-dashoffset="-390.95" transform="rotate(-90 90 90)"/><text x="90" y="88" text-anchor="middle" class="db-donut-num">36</text><text x="90" y="110" text-anchor="middle" class="db-donut-lbl">Total Links</text></svg>
+            <ul class="db-legend">
+                <li><i class="lg-purple"></i><span>Active</span><b>24 (66.7%)</b></li>
+                <li><i class="lg-blue"></i><span>Expired</span><b>8 (22.2%)</b></li>
+                <li><i class="lg-orange"></i><span>Disabled</span><b>4 (11.1%)</b></li>
+            </ul>
+        </div>
+    </article>
+
+    <article class="db-card db-activity">
+        <header class="db-card-head">
+            <h2><span class="db-h-icon db-h-bolt"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Recent Activity</h2>
+        </header>
+        <ul class="db-act-list">
+            <li class="db-act db-act-ok">
+                <span class="db-act-dot"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                <div class="db-act-copy"><strong>Email sent to users</strong><small>Batch email: Mock Test Reminder</small></div>
+                <time>11:05 AM</time>
+            </li>
+            <li class="db-act db-act-blue">
+                <span class="db-act-dot"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M10 12h4M10 16h4"/></svg></span>
+                <div class="db-act-copy"><strong>User link created</strong><small>NEET_Batch2027 link added</small></div>
+                <time>10:24 AM</time>
+            </li>
+            <li class="db-act db-act-purple">
+                <span class="db-act-dot"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                <div class="db-act-copy"><strong>Message template updated</strong><small>Admission template modified</small></div>
+                <time>Yesterday</time>
+            </li>
+            <li class="db-act db-act-purple">
+                <span class="db-act-dot"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                <div class="db-act-copy"><strong>New message received</strong><small>From: student&#64;exemple.com</small></div>
+                <time>Yesterday</time>
+            </li>
+            <li class="db-act db-act-ok">
+                <span class="db-act-dot"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+                <div class="db-act-copy"><strong>User link activated</strong><small>MockTest_Access link enabled</small></div>
+                <time>27 Nov</time>
+            </li>
+            <li class="db-act db-act-ok">
+                <span class="db-act-dot"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></span>
+                <div class="db-act-copy"><strong>Password reset</strong><small>User: muskan735</small></div>
+                <time>27 Nov</time>
+            </li>
+        </ul>
+    </article>
+
+    <article class="db-card db-recent">
+        <header class="db-card-head">
+            <h2><span class="db-h-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>Recent Messages</h2>
+            <a class="db-viewall" asp-controller="AdminMessages" asp-action="Index">View All <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </header>
+        <table class="db-table">
+            <tbody>
+                <tr>
+                    <td class="db-who"><span class="db-av">MA</span><span>Muskan Ali</span></td>
+                    <td><span class="db-tag tag-query">Query</span></td>
+                    <td class="db-subj">Payment not reflecting</td>
+                    <td class="db-prev">I have completed the payment but it is not s...</td>
+                    <td class="db-when">10:15 AM</td>
+                </tr>
+                <tr>
+                    <td class="db-who"><span class="db-av">RV</span><span>Rahul Verma</span></td>
+                    <td><span class="db-tag tag-support">Support</span></td>
+                    <td class="db-subj">Unable to access mock test</td>
+                    <td class="db-prev">The mock test link is not opening. Please help...</td>
+                    <td class="db-when">Yesterday</td>
+                </tr>
+                <tr>
+                    <td class="db-who"><span class="db-av">SR</span><span>Sneha Reddy</span></td>
+                    <td><span class="db-tag tag-request">Request</span></td>
+                    <td class="db-subj">Need extra attempt</td>
+                    <td class="db-prev">Can I get one more attempt for the mock test...</td>
+                    <td class="db-when">27 Nov</td>
+                </tr>
+            </tbody>
+        </table>
+    </article>
 </section>

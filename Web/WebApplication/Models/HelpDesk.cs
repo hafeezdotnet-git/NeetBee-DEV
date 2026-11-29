@@ -81,6 +81,7 @@ public sealed class TicketListView
     public int InProgress { get; init; }
     public int Open { get; init; }
     public string? Message { get; init; }
+    public IReadOnlyList<AdminInboxMessage> AdminMessages { get; init; } = [];
 
     public int PageCount => Math.Max(1, (int)Math.Ceiling(FilteredCount / (double)PageSize));
     public int FirstShown => FilteredCount == 0 ? 0 : (Page - 1) * PageSize + 1;

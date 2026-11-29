@@ -13,6 +13,8 @@ public interface IHelpDeskTicketStore
     string AttachmentPath(string storedName);
     Task<HelpDeskTicket?> AddReplyAsync(Guid id, string userName, HelpDeskReply reply, CancellationToken cancellationToken = default);
     Task<bool> DeleteAsync(Guid id, string userName, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<HelpDeskTicket>> AllAsync(CancellationToken cancellationToken = default);
+    Task<HelpDeskTicket?> SetStatusAsync(Guid id, string status, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -106,6 +108,41 @@ public sealed class HelpDeskTicketStore : IHelpDeskTicketStore
             tickets[index] = updated;
             await WriteAllAsync(tickets, cancellationToken);
             return updated;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>Changes a ticket's status (Open, In Progress, Closed). Used by the admin Messages page.</summary>
+    public async Task<HelpDeskTicket?> SetStatusAsync(Guid id, string status, CancellationToken cancellationToken = default)
+    {
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            var tickets = await ReadAllAsync(cancellationToken);
+            var index = tickets.FindIndex(t => t.Id == id);
+            if (index < 0) return null;
+
+            tickets[index] = tickets[index] with { Status = status };
+            await WriteAllAsync(tickets, cancellationToken);
+            return tickets[index];
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>Every student's tickets, newest activity first. Used by the admin Messages page.</summary>
+    public async Task<IReadOnlyList<HelpDeskTicket>> AllAsync(CancellationToken cancellationToken = default)
+    {
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            var tickets = await ReadAllAsync(cancellationToken);
+            return tickets.OrderByDescending(t => t.LastUpdatedUtc).ToList();
         }
         finally
         {

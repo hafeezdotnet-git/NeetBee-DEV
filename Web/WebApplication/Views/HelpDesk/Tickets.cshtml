@@ -5,7 +5,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-tickets.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-tickets.css?v=7">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
@@ -35,6 +35,23 @@
             <span aria-hidden="true">+</span> Raise a Ticket
         </a>
     </section>
+
+    @if (Model.AdminMessages.Count > 0)
+    {
+        <section class="tk-admin-msgs" aria-label="Messages from NEETBee">
+            <h2>Messages from NEETBee</h2>
+            @foreach (var m in Model.AdminMessages)
+            {
+                <article class="tk-admin-msg">
+                    <header>
+                        <strong>@m.Subject</strong>
+                        <time>@m.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</time>
+                    </header>
+                    <p>@m.Body</p>
+                </article>
+            }
+        </section>
+    }
 
     @if (Model.Message is not null)
     {
@@ -139,9 +156,9 @@
                         @foreach (var t in Model.Items)
                         {
                             <tr>
-                                <td><a class="tk-id" asp-action="Details" asp-route-id="@t.Id">@t.Code</a></td>
-                                <td class="tk-subject"><b>@t.Subject</b><small>@t.Description</small></td>
-                                <td>
+                                <td data-label="Ticket"><a class="tk-id" asp-action="Details" asp-route-id="@t.Id">@t.Code</a></td>
+                                <td data-label="Subject" class="tk-subject"><b>@t.Subject</b><small>@t.Description</small></td>
+                                <td data-label="Category">
                                     <span class="tk-cat">
                                         @switch (t.Category)
                                         {
@@ -167,8 +184,8 @@
                                         <span>@t.Category</span>
                                     </span>
                                 </td>
-                                <td><span class="tk-pill tk-prio-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
-                                <td>
+                                <td data-label="Priority"><span class="tk-pill tk-prio-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
+                                <td data-label="Status">
                                     <span class="tk-pill tk-status-@t.Status.ToLowerInvariant().Replace(" ", "-")">
                                         @if (t.Status == "Open")
                                         {
@@ -185,9 +202,9 @@
                                         @t.Status
                                     </span>
                                 </td>
-                                <td>@t.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
-                                <td>@t.LastUpdatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
-                                <td class="tk-actions">
+                                <td data-label="Raised On">@t.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                <td data-label="Last update">@t.LastUpdatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                <td data-label="Actions" class="tk-actions">
                                     <a class="tk-act" asp-action="Details" asp-route-id="@t.Id" title="View ticket" aria-label="View ticket">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </a>

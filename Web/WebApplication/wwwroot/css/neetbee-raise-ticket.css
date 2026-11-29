@@ -103,3 +103,24 @@
 
 /* Bee image sits before the title text */
 .rt-hero .rt-mascot { justify-self: start; }
+
+/* Phones: Raise Ticket fits the screen */
+@media (max-width: 760px) {
+    .rt-page, .rt-layout, .rt-side, .rt-form, .rt-row { min-width: 0; }
+    .rt-hero { padding: 18px; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    .rt-hero-icon { width: 64px; height: 64px; border-radius: 16px; }
+    .rt-hero-icon svg { width: 36px; height: 36px; }
+    .rt-hero-copy h1 { font-size: 26px; }
+    .rt-hero-copy p, .rt-points { font-size: 15px; }
+    .rt-hero .rt-mascot { height: 92px; max-width: 110px; }
+    .rt-view { width: 100%; height: 50px; padding: 0 16px; box-sizing: border-box; justify-content: center; font-size: 16px; }
+    .rt-card { padding: 18px 16px; border-radius: 16px; }
+    .rt-card-head h2 { font-size: 22px; }
+    .rt-input { height: 52px; padding: 0 14px; min-width: 0; }
+    .rt-input input, .rt-input select { min-width: 0; width: 100%; }
+    .rt-levels-list { gap: 6px 12px; }
+    .rt-drop { flex-direction: column; gap: 10px; text-align: center; }
+    .rt-actions { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+    .rt-btn, .rt-btn-submit { width: 100%; min-width: 0; height: 52px; font-size: 16px; }
+    .rt-help-item { grid-template-columns: 32px minmax(0, 1fr) 16px; gap: 12px; }
+}

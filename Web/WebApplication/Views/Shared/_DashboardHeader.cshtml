@@ -61,15 +61,40 @@
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
 
-        <span class="nb-profile" tabindex="0">
-            <span class="nb-avatar"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/user.svg')" aria-hidden="true"></span></span>
-            <span class="nb-profile-name">Hi, @User.Identity?.Name</span>
-        </span>
-
-        <a class="nb-icon-btn nb-settings-btn@(page == "Study/Settings" ? " active" : "")" asp-controller="Study" asp-action="Settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.1.62a2 2 0 0 1-1.02 1.4l-.54.31a2 2 0 0 1-1.73.1l-.58-.25a2 2 0 0 0-2.45.73l-.22.38a2 2 0 0 0 .45 2.52l.48.4a2 2 0 0 1 .68 1.48v.62a2 2 0 0 1-.68 1.48l-.48.4a2 2 0 0 0-.45 2.52l.22.38a2 2 0 0 0 2.45.73l.58-.25a2 2 0 0 1 1.73.1l.54.31a2 2 0 0 1 1.02 1.4l.1.62a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.1-.62a2 2 0 0 1 1.02-1.4l.54-.31a2 2 0 0 1 1.73-.1l.58.25a2 2 0 0 0 2.45-.73l.22-.38a2 2 0 0 0-.45-2.52l-.48-.4a2 2 0 0 1-.68-1.48v-.62a2 2 0 0 1 .68-1.48l.48-.4a2 2 0 0 0 .45-2.52l-.22-.38a2 2 0 0 0-2.45-.73l-.58.25a2 2 0 0 1-1.73-.1l-.54-.31a2 2 0 0 1-1.02-1.4l-.1-.62a2 2 0 0 0-2-1.72Z"/><circle cx="12" cy="12" r="3"/></svg></a>
-
-        <form class="nb-logout-form" asp-controller="Account" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
-            <button class="nb-logout" type="submit"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/logout.svg')" aria-hidden="true"></span>Log out</button>
-        </form>
+        <details class="nb-profile-menu">
+            <summary class="nb-profile" aria-label="Account menu for @User.Identity?.Name">
+                <span class="nb-avatar"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/user.svg')" aria-hidden="true"></span></span>
+                <span class="nb-profile-name">@User.Identity?.Name</span>
+                <svg class="nb-profile-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="nb-popover nb-profile-list">
+                <a class="nb-profile-item" asp-controller="Account" asp-action="ChangePassword">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
+                    Change Password
+                </a>
+                <a class="nb-profile-item" asp-controller="Study" asp-action="Settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+                    Settings
+                </a>
+                <form class="nb-logout-form" asp-controller="Account" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
+                    <button type="submit" class="nb-profile-item nb-profile-danger">
+                        <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/logout.svg')" aria-hidden="true"></span>
+                        Log out
+                    </button>
+                </form>
+            </div>
+        </details>
+        <script>
+            (function () {
+                var menu = document.querySelector('.nb-profile-menu');
+                if (!menu) return;
+                document.addEventListener('click', function (event) {
+                    if (menu.open && !menu.contains(event.target)) menu.open = false;
+                });
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape') menu.open = false;
+                });
+            })();
+        </script>
     </div>
 </header>

@@ -70,6 +70,9 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         await SignInAsync(me.Value, signIn.Value);
         logger.LogInformation("Login completed for user {UserName}", me.Value.UserName);
 
+        if (signIn.Value.MustChangePassword)
+            return RedirectToAction(nameof(ForceChangePassword));
+
         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             return Redirect(model.ReturnUrl);
 
@@ -351,6 +354,10 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
     private async Task RefreshCaptchaAsync(LoginViewModel model, CancellationToken ct)
     {
         var captcha = await NewCaptchaAsync(ct);
+        // Posted values win over model values in the form, so drop them. Otherwise the hidden CaptchaId
+        // stays on the old, already used challenge and the new image can never be accepted.
+        ModelState.Remove(nameof(model.CaptchaId));
+        ModelState.Remove(nameof(model.CaptchaAnswer));
         model.CaptchaId = captcha?.Id ?? string.Empty;
         model.CaptchaImage = captcha?.Image ?? string.Empty;
         model.CaptchaAnswer = string.Empty;
@@ -359,6 +366,10 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
     private async Task RefreshCaptchaAsync(EmailCodeViewModel model, CancellationToken ct)
     {
         var captcha = await NewCaptchaAsync(ct);
+        // Posted values win over model values in the form, so drop them. Otherwise the hidden CaptchaId
+        // stays on the old, already used challenge and the new image can never be accepted.
+        ModelState.Remove(nameof(model.CaptchaId));
+        ModelState.Remove(nameof(model.CaptchaAnswer));
         model.CaptchaId = captcha?.Id ?? string.Empty;
         model.CaptchaImage = captcha?.Image ?? string.Empty;
         model.CaptchaAnswer = string.Empty;
@@ -377,16 +388,100 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
     /// Writes the signed-in user's identity and tokens into the "neetbee.session" cookie.
     /// The access token and refresh token are stored in the cookie, not logged.
     /// </summary>
+    /// <summary>Change Password for a signed-in member, from the profile menu.</summary>
+    [HttpGet]
+    [Authorize]
+    public IActionResult ChangePassword()
+    {
+        logger.LogInformation("GET Account/ChangePassword requested");
+        return View(new ChangePasswordViewModel());
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var accessToken = await HttpContext.GetTokenAsync("access_token");
+        if (string.IsNullOrEmpty(accessToken))
+        {
+            ModelState.AddModelError(string.Empty, "Your session has expired. Please sign in again.");
+            return View(model);
+        }
+
+        var changed = await gateway.ChangePasswordAsync(accessToken, model.CurrentPassword, model.NewPassword, ct);
+        if (!changed.Ok || changed.Value is null)
+        {
+            ModelState.AddModelError(string.Empty, changed.Error ?? "Password not changed. Please try again.");
+            return View(model);
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var userName = User.Identity?.Name ?? string.Empty;
+        await SignInAsync(new CurrentUser(userId, userName), changed.Value);
+        logger.LogInformation("Password changed by user {UserName}", userName);
+
+        TempData["Toast"] = "Your password has been changed.";
+        return RedirectToAction("Index", "Dashboard");
+    }
+
+    /// <summary>Shown after an admin reset. The user picks a new password before using the app.</summary>
+    [HttpGet]
+    [Authorize]
+    public IActionResult ForceChangePassword()
+    {
+        logger.LogInformation("GET Account/ForceChangePassword requested");
+        return View(new ChangePasswordViewModel());
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForceChangePassword(ChangePasswordViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var accessToken = await HttpContext.GetTokenAsync("access_token");
+        if (string.IsNullOrEmpty(accessToken))
+        {
+            ModelState.AddModelError(string.Empty, "Your session has expired. Please sign in again.");
+            return View(model);
+        }
+
+        var changed = await gateway.ChangePasswordAsync(accessToken, model.CurrentPassword, model.NewPassword, ct);
+        if (!changed.Ok || changed.Value is null)
+        {
+            ModelState.AddModelError(string.Empty, changed.Error ?? "Password not changed. Please try again.");
+            return View(model);
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var userName = User.Identity?.Name ?? string.Empty;
+        await SignInAsync(new CurrentUser(userId, userName), changed.Value);
+        logger.LogInformation("Forced password change completed for user {UserName}", userName);
+
+        TempData["Toast"] = "Your password has been changed.";
+        return RedirectToAction("Index", "Dashboard");
+    }
+
     private async Task SignInAsync(CurrentUser user, TokenResponse tokens)
     {
         logger.LogDebug("Writing session cookie for UserId {UserId}", user.Id);
 
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id),
+            new(ClaimTypes.Name, user.UserName)
+        };
+        if (tokens.MustChangePassword)
+            claims.Add(new Claim(iTutor.Web.Filters.ForcePasswordChangeFilter.ClaimType, "true"));
+
         var identity = new ClaimsIdentity(
-            new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Name, user.UserName)
-            },
+            claims,
             CookieAuthenticationDefaults.AuthenticationScheme,
             ClaimTypes.Name,
             ClaimTypes.Role);

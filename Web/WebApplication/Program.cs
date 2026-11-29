@@ -38,7 +38,7 @@ var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
 var googleEnabled = !string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.Filters.Add<iTutor.Web.Filters.ForcePasswordChangeFilter>());
 
 // Lets the gateway handler below read the current request's correlation ID.
 builder.Services.AddHttpContextAccessor();
@@ -54,6 +54,8 @@ builder.Services.AddScoped<IUserPlanService, UserPlanService>();
 
 // Helpdesk tickets for students, kept as JSON with screenshots under App_Data/helpdesk.
 builder.Services.AddSingleton<IHelpDeskTicketStore, HelpDeskTicketStore>();
+builder.Services.AddScoped<iTutor.Web.Services.AdminMessageStore>();
+builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();
 
 // Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
 builder.Services.AddHttpClient<TutorialClient>(client =>

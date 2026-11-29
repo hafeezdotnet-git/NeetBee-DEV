@@ -1,0 +1,225 @@
+@model AdminMessagesViewModel
+@{
+    ViewData["Title"] = "Messages";
+    Layout = "_AdminLayout";
+    var avatarColors = new[] { "#7c3aed", "#f97316", "#16a34a", "#2563eb", "#db2777" };
+    var first = Model.FilteredCount == 0 ? 0 : (Model.Page - 1) * 5 + 1;
+    var last = Math.Min(Model.Page * 5, Model.FilteredCount);
+    var windowEnd = Math.Min(Model.TotalPages, Math.Max(1, Model.Page - 2) + 4);
+    var windowStart = Math.Max(1, windowEnd - 4);
+}
+
+<section class="am-banner">
+    <span class="am-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="34" height="34"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    </span>
+    <div>
+        <h1>Messages</h1>
+        <p>Messages from users. Open a message to reply or change its status.</p>
+    </div>
+    <svg class="am-banner-art" viewBox="0 0 200 120" width="200" height="120" aria-hidden="true">
+        <path d="M30 50 L100 86 L170 50 L170 104 L30 104 Z" fill="#60a5fa"/>
+        <rect x="58" y="18" width="84" height="58" rx="6" fill="#ffffff"/>
+        <path d="M58 26 L100 56 L142 26" fill="none" stroke="#a78bfa" stroke-width="4"/>
+        <circle cx="168" cy="22" r="12" fill="#ef4444"/>
+        <text x="168" y="27" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text>
+    </svg>
+</section>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="rp-error" role="alert">@Model.Error</p>
+}
+@if (!string.IsNullOrEmpty(Model.Notice))
+{
+    <p class="am-notice" role="status">@Model.Notice</p>
+}
+
+@await Html.PartialAsync("_MessageTabs")
+
+<section class="am-stats" aria-label="Message totals">
+    <div class="am-stat am-stat-total">
+        <span class="am-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></span>
+        <div><span>Total Messages</span><strong>@Model.TotalTicketCount.ToString("N0")</strong></div>
+    </div>
+    <div class="am-stat am-stat-open">
+        <span class="am-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+        <div><span>Open</span><strong>@Model.OpenCount.ToString("N0")</strong></div>
+    </div>
+    <div class="am-stat am-stat-progress">
+        <span class="am-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <div><span>In Progress</span><strong>@Model.InProgressCount.ToString("N0")</strong></div>
+    </div>
+    <div class="am-stat am-stat-closed">
+        <span class="am-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>
+        <div><span>Closed</span><strong>@Model.ClosedCount.ToString("N0")</strong></div>
+    </div>
+</section>
+
+<form method="get" asp-controller="AdminMessages" asp-action="Index" class="am-filter-bar">
+    <div class="am-field am-search-field">
+        <label for="am-q" class="sr-only">Search</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="am-q" type="text" name="q" value="@Model.Query" placeholder="Search by Ticket ID, subject, username, email or mobile number..." />
+    </div>
+    <div class="am-field">
+        <label for="am-category">Category</label>
+        <select id="am-category" name="category">
+            <option value="">All Categories</option>
+            @foreach (var c in HelpDeskOptions.Categories)
+            {
+                <option value="@c" selected="@(c == Model.Category ? "selected" : null)">@c</option>
+            }
+        </select>
+    </div>
+    <div class="am-field">
+        <label for="am-status">Status</label>
+        <select id="am-status" name="status">
+            <option value="">All Statuses</option>
+            @foreach (var s in AdminMessagesViewModel.TicketStatuses)
+            {
+                <option value="@s" selected="@(s == Model.Status ? "selected" : null)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="am-field">
+        <label for="am-range">Date Range</label>
+        <select id="am-range" name="range">
+            <option value="" selected="@(string.IsNullOrEmpty(Model.Range) ? "selected" : null)">All Time</option>
+            <option value="today" selected="@(Model.Range == "today" ? "selected" : null)">Today</option>
+            <option value="7d" selected="@(Model.Range == "7d" ? "selected" : null)">Last 7 days</option>
+            <option value="30d" selected="@(Model.Range == "30d" ? "selected" : null)">Last 30 days</option>
+        </select>
+    </div>
+    <button type="submit" class="am-btn am-btn-primary">Search</button>
+    <a class="am-clear" asp-controller="AdminMessages" asp-action="Index">Clear</a>
+</form>
+
+<form id="am-bulk" asp-controller="AdminMessages" asp-action="DeleteSelected" method="post" hidden
+      data-confirm="The selected messages will be removed from the inbox and the student's Helpdesk."
+      data-confirm-title="Delete the selected messages?" data-confirm-ok="Yes, delete" data-confirm-cancel="Cancel"></form>
+
+<section class="am-inbox">
+    <div class="am-inbox-head">
+        <h2><span class="am-bar" aria-hidden="true"></span>Inbox (@Model.FilteredCount)</h2>
+        <div class="am-inbox-actions">
+            <a class="am-btn" href="@Url.Action("Index", "AdminMessages", new { q = Model.Query, status = Model.Status, category = Model.Category, range = Model.Range })">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+                Refresh
+            </a>
+            <a class="am-btn" href="@Url.Action("Export", "AdminMessages", new { q = Model.Query, status = Model.Status, category = Model.Category, range = Model.Range })">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+                Export
+            </a>
+            <button type="submit" form="am-bulk" class="am-btn am-btn-danger">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                Delete Selected
+            </button>
+        </div>
+    </div>
+
+    @if (Model.Tickets.Count == 0)
+    {
+        <p class="am-muted">@(Model.TotalTicketCount == 0 ? "No messages from users yet." : "No messages match your search.")</p>
+    }
+    else
+    {
+        <div class="rp-table-wrap">
+            <table class="am-table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="am-select-all" aria-label="Select all messages on this page" /></th>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>From (User)</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Last updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var t in Model.Tickets)
+                {
+                    Model.UsersByName.TryGetValue(t.UserName, out var match);
+                    var color = avatarColors[Math.Abs(t.UserName.GetHashCode()) % avatarColors.Length];
+                    var pillClass = t.Status == "Open" ? "am-pill-open" : t.Status == "In Progress" ? "am-pill-progress" : "am-pill-closed";
+                    var threadUrl = Url.Action("Thread", "AdminMessages", new { id = t.Id });
+
+                    <tr>
+                        <td><input type="checkbox" name="ids" value="@t.Id" form="am-bulk" aria-label="Select @t.Code" /></td>
+                        <td><span class="am-id">@t.Code</span></td>
+                        <td class="am-subject">@t.Subject</td>
+                        <td>
+                            <div class="am-user">
+                                <span class="am-avatar" style="background:@color" aria-hidden="true">@(t.UserName.Length > 0 ? char.ToUpperInvariant(t.UserName[0]) : '?')</span>
+                                <div>
+                                    <strong>@t.UserName</strong>
+                                    <small>@(match?.Email ?? "")</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="am-cat">@t.Category</span></td>
+                        <td><span class="am-pill @pillClass">@t.Status</span></td>
+                        <td>@t.LastUpdatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                        <td class="am-row-actions">
+                            <a class="am-act" href="@threadUrl" title="View Ticket" aria-label="View @t.Code">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </a>
+                            <a class="am-act" href="@threadUrl#am-reply" title="Reply" aria-label="Reply to @t.Code">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>
+                            </a>
+                            <details class="am-more">
+                                <summary class="am-act" title="More actions" aria-label="More actions for @t.Code">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="18" height="18"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                                </summary>
+                                <div class="am-menu">
+                                    <a href="@threadUrl">View Ticket</a>
+                                    <a href="@threadUrl#am-reply">Reply</a>
+                                    <a href="@threadUrl#am-status">Change Status</a>
+                                    <form asp-controller="AdminMessages" asp-action="Delete" method="post"
+                                          data-confirm="This message will be removed from the inbox and the student's Helpdesk."
+                                          data-confirm-title="Delete this message?" data-confirm-ok="Yes, delete" data-confirm-cancel="Cancel">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button type="submit" class="am-menu-danger">Delete Ticket</button>
+                                    </form>
+                                </div>
+                            </details>
+                            <form asp-controller="AdminMessages" asp-action="Delete" method="post" class="am-inline"
+                                  data-confirm="This message will be removed from the inbox and the student's Helpdesk."
+                                  data-confirm-title="Delete this message?" data-confirm-ok="Yes, delete" data-confirm-cancel="Cancel">
+                                <input type="hidden" name="id" value="@t.Id" />
+                                <button type="submit" class="am-act am-act-danger" title="Delete" aria-label="Delete @t.Code">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="am-pager">
+            <span>Showing @first – @last of @Model.FilteredCount messages</span>
+            <nav class="am-pages" aria-label="Pages">
+                <a class="am-page @(Model.Page <= 1 ? "disabled" : null)" href="@Url.Action("Index", "AdminMessages", new { page = Model.Page - 1, q = Model.Query, status = Model.Status, category = Model.Category, range = Model.Range })" aria-label="Previous page">&lsaquo;</a>
+                @for (var p = windowStart; p <= windowEnd; p++)
+                {
+                    <a class="am-page @(p == Model.Page ? "active" : null)" href="@Url.Action("Index", "AdminMessages", new { page = p, q = Model.Query, status = Model.Status, category = Model.Category, range = Model.Range })">@p</a>
+                }
+                <a class="am-page @(Model.Page >= Model.TotalPages ? "disabled" : null)" href="@Url.Action("Index", "AdminMessages", new { page = Model.Page + 1, q = Model.Query, status = Model.Status, category = Model.Category, range = Model.Range })" aria-label="Next page">&rsaquo;</a>
+            </nav>
+        </div>
+    }
+</section>
+
+<script>
+    (function () {
+        var all = document.getElementById('am-select-all');
+        if (!all) return;
+        all.addEventListener('change', function () {
+            document.querySelectorAll('input[name="ids"]').forEach(function (box) { box.checked = all.checked; });
+        });
+    })();
+</script>

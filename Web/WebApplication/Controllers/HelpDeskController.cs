@@ -25,10 +25,13 @@ public sealed class HelpDeskController(ILogger<HelpDeskController> logger, IHelp
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Tickets(string? q = null, string? status = null, string? priority = null,
-        string? period = null, int page = 1, CancellationToken cancellationToken = default)
+        string? period = null, int page = 1, CancellationToken cancellationToken = default, [FromServices] AdminMessageStore? adminMessages = null)
     {
         logger.LogInformation("GET HelpDesk/Tickets requested by {UserName}", UserKey);
         var all = await store.ForUserAsync(UserKey, cancellationToken);
+        IReadOnlyList<AdminInboxMessage> fromAdmin = adminMessages is null
+            ? Array.Empty<AdminInboxMessage>()
+            : await adminMessages.ForUserAsync(UserKey, 20, cancellationToken);
         var filtered = ApplyFilters(all, q, status, priority, period);
         var pageCount = Math.Max(1, (int)Math.Ceiling(filtered.Count / (double)TicketsPageSize));
         var current = Math.Clamp(page, 1, pageCount);
@@ -36,6 +39,7 @@ public sealed class HelpDeskController(ILogger<HelpDeskController> logger, IHelp
         return View(new TicketListView
         {
             Items = filtered.Skip((current - 1) * TicketsPageSize).Take(TicketsPageSize).ToList(),
+            AdminMessages = fromAdmin,
             FilteredCount = filtered.Count,
             Page = current,
             PageSize = TicketsPageSize,

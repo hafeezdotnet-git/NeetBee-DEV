@@ -89,3 +89,61 @@
 .tk-pg { border-color: #c4cad8; color: #1f2937; }
 .tk-pg.is-disabled { opacity: .7; border-color: #d5dbe7; color: #6b7280; }
 .tk-pg:hover { border-color: #6d28d9; color: #6d28d9; }
+
+/* Messages sent by admin, shown above the tickets */
+.tk-admin-msgs { margin: 0 0 18px; }
+.tk-admin-msgs h2 { margin: 0 0 10px; font-size: 18px; font-weight: 900; color: #14123d; }
+.tk-admin-msg { margin-bottom: 10px; padding: 14px 18px; border-radius: 14px; background: #fff; border: 1px solid #e4e0f7; box-shadow: 0 6px 16px rgba(40, 50, 120, .06); }
+.tk-admin-msg header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: #14123d; }
+.tk-admin-msg time { font-size: 13px; color: #5b6385; }
+.tk-admin-msg p { margin: 8px 0 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: #2b2a55; }
+
+/* ---------- Phones: Helpdesk stacks into readable cards ---------- */
+@media (max-width: 760px) {
+    .tk-page { gap: 16px; }
+    .tk-hero { padding: 18px; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    .tk-hero-icon { width: 64px; height: 64px; border-radius: 16px; }
+    .tk-hero-icon svg { width: 36px; height: 36px; }
+    .tk-hero h1 { font-size: 26px; }
+    .tk-hero-copy p { font-size: 15px; }
+    .tk-points { font-size: 15px; }
+    .tk-hero .tk-mascot { height: 92px; max-width: 110px; }
+    .tk-raise { width: 100%; height: 50px; padding: 0 16px; box-sizing: border-box; justify-content: center; font-size: 16px; }
+
+    .tk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tk-stat { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+    .tk-stat-ico { width: 48px; height: 48px; border-radius: 14px; }
+    .tk-stat-ico svg { width: 24px; height: 24px; }
+    .tk-stat > div > span { font-size: 14px; }
+    .tk-stat b { font-size: 26px; }
+
+    .tk-filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tk-search, .tk-select { height: 50px; padding: 0 14px; }
+    .tk-go { height: 50px; width: 100%; }
+
+    .tk-card { padding: 10px; }
+    .tk-table-wrap { overflow: visible; }
+    .tk-table thead { display: none; }
+    .tk-table, .tk-table tbody { display: block; width: 100%; }
+    .tk-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; margin-bottom: 12px; padding: 14px; border: 1px solid #eceef5; border-radius: 16px; }
+    .tk-table td { display: block; min-width: 0; padding: 0; border: 0; white-space: normal; font-size: 15px; }
+    .tk-table td::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #6b7280; }
+    .tk-table td.tk-subject, .tk-table td.tk-actions { grid-column: 1 / -1; }
+    .tk-subject b { font-size: 16px; overflow-wrap: anywhere; }
+    .tk-subject small { max-width: none; white-space: normal; overflow-wrap: anywhere; }
+    .tk-actions { flex-wrap: wrap; }
+
+    .tk-footer { justify-content: center; font-size: 15px; }
+    .tk-pg { min-width: 38px; height: 38px; }
+}
+
+/* Tablet and narrow desktop: keep the list inside the content column */
+.tk-page { grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; }
+.tk-page > * { min-width: 0; }
+.tk-card { min-width: 0; }
+.tk-table-wrap { max-width: 100%; }
+@media (min-width: 761px) and (max-width: 1280px) {
+    .tk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tk-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tk-filters .tk-search { grid-column: 1 / -1; }
+}
