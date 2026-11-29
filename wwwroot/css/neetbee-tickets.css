@@ -1,0 +1,91 @@
+/* Helpdesk tickets list: layout follows the approved design */
+.tk-page { display: grid; gap: 22px; color: #1f2344; }
+
+.tk-hero { display: grid; grid-template-columns: auto auto 1fr auto auto; align-items: center; gap: 28px; padding: 22px 34px; border-radius: 22px; color: #fff; background: linear-gradient(90deg, #4b1fc9 0%, #6d2fe0 50%, #9040f2 100%); box-shadow: 0 16px 36px rgba(91, 33, 214, .25); }
+.tk-hero-icon { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 20px; background: rgba(255, 255, 255, .16); }
+.tk-hero-icon svg { width: 52px; height: 52px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tk-hero h1 { margin: 0; font-size: 40px; font-weight: 900; line-height: 1.1; }
+.tk-hero-copy p { margin: 8px 0 0; font-size: 18px; font-weight: 600; opacity: .95; }
+.tk-hero .tk-mascot { width: auto; height: 130px; max-width: 150px; object-fit: contain; }
+.tk-points { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 18px; font-weight: 700; }
+.tk-points li { display: flex; align-items: center; gap: 12px; }
+.tk-tick { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #22c55e; }
+.tk-tick svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.tk-raise { display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 28px; border-radius: 14px; background: #fff; color: #5b21b6; font-size: 18px; font-weight: 800; text-decoration: none; white-space: nowrap; box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.tk-raise span { font-size: 24px; line-height: 1; }
+
+.tk-alert { padding: 14px 18px; border-radius: 14px; background: #dcfce7; color: #166534; font-weight: 700; }
+
+.tk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.tk-stat { display: flex; align-items: center; gap: 22px; padding: 22px 26px; border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(40, 30, 90, .06); }
+.tk-stat-ico { display: grid; place-items: center; width: 76px; height: 76px; flex: none; border-radius: 18px; }
+.tk-stat-ico svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-tone-purple { background: #efe7ff; color: #7c3aed; }
+.tk-tone-green { background: #dcfce7; color: #16a34a; }
+.tk-tone-blue { background: #dbeafe; color: #2563eb; }
+.tk-tone-orange { background: #ffedd5; color: #f59e0b; }
+.tk-stat > div > span { display: block; font-size: 18px; font-weight: 700; color: #374151; }
+.tk-stat b { display: block; margin-top: 4px; font-size: 42px; font-weight: 900; line-height: 1; }
+
+.tk-filters { display: grid; grid-template-columns: minmax(0, 3.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .9fr); gap: 22px; }
+.tk-search, .tk-select { display: flex; align-items: center; gap: 14px; height: 58px; padding: 0 22px; border: 1.5px solid #dcd6f7; border-radius: 14px; background: #fff; box-sizing: border-box; }
+.tk-search svg, .tk-select > svg:first-child { width: 22px; height: 22px; flex: none; fill: none; stroke: #1f2344; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: #1f2344; font: inherit; font-size: 17px; font-weight: 600; }
+.tk-search input::placeholder { color: #6b7280; font-weight: 500; }
+.tk-select select { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; appearance: none; -webkit-appearance: none; color: #1f2344; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.tk-chev { width: 20px; height: 20px; flex: none; fill: none; stroke: #1f2344; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-search:focus-within, .tk-select:focus-within { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, .15); }
+.tk-go { height: 58px; padding: 0 22px; border: 0; border-radius: 14px; background: #7c3aed; color: #fff; font: inherit; font-weight: 800; }
+
+.tk-card { padding: 22px 22px 18px; border-radius: 20px; background: #fff; box-shadow: 0 8px 26px rgba(40, 30, 90, .07); }
+.tk-table-wrap { overflow-x: auto; }
+.tk-table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.tk-table thead th { height: 52px; padding: 0 18px; background: #f1ebff; font-size: 17px; font-weight: 800; text-align: left; color: #1f2344; white-space: nowrap; }
+.tk-table thead th:first-child { border-radius: 12px 0 0 12px; }
+.tk-table thead th:last-child { border-radius: 0 12px 12px 0; }
+.tk-table td { padding: 18px; border-bottom: 1px solid #eceef5; vertical-align: middle; font-weight: 600; white-space: nowrap; }
+.tk-table tbody tr:last-child td { border-bottom: 0; }
+.tk-id { color: #7c3aed; font-size: 17px; font-weight: 800; text-decoration: none; }
+.tk-id:hover { text-decoration: underline; }
+.tk-subject b { display: block; font-size: 18px; font-weight: 800; }
+.tk-subject small { display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; font-size: 15px; font-weight: 500; color: #4b5563; }
+.tk-cat { display: inline-flex; align-items: center; gap: 10px; }
+.tk-cat svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #7c3aed; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 800; }
+.tk-pill svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.tk-prio-normal { background: #fef3c7; color: #b45309; }
+.tk-prio-high { background: #fee2e2; color: #dc2626; }
+.tk-prio-low { background: #dcfce7; color: #15803d; }
+.tk-status-open { background: #dbeafe; color: #2563eb; }
+.tk-status-in-progress { background: #ede9fe; color: #7c3aed; }
+.tk-status-resolved { background: #dcfce7; color: #16a34a; }
+.tk-actions { display: flex; align-items: center; gap: 10px; }
+.tk-inline { display: inline; margin: 0; }
+.tk-act { display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1.5px solid #ddd6fe; border-radius: 12px; background: #f5f0ff; color: #7c3aed; cursor: pointer; text-decoration: none; font: inherit; }
+.tk-act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-act:hover { background: #ede9fe; }
+.tk-act-delete { border-color: #fecaca; background: #fff1f2; color: #ef4444; }
+.tk-act-delete:hover { background: #fee2e2; }
+
+.tk-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 18px 4px 4px; font-size: 17px; font-weight: 600; color: #1f2344; }
+.tk-pager { display: flex; align-items: center; gap: 10px; }
+.tk-pg { display: inline-grid; place-items: center; min-width: 42px; height: 42px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; color: #374151; font-size: 17px; font-weight: 700; text-decoration: none; }
+.tk-pg.is-active { border-color: transparent; background: #6d28d9; color: #fff; }
+.tk-pg.is-disabled { opacity: .4; pointer-events: none; }
+.tk-empty { padding: 40px 20px; text-align: center; font-size: 17px; font-weight: 600; color: #4b5563; }
+.tk-empty a { font-weight: 800; color: #6d28d9; }
+
+@media (max-width: 1200px) {
+    .tk-hero { grid-template-columns: 1fr; justify-items: start; }
+    .tk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tk-filters { grid-template-columns: 1fr 1fr; }
+}
+
+/* Bee image sits before the title text */
+.tk-hero .tk-mascot { justify-self: start; }
+
+/* Pager arrows: clearer borders and icons, disabled ones still readable */
+.tk-pg { border-color: #c4cad8; color: #1f2937; }
+.tk-pg.is-disabled { opacity: .7; border-color: #d5dbe7; color: #6b7280; }
+.tk-pg:hover { border-color: #6d28d9; color: #6d28d9; }

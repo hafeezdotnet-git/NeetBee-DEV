@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <link rel="stylesheet" href="/css/neetbee-admin.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body@(ViewData["FullPage"] is true ? " ad-full" : string.Empty)">
+    @if (ViewData["FullPage"] is not true)
+    {
+    <header class="ad-top">
+        <a class="ad-brand" asp-controller="Admin" asp-action="Dashboard">
+            <img src="/img/neetbee-logo.png" alt="NEET BEE" width="120" height="62">
+            <span>Admin</span>
+        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <form class="ad-logout" asp-controller="AdminAccount" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
+                <button type="submit">Log out</button>
+            </form>
+        }
+    </header>
+    }
+    <main class="@(ViewData["FullPage"] is true ? "ad-full-main" : "ad-main")">
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="/js/confirm-dialog.js?v=1"></script>
+</body>
+</html>

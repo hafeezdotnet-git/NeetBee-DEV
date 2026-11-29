@@ -1,0 +1,230 @@
+@model iTutor.Web.Models.HelpDeskTicket
+@{
+    ViewData["Title"] = "View Ticket";
+    Layout = "_DashboardLayout";
+    var replies = Model.AllReplies;
+    var messageCount = replies.Count + 1;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-view-ticket.css?v=3">
+}
+
+@section Scripts {
+    <script src="/js/helpdesk.js?v=5"></script>
+}
+
+<div class="vt-page">
+    <section class="vt-hero">
+        <div class="vt-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M21 19c0 1.5-2 2-5 2h-2"/></svg>
+        </div>
+        <img class="vt-mascot" src="/img/neetbee-bee.png" alt="" aria-hidden="true">
+        <div class="vt-hero-copy">
+            <h1>View Ticket &ndash; @Model.Code</h1>
+            <p>@Model.Subject</p>
+        </div>
+        <ul class="vt-points">
+            <li><span class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Track ticket updates</li>
+            <li><span class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Reply to the support team</li>
+            <li><span class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Get a quick resolution</li>
+        </ul>
+        <a class="vt-back" asp-controller="HelpDesk" asp-action="Tickets">
+            <span aria-hidden="true">&larr;</span> Back to Tickets
+        </a>
+    </section>
+
+    @if (TempData["HelpDeskMessage"] is string message)
+    {
+        <div class="vt-alert vt-alert-ok" role="status">@message</div>
+    }
+    @if (TempData["HelpDeskError"] is string error)
+    {
+        <div class="vt-alert vt-alert-error" role="alert">@error</div>
+    }
+
+    <section class="vt-info">
+        <div class="vt-info-main">
+            <h2>@Model.Subject</h2>
+            <p>@Model.Description</p>
+        </div>
+        <div class="vt-field">
+            <span class="vt-field-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
+            <div><span>Ticket ID</span><b>@Model.Code</b></div>
+        </div>
+        <div class="vt-field">
+            <span class="vt-field-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+            <div><span>Category</span><b>@Model.Category</b></div>
+        </div>
+        <div class="vt-field">
+            <span class="vt-field-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></span>
+            <div><span>Priority</span><b class="vt-pill vt-prio-@Model.Priority.ToLowerInvariant()">@Model.Priority</b></div>
+        </div>
+        <div class="vt-field">
+            <span class="vt-field-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span>
+            <div><span>Status</span><b class="vt-pill vt-status-@Model.Status.ToLowerInvariant().Replace(" ", "-")">@if (Model.Status == "Open") { <i class="vt-dot" aria-hidden="true"></i> }@Model.Status</b></div>
+        </div>
+        <div class="vt-field">
+            <span class="vt-field-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <div><span>Raised On</span><b>@Model.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</b></div>
+        </div>
+        <div class="vt-field">
+            <span class="vt-field-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>
+            <div><span>Last Update</span><b>@Model.LastUpdatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</b></div>
+        </div>
+    </section>
+
+    <div class="vt-layout">
+        <div class="vt-main">
+            <section class="vt-card">
+                <div class="vt-card-head">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <h2>Conversation</h2>
+                    <span>@messageCount message(s)</span>
+                </div>
+
+                <div class="vt-thread">
+                    <div class="vt-msg">
+                        <span class="vt-avatar vt-avatar-you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                        <div class="vt-msg-body">
+                            <div class="vt-msg-head"><b>You</b><span>@Model.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span></div>
+                            <div class="vt-bubble vt-bubble-you">
+                                <p>@Model.Description</p>
+                                @if (Model.AttachmentFile is not null)
+                                {
+                                    <a class="vt-file" asp-action="Attachment" asp-route-id="@Model.Id" target="_blank" rel="noopener">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
+                                        @(Model.AttachmentName ?? "Attachment")
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @foreach (var reply in replies)
+                    {
+                        var isStudent = reply.Author == "You";
+                        <div class="vt-msg">
+                            @if (isStudent)
+                            {
+                                <span class="vt-avatar vt-avatar-you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                            }
+                            else
+                            {
+                                <span class="vt-avatar vt-avatar-support" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>
+                            }
+                            <div class="vt-msg-body">
+                                <div class="vt-msg-head">
+                                    @if (isStudent)
+                                    {
+                                        <b>You</b>
+                                    }
+                                    else
+                                    {
+                                        <b>NEETBee Support</b>
+                                        <span class="vt-team">Support Team</span>
+                                    }
+                                    <span>@reply.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
+                                </div>
+                                <div class="vt-bubble @(isStudent ? "vt-bubble-you" : "vt-bubble-support")">
+                                    <p>@reply.Message</p>
+                                    @if (reply.AttachmentFile is not null)
+                                    {
+                                        <a class="vt-file" asp-action="Attachment" asp-route-id="@Model.Id" asp-route-reply="@reply.Id" target="_blank" rel="noopener">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
+                                            @(reply.AttachmentName ?? "Attachment")
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="vt-card vt-reply" id="reply">
+                <div class="vt-card-head">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>
+                    <h2>Reply to this Ticket</h2>
+                </div>
+                <form asp-action="Reply" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="vt-form">
+                    <div class="vt-textarea">
+                        <textarea name="message" rows="4" maxlength="1000" placeholder="Write your reply here..." required></textarea>
+                        <span class="vt-count"><span id="vt-count">0</span> / 1000</span>
+                    </div>
+                    <div class="vt-foot">
+                        <label class="vt-attach" for="vt-attachment">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
+                            Attach File
+                        </label>
+                        <input id="vt-attachment" name="attachment" type="file" class="vt-file-input" accept=".png,.jpg,.jpeg,.gif,.pdf,image/png,image/jpeg,image/gif,application/pdf" />
+                        <span class="vt-hint" id="vt-file-name">(Optional) PNG, JPG, JPEG, GIF or PDF | Max size: 5 MB</span>
+                        <div class="vt-buttons">
+                            <a class="vt-btn vt-btn-cancel" asp-controller="HelpDesk" asp-action="Tickets">Cancel</a>
+                            <button type="submit" class="vt-btn vt-btn-send">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                                Send Reply
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <aside class="vt-side">
+            <section class="vt-card">
+                <div class="vt-card-head">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <h2>Ticket Status</h2>
+                </div>
+                <ol class="vt-steps">
+                    <li class="vt-step is-done">
+                        <span class="vt-step-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>
+                        <div><b>Ticket Raised</b><span>@Model.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span></div>
+                    </li>
+                    @{
+                        var inProgressState = Model.Status == "Open" ? "is-current" : "is-done";
+                        var resolvedState = Model.Status == "Resolved" ? "is-done" : "is-pending";
+                    }
+                    <li class="vt-step @inProgressState">
+                        <span class="vt-step-dot" aria-hidden="true">
+                            @if (inProgressState == "is-done") { <svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg> }
+                        </span>
+                        <div><b>In Progress</b><span>We are working on your request.</span></div>
+                    </li>
+                    <li class="vt-step @resolvedState">
+                        <span class="vt-step-dot" aria-hidden="true">
+                            @if (resolvedState == "is-done") { <svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg> }
+                        </span>
+                        <div><b>Resolved</b><span>You will be notified once it is resolved.</span></div>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="vt-help">
+                <div class="vt-help-head">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                    <div>
+                        <h2>Need Further Help?</h2>
+                        <p>You can also explore these resources for a quick solution.</p>
+                    </div>
+                </div>
+                <a class="vt-help-item" asp-controller="Study" asp-action="HelpSupport">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+                    <span><b>Help Articles</b><small>Step-by-step guides</small></span>
+                    <svg class="vt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+                <a class="vt-help-item" asp-controller="Study" asp-action="HelpSupport">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    <span><b>Video Tutorials</b><small>Learn with videos</small></span>
+                    <svg class="vt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+                <a class="vt-help-item" asp-controller="Study" asp-action="HelpSupport">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg>
+                    <span><b>FAQs</b><small>Common questions and answers</small></span>
+                    <svg class="vt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+            </section>
+        </aside>
+    </div>
+</div>

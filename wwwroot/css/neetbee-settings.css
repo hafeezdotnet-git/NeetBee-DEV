@@ -73,3 +73,7 @@
 
 /* Tighter outer spacing: 25% less around the settings content */
 .settings-app main { padding: 20px 23px 34px; }
+
+/* Bee mascot in the hero (same image as the other pages) */
+.hero .mascot-bee { position: absolute; right: 40px; top: 50%; bottom: auto; transform: translateY(-50%); height: 112px; width: auto; max-width: 130px; font-size: 0; object-fit: contain; pointer-events: none; }
+@media (max-width: 760px) { .hero .mascot-bee { height: 80px; right: 12px; } }

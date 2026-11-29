@@ -1,0 +1,106 @@
+@model AdminLoginForm
+@{
+    ViewData["Title"] = "Admin Login";
+    ViewData["FullPage"] = true;
+    Layout = "_AdminLayout";
+}
+
+<section class="al-page">
+    <svg class="al-deco al-deco-dna" viewBox="0 0 120 420" aria-hidden="true"><path d="M30 0C110 60 10 130 90 200S10 340 90 420" fill="none" stroke="#9db6ee" stroke-width="12" stroke-linecap="round"/><path d="M90 0C10 60 110 130 30 200S110 340 30 420" fill="none" stroke="#c4d3f6" stroke-width="12" stroke-linecap="round"/></svg>
+    <svg class="al-deco al-deco-caduceus" viewBox="0 0 120 200" aria-hidden="true"><g fill="none" stroke="#9fb4e2" stroke-width="4" stroke-linecap="round"><path d="M60 10v180"/><circle cx="60" cy="12" r="6"/><path d="M60 50c-30 6 30 22 0 40s30 34 0 50"/><path d="M60 60c30 6-30 22 0 40s-30 34 0 50"/><path d="M40 40c-18-8-18-18-4-24M80 40c18-8 18-18 4-24"/></g></svg>
+    <svg class="al-deco al-deco-steth" viewBox="0 0 200 260" aria-hidden="true"><g fill="none" stroke="#b9c8ef" stroke-width="10" stroke-linecap="round"><path d="M40 10v80c0 40 30 60 60 60s60-20 60-60V10"/><path d="M100 150v40c0 30 30 50 60 50"/><circle cx="160" cy="220" r="26"/><circle cx="40" cy="10" r="8"/><circle cx="160" cy="10" r="8"/></g></svg>
+
+    <div class="al-left">
+        <img class="al-logo" src="/img/neetbee-logo.png" alt="NEET Bee – Your NEET Preparation Companion" width="260" height="130">
+        <h1>NEETBEE <span>Admin Portal</span></h1>
+        <p>Manage courses, users, tests, content and platform settings from a single dashboard.</p>
+
+        <ul class="al-features">
+            <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-blue"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+                <span>User<br>Management</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/></svg>
+                <span>Course<br>Management</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+                <span>Test &amp;<br>Practice</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                <span>Reports &amp;<br>Analytics</span>
+            </li>
+        </ul>
+
+        <div class="al-books" aria-hidden="true">
+            <span class="al-book al-book-physics">Physics</span>
+            <span class="al-book al-book-chemistry">Chemistry</span>
+            <span class="al-book al-book-biology">Biology</span>
+        </div>
+    </div>
+
+    <div class="al-card">
+        <div class="al-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="7" r="4"/><path d="M3 20c.6-4 3.4-6 7-6 1.6 0 3 .4 4 1.1"/><circle cx="18.5" cy="16.5" r="2.2"/><path d="M18.5 12.4v1.4M18.5 19.2v1.4M14.4 16.5h1.4M21.2 16.5h1.4M15.6 13.6l1 1M20.4 18.4l1 1M21.4 13.6l-1 1M16.6 18.4l-1 1"/></svg>
+        </div>
+        <h2>Admin Login</h2>
+        <p class="al-sub">Sign in to access the NEETBEE Admin Panel</p>
+
+        <div asp-validation-summary="ModelOnly" class="al-alert" role="alert"></div>
+
+        <form asp-action="Login" method="post" class="al-form">
+            <div class="al-field">
+                <label for="UserName">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                    Email Address
+                </label>
+                <input id="UserName" asp-for="UserName" placeholder="Enter your email address" autocomplete="username" autofocus required />
+                <span asp-validation-for="UserName" class="al-field-error"></span>
+            </div>
+
+            <div class="al-field">
+                <label for="Password">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    Password
+                </label>
+                <div class="al-pass">
+                    <input id="Password" asp-for="Password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+                    <button type="button" class="al-eye" data-target="Password" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="al-field-error"></span>
+            </div>
+
+            <p class="al-forgot"><span>Forgot Password?</span></p>
+
+            <button type="submit" class="al-submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg>
+                Admin Login
+            </button>
+        </form>
+    </div>
+
+    <svg class="al-waves" viewBox="0 0 1600 150" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 80C260 30 520 120 800 80S1300 30 1600 70V150H0z" fill="#38bdf8" opacity=".35"/>
+        <path d="M0 115C320 70 640 150 960 110S1400 70 1600 105V150H0z" fill="#7c3aed" opacity=".3"/>
+        <path d="M900 150C1100 90 1350 110 1600 60V150z" fill="#8b5cf6" opacity=".45"/>
+    </svg>
+</section>
+
+@section Scripts {
+    <script>
+        // Show or hide the password while the admin types it.
+        document.querySelectorAll(".al-eye").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var input = document.getElementById(btn.getAttribute("data-target"));
+                var show = input.type === "password";
+                input.type = show ? "text" : "password";
+                btn.setAttribute("aria-pressed", String(show));
+                btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+            });
+        });
+    </script>
+}

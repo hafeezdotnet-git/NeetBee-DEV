@@ -1,0 +1,32 @@
+@{
+    Layout = "_AdminLayout";
+}
+
+<section class="ad-hero">
+    <h1>Admin Dashboard</h1>
+    <p>Choose what you want to manage.</p>
+</section>
+
+<section class="ad-grid" aria-label="Admin sections">
+    <a class="ad-tile" asp-action="Messages">
+        <span class="ad-tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <strong>Messages</strong>
+        <small>Read and reply to messages</small>
+    </a>
+    <a class="ad-tile" asp-action="UserLinks">
+        <span class="ad-tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        </span>
+        <strong>Manage User Links</strong>
+        <small>Links shown to users</small>
+    </a>
+    <a class="ad-tile" asp-action="MessageTemplates">
+        <span class="ad-tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+        </span>
+        <strong>Manage Message Templates</strong>
+        <small>Reusable message text</small>
+    </a>
+</section>

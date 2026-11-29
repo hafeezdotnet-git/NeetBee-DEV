@@ -311,7 +311,16 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         logger.LogInformation("Logout completed for user {UserName}", User.Identity?.Name);
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction(nameof(LoggedOut));
+    }
+
+    /// <summary>The page shown after the user signs out.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult LoggedOut()
+    {
+        ViewData["Title"] = "Logged out";
+        return View();
     }
 
     /// <summary>

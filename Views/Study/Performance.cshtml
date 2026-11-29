@@ -1,0 +1,161 @@
+@{
+    ViewData["Title"] = "Performance";
+    Layout = "_DashboardLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-performance.css?v=2">
+}
+
+<div class="pf-page">
+    <section class="pf-hero">
+        <div class="pf-hero-copy">
+            <span class="pf-hero-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>
+            </span>
+            <div>
+                <h1>Performance</h1>
+                <p>Track your learning progress and see how far you've come!</p>
+            </div>
+        </div>
+        <p class="pf-hero-quote">Small steps every day<br>lead to big results!</p>
+        <img class="pf-hero-bee" src="/img/neetbee-bee.png" alt="" aria-hidden="true">
+    </section>
+
+    <section class="pf-stats" aria-label="Key figures">
+        <article class="pf-stat">
+            <span class="pf-stat-icon tone-violet"><img src="/assets/neetbee/target.svg" alt="" aria-hidden="true"></span>
+            <div>
+                <p class="pf-stat-label">Overall Accuracy</p>
+                <p class="pf-stat-value">78% <span class="pf-up">↑ 12%</span></p>
+                <p class="pf-stat-note">Better than last week</p>
+            </div>
+        </article>
+        <article class="pf-stat">
+            <span class="pf-stat-icon tone-gold"><img src="/assets/neetbee/trophy.svg" alt="" aria-hidden="true"></span>
+            <div>
+                <p class="pf-stat-label">Total Questions</p>
+                <p class="pf-stat-value">1,248 <span class="pf-up">↑ 24%</span></p>
+                <p class="pf-stat-note">Attempted so far</p>
+            </div>
+        </article>
+        <article class="pf-stat">
+            <span class="pf-stat-icon tone-violet"><img src="/assets/neetbee/clock.svg" alt="" aria-hidden="true"></span>
+            <div>
+                <p class="pf-stat-label">Study Time</p>
+                <p class="pf-stat-value">48 hrs <span class="pf-up">↑ 18%</span></p>
+                <p class="pf-stat-note">Total learning time</p>
+            </div>
+        </article>
+        <article class="pf-stat">
+            <span class="pf-stat-icon tone-gold">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.2 6.1-.7z"/></svg>
+            </span>
+            <div>
+                <p class="pf-stat-label">Rank</p>
+                <p class="pf-stat-value">Top 15% <span class="pf-up">↑ 6%</span></p>
+                <p class="pf-stat-note">Among all NEETBee users</p>
+            </div>
+        </article>
+    </section>
+
+    <section class="pf-row">
+        <article class="pf-card pf-subjects">
+            <header class="pf-card-head">
+                <h2>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>
+                    Subject-wise Performance
+                </h2>
+                <div class="pf-legend">
+                    <span><i></i>Your Score</span>
+                    <span><i class="avg"></i>Average Score</span>
+                </div>
+            </header>
+            <div class="pf-bars">
+                <div class="pf-yaxis" aria-hidden="true">
+                    <span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span>
+                </div>
+                <div class="pf-chart">
+                    <div class="pf-plot">
+                        <div class="pf-pair" style="--h: 85%"><span class="pf-bar"><b>85%</b></span><span class="pf-bar avg" style="--h: 72%"><b>72%</b></span></div>
+                        <div class="pf-pair" style="--h: 72%"><span class="pf-bar"><b>72%</b></span><span class="pf-bar avg" style="--h: 60%"><b>60%</b></span></div>
+                        <div class="pf-pair" style="--h: 68%"><span class="pf-bar"><b>68%</b></span><span class="pf-bar avg" style="--h: 55%"><b>55%</b></span></div>
+                    </div>
+                    <div class="pf-subject-row">
+                        <span><img src="/assets/neetbee/leaf.svg" alt="" aria-hidden="true">Biology</span>
+                        <span><img src="/assets/neetbee/flask.svg" alt="" aria-hidden="true">Chemistry</span>
+                        <span><img src="/assets/neetbee/atom.svg" alt="" aria-hidden="true">Physics</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="pf-card pf-progress">
+            <header class="pf-card-head">
+                <h2>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg>
+                    Overall Progress
+                </h2>
+            </header>
+            <div class="pf-donut">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                    <circle class="pf-donut-track" cx="100" cy="100" r="86"/>
+                    <circle class="pf-donut-fill" cx="100" cy="100" r="86" transform="rotate(-90 100 100)" stroke-dasharray="540.35 540.35"/>
+                </svg>
+                <div class="pf-donut-text">
+                    <strong>68%</strong>
+                    <span>Course Completion</span>
+                </div>
+            </div>
+            <p class="pf-praise">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.2 6.1-.7z"/></svg>
+                You're doing great!
+            </p>
+        </article>
+
+        <article class="pf-card pf-recent">
+            <header class="pf-card-head">
+                <h2>Recent Performance</h2>
+                <a class="pf-viewall" href="#">View All →</a>
+            </header>
+            <ul class="pf-list">
+                <li class="pf-item">
+                    <span class="pf-item-icon tone-violet"><img src="/assets/neetbee/target.svg" alt="" aria-hidden="true"></span>
+                    <div class="pf-item-text">
+                        <strong>NEET 2027 - Mock Test 12</strong>
+                        <span>Score: 672/720 (93%)</span>
+                    </div>
+                    <span class="pf-badge excellent">Excellent</span>
+                    <time class="pf-item-date">Nov 28, 2026</time>
+                </li>
+                <li class="pf-item">
+                    <span class="pf-item-icon tone-green"><img src="/assets/neetbee/leaf.svg" alt="" aria-hidden="true"></span>
+                    <div class="pf-item-text">
+                        <strong>Biology - Chapter Test</strong>
+                        <span>Score: 18/20 (90%)</span>
+                    </div>
+                    <span class="pf-badge excellent">Excellent</span>
+                    <time class="pf-item-date">Nov 27, 2026</time>
+                </li>
+                <li class="pf-item">
+                    <span class="pf-item-icon tone-red"><img src="/assets/neetbee/flask.svg" alt="" aria-hidden="true"></span>
+                    <div class="pf-item-text">
+                        <strong>Chemistry - Practice Set</strong>
+                        <span>Score: 14/20 (70%)</span>
+                    </div>
+                    <span class="pf-badge good">Good</span>
+                    <time class="pf-item-date">Nov 26, 2026</time>
+                </li>
+                <li class="pf-item">
+                    <span class="pf-item-icon tone-violet"><img src="/assets/neetbee/atom.svg" alt="" aria-hidden="true"></span>
+                    <div class="pf-item-text">
+                        <strong>Physics - Mock Test 08</strong>
+                        <span>Score: 550/720 (76%)</span>
+                    </div>
+                    <span class="pf-badge good">Good</span>
+                    <time class="pf-item-date">Nov 24, 2026</time>
+                </li>
+            </ul>
+        </article>
+    </section>
+</div>

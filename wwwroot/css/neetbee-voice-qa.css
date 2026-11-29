@@ -51,7 +51,7 @@ body.neetbee-theme.dark .vqa {
 }
 
 .vqa *, .vqa *::before, .vqa *::after { box-sizing: border-box; }
-.vqa button, .vqa select { font: inherit; }
+.vqa button, .vqa select, .vqa .cs-button { font: inherit; }
 
 .vqa .visually-hidden {
     position: absolute !important;
@@ -96,8 +96,8 @@ body.neetbee-theme.dark .vqa {
 
 .vqa-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .vqa-field > span:first-child { font-size: 14px; font-weight: 600; color: var(--vqa-text); }
-.vqa-select-wrap { position: relative; display: block; }
-.vqa-select-wrap::after {
+.vqa-select-wrap, .vqa-.cs-button-wrap { position: relative; display: block; }
+.vqa-select-wrap::after, .vqa-.cs-button-wrap::after {
     content: "";
     position: absolute;
     right: 16px;
@@ -109,7 +109,7 @@ body.neetbee-theme.dark .vqa {
     transform: translateY(-70%) rotate(45deg);
     pointer-events: none;
 }
-.vqa select {
+.vqa select, .vqa .cs-button {
     width: 100%;
     appearance: none;
     padding: 12px 40px 12px 16px;
@@ -123,7 +123,7 @@ body.neetbee-theme.dark .vqa {
 }
 .vqa select:focus-visible { outline: 3px solid var(--vqa-accent-2); outline-offset: 1px; }
 body.neetbee-theme.dark .vqa select option { background: #0b1f40; color: #f3f7ff; }
-.vqa-select-flag select { padding-left: 50px; }
+.vqa-select-flag select, .vqa-.cs-button-flag .cs-button { padding-left: 50px; }
 .vqa-flag {
     position: absolute;
     left: 15px;
@@ -381,10 +381,10 @@ body.neetbee-theme.dark .vqa-ctl-stop { color: #f87171; border-color: #f87171; }
     .vqa-head p { font-size: 13px; }
     .vqa-engine { padding: 7px 10px; font-size: 12px; }
     .vqa-panel { padding: 14px; }
-    .vqa select { padding: 11px 32px 11px 12px; font-size: 14px; }
-    .vqa-select-flag select { padding-left: 44px; }
+    .vqa select, .vqa .cs-button { padding: 11px 32px 11px 12px; font-size: 14px; }
+    .vqa-select-flag select, .vqa-.cs-button-flag .cs-button { padding-left: 44px; }
     .vqa-flag { left: 12px; }
-    .vqa-select-wrap::after { right: 12px; }
+    .vqa-select-wrap::after, .vqa-.cs-button-wrap::after { right: 12px; }
     .vqa-play-icon { width: 48px; height: 48px; }
     .vqa-play-text strong { font-size: 17px; }
     .vqa-play-text small { font-size: 12.5px; }
@@ -508,11 +508,9 @@ body.neetbee-theme.dark .vqa {
     .vqa-subject-field { display: flex; }
     .vqa-filter-row { gap: 10px; }
     .vqa-filter-row > .vqa-field:last-of-type { max-width: none; }
-    /* 16px stops phone browsers from zooming in when a dropdown is tapped. */
-    .vqa select,
-    .vqa-filters .vqa-field select { padding: 11px 30px 11px 12px; font-size: 16px; }
-    .vqa-select-flag select { padding-left: 44px; }
-    .vqa-filters .vqa-select-wrap::after { right: 12px; }
+    /* 16px stops phone browsers from zooming in when a dropdown is tapped. */ .vqa select, .vqa .cs-button, .vqa-filters .vqa-field select, .vqa-filters .vqa-field .cs-button { padding: 11px 30px 11px 12px; font-size: 16px; }
+    .vqa-select-flag select, .vqa-.cs-button-flag .cs-button { padding-left: 44px; }
+    .vqa-filters .vqa-select-wrap::after, .vqa-filters .vqa-.cs-button-wrap::after { right: 12px; }
 }
 
 /* "Show all" / "Show pages" link in the progress row */
@@ -630,8 +628,7 @@ body.neetbee-theme.dark .vqa-menu-panel { background: #10294f; box-shadow: 0 16p
     cursor: pointer;
 }
 .vqa-resume-btn:hover { background: var(--vqa-accent-2); }
-/* Secondary action: a light, unselected-looking button beside the filled "Continue" button. */
-.vqa-resume-link {
+/* Secondary action: a light, unselected-looking button beside the filled "Continue" button. */ .vqa-resume-link {
     padding: 8px 14px;
     border: 1.5px solid #d6d0fb;
     border-radius: 10px;
@@ -754,7 +751,7 @@ a.vqa-pg-num:hover { background: var(--vqa-accent-soft); }
 
 .vqa-pg-rows { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
 .vqa-pg-rows label { color: var(--vqa-text); }
-.vqa-pg-rows select {
+.vqa-pg-rows select, .vqa-pg-rows .cs-button {
     width: auto;
     min-width: 84px;
     padding: 8px 36px 8px 14px;
@@ -890,12 +887,12 @@ a.vqa-pg-num:hover { background: var(--vqa-accent-soft); }
     font-weight: 600;
 }
 .vqa-repeat-row label svg { color: var(--vqa-accent-2); flex: none; }
-.vqa-repeat-row .vqa-select-wrap { flex: none; }
-.vqa-repeat-row select { width: auto; min-width: 118px; padding: 8px 36px 8px 14px; font-size: 14px; }
+.vqa-repeat-row .vqa-select-wrap, .vqa-repeat-row .vqa-.cs-button-wrap { flex: none; }
+.vqa-repeat-row select, .vqa-repeat-row .cs-button { width: auto; min-width: 118px; padding: 8px 36px 8px 14px; font-size: 14px; }
 
 @media (max-width: 640px) {
     .vqa-repeat-row { justify-content: space-between; }
-    .vqa-repeat-row select { font-size: 16px; }
+    .vqa-repeat-row select, .vqa-repeat-row .cs-button { font-size: 16px; }
 }
 
 /* Narrow panel (small laptops, sidebar open): Previous / Next as icons so Pause / Resume / Stop keep their labels. */

@@ -1,0 +1,35 @@
+/* Styled dropdowns: replaces the browser's list with a panel in the page design */
+.cs-host { position: relative; }
+.cs-button { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: #1f2344; font: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
+.cs-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-menu { position: absolute; top: calc(100% + 8px); left: -1.5px; right: -1.5px; z-index: 60; box-sizing: border-box; margin: 0; padding: 8px; max-height: 340px; overflow-y: auto; list-style: none; background: #fff; border: 1.5px solid #dcd6f7; border-radius: 16px; box-shadow: 0 18px 40px rgba(40, 30, 90, .18); }
+.cs-menu[hidden] { display: none; }
+.cs-option { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 16px; border-radius: 10px; color: #1f2344; font-size: 16px; font-weight: 600; cursor: pointer; user-select: none; }
+.cs-option:hover { background: #f5f0ff; }
+.cs-option.is-selected { background: #efe7ff; color: #5b21b6; font-weight: 800; }
+.cs-option.is-selected::after { content: ""; flex: none; width: 7px; height: 13px; margin-right: 4px; border: solid #7c3aed; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.cs-host > svg:last-child { transition: transform .15s ease; }
+.cs-host.is-open > svg:last-child { transform: rotate(180deg); }
+
+/* Question Bank filters: same text size and colours as the rest of the page */
+.qb-select .cs-button { font-size: 18px; font-weight: 600; color: #1b2550; }
+.qb-select .cs-option { font-size: 17px; color: #1b2550; }
+.qb-select .cs-option.is-selected { color: #4a1fd6; }
+
+/* Saved Questions: sort box and rows-per-page box keep their original look */
+.sq-sort .cs-button, .qb-pg-rows .cs-button { position: relative; flex: none; box-sizing: border-box; background: #fff; text-align: left; color: #1b1f3b; }
+.sq-sort .cs-button { height: 52px; min-width: 210px; padding: 0 44px 0 16px; border: 1px solid #e3dcf7; border-radius: 14px; font-size: 15px; font-weight: 400; }
+.qb-pg-rows .cs-button { height: 44px; min-width: 84px; padding: 0 34px 0 12px; border: 1.5px solid #d4dbee; border-radius: 12px; font-size: 17px; font-weight: 600; color: #1b2550; }
+.sq-sort .cs-button::after, .qb-pg-rows .cs-button::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.sq-sort .cs-menu { left: auto; right: 0; width: 210px; }
+.qb-pg-rows .cs-menu { left: auto; right: 0; width: 150px; }
+.sq-sort .cs-option { font-size: 15px; }
+.qb-pg-rows .cs-option { font-size: 17px; color: #1b2550; }
+
+/* Keyboard focus and dark theme for the styled dropdowns */
+.cs-button:focus-visible { outline: 3px solid #6d5cf2; outline-offset: 1px; }
+body.neetbee-theme.dark .cs-menu { background: #0b1f40; border-color: #2a4a7a; }
+body.neetbee-theme.dark .cs-option { color: #f3f7ff; }
+body.neetbee-theme.dark .cs-option:hover { background: #17335c; }
+body.neetbee-theme.dark .cs-option.is-selected { background: #1f3f70; color: #ffffff; }
+body.neetbee-theme.dark .cs-option.is-selected::after { border-color: #c9b8ff; }

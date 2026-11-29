@@ -9,8 +9,9 @@
 <head>
     <partial name="_Head" />
     <link rel="stylesheet" href="/css/neetbee-dashboard.css?v=3">
-    <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=31">
+    <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=20">
     <link rel="stylesheet" href="/css/neetbee-dashboard-redesign.css?v=18">
+    <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     <link rel="stylesheet" href="/css/neetbee-ad-bar.css?v=3">
     <link rel="stylesheet" href="/css/neetbee-interstitial.css?v=2">
     <link id="nb-light-css" rel="stylesheet" href="/css/neetbee-dashboard-light.css?v=6" disabled>
@@ -55,8 +56,6 @@
 
     <div class="toast" role="status" aria-live="polite"></div>
 
-    <partial name="_LoadingIndicator" />
-
     <partial name="_AiAssistant" />
     <partial name="_GoPremium" />
     @if (Configuration.GetValue<bool>("Ads:ShowInterstitial"))
@@ -69,10 +68,9 @@
     {
         <script src="/js/interstitial.js?v=2"></script>
     }
+    <script src="/js/confirm-dialog.js?v=1"></script>
     <script src="/js/dashboard.js?v=9"></script>
-    <script src="/js/pwa-install.js?v=1"></script>
-    <script src="/js/sidebar-toggle.js?v=4"></script>
-    <script src="/js/no-copy.js?v=1"></script>
+    <script src="/js/sidebar-toggle.js?v=3"></script>
     <script src="/js/go-premium.js?v=2"></script>
     <script src="/js/ai-assistant.js?v=1"></script>
     @await RenderSectionAsync("Scripts", required: false)

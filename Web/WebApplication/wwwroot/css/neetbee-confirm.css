@@ -1,0 +1,28 @@
+/* Styled confirmation popup (confirm-dialog.js) */
+.nb-confirm { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 14, 50, .45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity .18s ease; }
+.nb-confirm[hidden] { display: none; }
+.nb-confirm.is-open { opacity: 1; }
+.nb-confirm-card { width: min(420px, 100%); padding: 34px 28px 26px; border-radius: 24px; background: #fff; text-align: center; box-shadow: 0 30px 60px rgba(20, 14, 60, .35); transform: translateY(12px) scale(.94); transition: transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+.nb-confirm.is-open .nb-confirm-card { transform: none; }
+.nb-confirm-icon { position: relative; width: 80px; height: 80px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(160deg, #ff6b8a, #e0245e); box-shadow: 0 14px 28px rgba(224, 36, 94, .35); }
+.nb-confirm-icon::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(224, 36, 94, .25); animation: nb-confirm-pulse 1.8s ease-out infinite; }
+.nb-confirm-icon svg { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nb-confirm-card h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; color: #1b2550; }
+.nb-confirm-card p { margin: 0 0 24px; font-size: 15px; line-height: 1.5; color: #5b6380; }
+.nb-confirm-actions { display: flex; gap: 12px; }
+.nb-confirm-actions button { flex: 1; height: 50px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.nb-confirm-actions button:hover { transform: translateY(-1px); }
+.nb-confirm-actions button:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+.nb-confirm-cancel { background: #f1edff; color: #4a1fd6; }
+.nb-confirm-ok { background: linear-gradient(90deg, #ff4f7a, #e0245e); color: #fff; box-shadow: 0 10px 22px rgba(224, 36, 94, .3); }
+@keyframes nb-confirm-pulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+body.neetbee-theme.dark .nb-confirm-card { background: #0b1f40; }
+body.neetbee-theme.dark .nb-confirm-card h2 { color: #f3f7ff; }
+body.neetbee-theme.dark .nb-confirm-card p { color: #b8c7e6; }
+body.neetbee-theme.dark .nb-confirm-cancel { background: #17335c; color: #e4dcff; }
+.nb-confirm-card.is-logout .nb-confirm-icon { background: linear-gradient(160deg, #8b5cf6, #5b21d6); box-shadow: 0 14px 28px rgba(91, 33, 214, .35); }
+.nb-confirm-card.is-logout .nb-confirm-icon::after { border-color: rgba(91, 33, 214, .25); }
+.nb-confirm-card.is-logout .nb-confirm-ok { background: linear-gradient(90deg, #7c3aed, #4c1d95); box-shadow: 0 10px 22px rgba(91, 33, 214, .3); }
+@media (prefers-reduced-motion: reduce) {
+    .nb-confirm, .nb-confirm-card, .nb-confirm-icon::after { transition: none; animation: none; }
+}

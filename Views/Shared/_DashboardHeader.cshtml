@@ -68,7 +68,7 @@
 
         <a class="nb-icon-btn nb-settings-btn@(page == "Study/Settings" ? " active" : "")" asp-controller="Study" asp-action="Settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.1.62a2 2 0 0 1-1.02 1.4l-.54.31a2 2 0 0 1-1.73.1l-.58-.25a2 2 0 0 0-2.45.73l-.22.38a2 2 0 0 0 .45 2.52l.48.4a2 2 0 0 1 .68 1.48v.62a2 2 0 0 1-.68 1.48l-.48.4a2 2 0 0 0-.45 2.52l.22.38a2 2 0 0 0 2.45.73l.58-.25a2 2 0 0 1 1.73.1l.54.31a2 2 0 0 1 1.02 1.4l.1.62a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.1-.62a2 2 0 0 1 1.02-1.4l.54-.31a2 2 0 0 1 1.73-.1l.58.25a2 2 0 0 0 2.45-.73l.22-.38a2 2 0 0 0-.45-2.52l-.48-.4a2 2 0 0 1-.68-1.48v-.62a2 2 0 0 1 .68-1.48l.48-.4a2 2 0 0 0 .45-2.52l-.22-.38a2 2 0 0 0-2.45-.73l-.58.25a2 2 0 0 1-1.73-.1l-.54-.31a2 2 0 0 1-1.02-1.4l-.1-.62a2 2 0 0 0-2-1.72Z"/><circle cx="12" cy="12" r="3"/></svg></a>
 
-        <form class="nb-logout-form" asp-controller="Account" asp-action="Logout" method="post">
+        <form class="nb-logout-form" asp-controller="Account" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
             <button class="nb-logout" type="submit"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/logout.svg')" aria-hidden="true"></span>Log out</button>
         </form>
     </div>

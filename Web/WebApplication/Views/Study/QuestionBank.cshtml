@@ -93,7 +93,7 @@
                 <form class="qb-pg-rows qb-auto" method="get" asp-action="QuestionBank">
                     @HiddenFilters(false)
                     <label for="qb-rows-@where">Rows:</label>
-                    <select id="qb-rows-@where" name="size">
+                    <select data-styled id="qb-rows-@where" name="size">
                         @foreach (var option in iTutor.Web.Models.VoiceQaFilter.SizeOptions)
                         {
                             <option value="@option" selected="@(option == Model.PageSize)">@option</option>
@@ -121,11 +121,13 @@
 
 @section Styles {
     <link rel="stylesheet" href="/css/neetbee-question-bank.css?v=8">
+    <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
 @section Scripts {
     <script src="/js/saved-questions.js?v=1"></script>
     <script src="/js/question-bank.js?v=5"></script>
+    <script src="/js/styled-select.js?v=1"></script>
 }
 
 <div class="qb-page">
@@ -143,7 +145,7 @@
             <span>Subject</span>
             <span class="qb-select">
                 @Html.Raw(Svg(IconLeaf, 18))
-                <select name="subject" id="qb-subject">
+                <select data-styled name="subject" id="qb-subject">
                     <option value="">All subjects</option>
                     @foreach (var s in Model.Subjects)
                     {
@@ -157,7 +159,7 @@
             <span>Year</span>
             <span class="qb-select">
                 @Html.Raw(Svg(IconCalendar, 18))
-                <select name="year" id="qb-year">
+                <select data-styled name="year" id="qb-year">
                     <option value="">All years</option>
                     @foreach (var y in Model.Years)
                     {
@@ -171,7 +173,7 @@
             <span>Rows per page</span>
             <span class="qb-select">
                 @Html.Raw(Svg(IconLayers, 18))
-                <select name="size" id="qb-size">
+                <select data-styled name="size" id="qb-size">
                     @foreach (var option in iTutor.Web.Models.VoiceQaFilter.SizeOptions)
                     {
                         <option value="@option" selected="@(option == Model.PageSize)">@option</option>

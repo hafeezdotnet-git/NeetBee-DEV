@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Logged out";
+}
+
+<link rel="stylesheet" href="/css/neetbee-logout.css?v=2">
+
+<section class="lo-page">
+    <img class="lo-logo" src="/img/neetbee-logo.png" alt="NEET Bee – Your NEET Preparation Companion" width="260" height="130">
+
+    <div class="lo-card" role="status">
+        <div class="lo-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+        </div>
+
+        <h1>You have been logged out</h1>
+        <p class="lo-sub">Your session has ended successfully.</p>
+
+        <div class="lo-actions">
+            <a class="lo-btn lo-btn-primary" asp-controller="Account" asp-action="Login">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg>
+                Login Again
+            </a>
+            <a class="lo-btn lo-btn-outline" href="/">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+                Go to Home
+            </a>
+        </div>
+
+        <div class="lo-divider" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24"><path d="M12 4l9 4-9 4-9-4z"/><path d="M7 10.5v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/><path d="M21 8v5"/></svg>
+            <span></span>
+        </div>
+
+        <p class="lo-thanks">Thank you for using NEETBee!</p>
+        <p class="lo-see">See you again soon.</p>
+    </div>
+</section>

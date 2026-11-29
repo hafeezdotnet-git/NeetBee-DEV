@@ -52,6 +52,9 @@ builder.Services.AddMemoryCache();
 // Plan check for the "Go Premium" button in the header (dbo.UserPlans).
 builder.Services.AddScoped<IUserPlanService, UserPlanService>();
 
+// Helpdesk tickets for students, kept as JSON with screenshots under App_Data/helpdesk.
+builder.Services.AddSingleton<IHelpDeskTicketStore, HelpDeskTicketStore>();
+
 // Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
 builder.Services.AddHttpClient<TutorialClient>(client =>
 {
@@ -84,7 +87,19 @@ var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefault
         options.Events.OnValidatePrincipal = RefreshSessionIfNeededAsync;
     })
     // Short-lived cookie that holds the Google sign-in result until the Gmail callback finishes.
-    .AddCookie(AccountController.ExternalScheme);
+    .AddCookie(AccountController.ExternalScheme)
+    // Admin sign-in: its own cookie, so an admin session never signs a user in or out.
+    .AddCookie(iTutor.Web.Controllers.AdminController.Scheme, options =>
+    {
+        options.Cookie.Name = "neetbee.admin";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = secureCookies ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
+        options.LoginPath = "/Admin/Login";
+        options.AccessDeniedPath = "/Admin/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = false;
+    });
 
 if (googleEnabled)
 {
@@ -101,6 +116,8 @@ if (googleEnabled)
 }
 
 builder.Services.AddAuthorization();
+// Admin sign-in settings (Admin:UserName and Admin:PasswordHash). Set them with user secrets or environment variables.
+builder.Services.Configure<iTutor.Web.Models.AdminOptions>(builder.Configuration.GetSection(iTutor.Web.Models.AdminOptions.SectionName));
 
 var app = builder.Build();
 

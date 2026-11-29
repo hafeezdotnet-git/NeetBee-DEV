@@ -6,11 +6,13 @@
 @section Styles {
     <link rel="stylesheet" href="/css/neetbee-question-bank.css?v=8">
     <link rel="stylesheet" href="/css/neetbee-saved-questions.css?v=3">
+    <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
 @section Scripts {
     <script src="/js/saved-questions.js?v=1"></script>
-    <script src="/js/saved-questions-page.js?v=4"></script>
+    <script src="/js/saved-questions-page.js?v=5"></script>
+    <script src="/js/styled-select.js?v=2"></script>
 }
 
 <div class="sq-page">
@@ -37,7 +39,7 @@
             <span>Subject</span>
             <span class="qb-select">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-                <select id="sq-f-subject">
+                <select data-styled id="sq-f-subject">
                     <option value="">All subjects</option>
                     <option value="Biology">Biology</option>
                     <option value="Chemistry">Chemistry</option>
@@ -50,7 +52,7 @@
             <span>Year</span>
             <span class="qb-select">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>
-                <select id="sq-f-year">
+                <select data-styled id="sq-f-year">
                     <option value="">All years</option>
                 </select>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -60,7 +62,7 @@
             <span>Rows per page</span>
             <span class="qb-select">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                <select id="sq-f-size">
+                <select data-styled id="sq-f-size">
                     <option value="5">5</option>
                     <option value="10" selected>10</option>
                     <option value="20">20</option>
@@ -101,7 +103,7 @@
         </label>
         <label class="sq-sort">
             <span>Sort by:</span>
-            <select id="sq-sort" aria-label="Sort saved questions">
+            <select data-styled id="sq-sort" aria-label="Sort saved questions">
                 <option value="recent">Recently Saved</option>
                 <option value="subject">Subject</option>
             </select>
@@ -126,7 +128,7 @@
             <span class="qb-pg-sep" aria-hidden="true"></span>
             <label class="qb-pg-rows">
                 <span>Rows:</span>
-                <select id="sq-pager-size" aria-label="Rows per page">
+                <select data-styled id="sq-pager-size" aria-label="Rows per page">
                     <option value="5">5</option>
                     <option value="10" selected>10</option>
                     <option value="20">20</option>

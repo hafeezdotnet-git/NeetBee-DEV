@@ -1,0 +1,180 @@
+@model iTutor.Web.Models.RaiseTicketForm
+@{
+    ViewData["Title"] = "Raise Ticket";
+    Layout = "_DashboardLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-raise-ticket.css?v=3">
+    <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
+}
+
+@section Scripts {
+    <script src="/js/helpdesk.js?v=6"></script>
+    <script src="/js/styled-select.js?v=1"></script>
+}
+
+<div class="rt-page">
+    <section class="rt-hero">
+        <div class="rt-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M21 19c0 1.5-2 2-5 2h-2"/></svg>
+        </div>
+        <img class="rt-mascot" src="/img/neetbee-bee.png" alt="" aria-hidden="true">
+        <div class="rt-hero-copy">
+            <h1>Raise a Ticket</h1>
+            <p>Tell us what went wrong. Attach a screenshot if it helps.</p>
+        </div>
+        <ul class="rt-points">
+            <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Get quick support</li>
+            <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Track your request</li>
+            <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Resolve issues faster</li>
+        </ul>
+        <a class="rt-view" asp-controller="HelpDesk" asp-action="Tickets">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>
+            View Tickets
+        </a>
+    </section>
+
+    <div class="rt-layout">
+        <form asp-controller="HelpDesk" asp-action="RaiseTicket" method="post" enctype="multipart/form-data" class="rt-card rt-form">
+            <div class="rt-card-head">
+                <span class="rt-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                </span>
+                <h2>Ticket Details</h2>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="rt-alert"></div>
+
+            <div class="rt-row rt-row-a">
+                <div class="rt-field">
+                    <label asp-for="Subject">Subject <span class="rt-req">*</span></label>
+                    <div class="rt-input">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                        <input asp-for="Subject" type="text" maxlength="150" placeholder="For example: Payment deducted but plan not activated" />
+                    </div>
+                    <span asp-validation-for="Subject" class="rt-error"></span>
+                </div>
+                <div class="rt-field">
+                    <label for="Category">Category <span class="rt-req">*</span></label>
+                    <div class="rt-input rt-select">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <select data-styled id="Category" name="Category">
+                            <option value="">Select a category</option>
+                            @foreach (var category in iTutor.Web.Models.HelpDeskOptions.Categories)
+                            {
+                                <option value="@category" selected="@(category == Model.Category)">@category</option>
+                            }
+                        </select>
+                        <svg class="rt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <span asp-validation-for="Category" class="rt-error"></span>
+                </div>
+            </div>
+
+            <div class="rt-row rt-row-b">
+                <div class="rt-field">
+                    <label for="Priority">Priority <span class="rt-req">*</span></label>
+                    <div class="rt-input rt-select">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>
+                        <select data-styled id="Priority" name="Priority">
+                            @foreach (var priority in iTutor.Web.Models.HelpDeskOptions.Priorities)
+                            {
+                                <option value="@priority" selected="@(priority == Model.Priority)">@priority</option>
+                            }
+                        </select>
+                        <svg class="rt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <span asp-validation-for="Priority" class="rt-error"></span>
+                </div>
+                <div class="rt-levels">
+                    <div class="rt-levels-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                        Priority Levels:
+                    </div>
+                    <div class="rt-levels-list">
+                        <span><b class="rt-pill rt-pill-low">Low</b> &ndash; General queries</span>
+                        <span><b class="rt-pill rt-pill-normal">Normal</b> &ndash; Most common issues</span>
+                        <span><b class="rt-pill rt-pill-high">High</b> &ndash; Urgent or blocking issues</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rt-field">
+                <label asp-for="Description">Describe the problem <span class="rt-req">*</span></label>
+                <div class="rt-textarea">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
+                    <textarea asp-for="Description" rows="6" maxlength="1000" placeholder="What did you try, what happened, and what did you expect?"></textarea>
+                </div>
+                <div class="rt-counter"><span id="rt-count">0</span> / 1000</div>
+                <span asp-validation-for="Description" class="rt-error"></span>
+            </div>
+
+            <div class="rt-field">
+                <label for="Image">Screenshot (optional)</label>
+                <label class="rt-drop" id="rt-drop" for="Image">
+                    <input id="Image" name="Image" type="file" accept=".png,.jpg,.jpeg,.gif,.pdf,image/png,image/jpeg,image/gif,application/pdf" />
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1 .5 7.96"/><path d="M12 12v9M8.5 15.5L12 12l3.5 3.5"/></svg>
+                    <div>
+                        <p>Drag &amp; drop a file here, or <span class="rt-browse">click to browse</span></p>
+                        <small id="rt-file-name">Supported files: PNG, JPG, JPEG, GIF, PDF &nbsp;|&nbsp; Max size: 5 MB</small>
+                    </div>
+                </label>
+                <span asp-validation-for="Image" class="rt-error"></span>
+            </div>
+
+            <div class="rt-actions">
+                <a class="rt-btn rt-btn-cancel" asp-controller="HelpDesk" asp-action="Tickets">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    Cancel
+                </a>
+                <button type="submit" class="rt-btn rt-btn-submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    Submit Ticket
+                </button>
+            </div>
+        </form>
+
+        <aside class="rt-side">
+            <section class="rt-help">
+                <div class="rt-help-head">
+                    <span class="rt-help-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg>
+                    </span>
+                    <div>
+                        <h3>Need Help?</h3>
+                        <p>Check these before raising a ticket.</p>
+                    </div>
+                </div>
+                <a class="rt-help-item" asp-controller="Study" asp-action="HelpSupport">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+                    <span><b>Help Articles</b><small>Step-by-step guides</small></span>
+                    <svg class="rt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+                <a class="rt-help-item" asp-controller="Study" asp-action="HelpSupport">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    <span><b>Video Tutorials</b><small>Learn with videos</small></span>
+                    <svg class="rt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+                <a class="rt-help-item" asp-controller="Study" asp-action="HelpSupport">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg>
+                    <span><b>FAQs</b><small>Common questions and answers</small></span>
+                    <svg class="rt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+            </section>
+
+            <section class="rt-tips">
+                <div class="rt-tips-head">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                    <h3>Tips for a faster resolution</h3>
+                </div>
+                <ul>
+                    <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Use a clear and specific subject line.</li>
+                    <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Describe the issue with exact steps.</li>
+                    <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Attach a relevant screenshot or error message.</li>
+                    <li><span class="rt-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Choose the right category and priority.</li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</div>

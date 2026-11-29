@@ -74,7 +74,7 @@
                 @if (Model.Filter.Year is not null) { <input type="hidden" name="year" value="@Model.Filter.Year"> }
                 <label for="vqa-rows-@where">Rows:</label>
                 <span class="vqa-select-wrap">
-                    <select id="vqa-rows-@where" class="vqa-rows-select" name="size" data-first="@Model.FirstNumber">
+                    <select data-styled id="vqa-rows-@where" class="vqa-rows-select" name="size" data-first="@Model.FirstNumber">
                         @foreach (var option in iTutor.Web.Models.VoiceQaFilter.SizeOptions)
                         {
                             <option value="@option" selected="@(option == Model.PageSize)">@option</option>
@@ -104,6 +104,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=19">
+    <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
 @Html.AntiForgeryToken()
@@ -175,7 +176,7 @@
                         <span>Voice</span>
                         <span class="vqa-select-wrap vqa-select-flag">
                             <span class="vqa-flag" aria-hidden="true"></span>
-                            <select id="vqa-voice" aria-label="Voice">
+                            <select data-styled id="vqa-voice" aria-label="Voice">
                                 @foreach (var voice in Model.Voices)
                                 {
                                     <option value="@voice.AzureName" data-hint="@voice.BrowserHint">@voice.DisplayName</option>
@@ -186,7 +187,7 @@
                     <label class="vqa-field">
                         <span>Speed</span>
                         <span class="vqa-select-wrap">
-                            <select id="vqa-rate" aria-label="Speed">
+                            <select data-styled id="vqa-rate" aria-label="Speed">
                                 <option value="0.75">0.75x (Slow)</option>
                                 <option value="1" selected>1x (Normal)</option>
                                 <option value="1.2">1.2x (Fast)</option>
@@ -197,7 +198,7 @@
                     <label class="vqa-field">
                         <span>Read</span>
                         <span class="vqa-select-wrap">
-                            <select id="vqa-mode" aria-label="What to read">
+                            <select data-styled id="vqa-mode" aria-label="What to read">
                                 <option value="full" selected>Question, options and answer</option>
                                 <option value="qa">Question and answer (skip options)</option>
                                 <option value="answer">Answers only</option>
@@ -239,7 +240,7 @@
                     <span>Subject</span>
                     <span class="vqa-select-wrap">
                         @* No name: on phones this mirrors the subject buttons above, which carry the value. *@
-                        <select id="vqa-subject" aria-label="Subject">
+                        <select data-styled id="vqa-subject" aria-label="Subject">
                             <option value="" selected="@(Model.Filter.Subject is null)">All subjects</option>
                             @foreach (var subject in Model.Subjects)
                             {
@@ -251,7 +252,7 @@
                 <label class="vqa-field vqa-year-field">
                     <span>Year</span>
                     <span class="vqa-select-wrap">
-                        <select name="year" id="vqa-year" aria-label="Question paper year">
+                        <select data-styled name="year" id="vqa-year" aria-label="Question paper year">
                             <option value="">All years</option>
                             @foreach (var y in Model.Years)
                             {
@@ -308,7 +309,7 @@
                 Repeat each question
             </label>
             <span class="vqa-select-wrap">
-                <select id="vqa-repeat" aria-describedby="vqa-repeat-help">
+                <select data-styled id="vqa-repeat" aria-describedby="vqa-repeat-help">
                     @for (var r = 1; r <= 5; r++)
                     {
                         <option value="@r" selected="@(r == 1)">@(r == 1 ? "1 time" : $"{r} times")</option>
@@ -494,5 +495,6 @@
 
 @section Scripts {
     <script src="/js/saved-questions.js?v=1"></script>
-    <script src="/js/voice-qa.js?v=13"></script>
+    <script src="/js/voice-qa.js?v=14"></script>
+    <script src="/js/styled-select.js?v=2"></script>
 }

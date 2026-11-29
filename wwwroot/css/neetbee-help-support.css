@@ -76,3 +76,8 @@
   .hs-grid { grid-template-columns: 1fr; }
   .hs-need, .hs-tickets { flex-wrap: wrap; }
 }
+
+/* Bee mascot in the hero (same image as the other pages) */
+.hs-hero .hs-mascot { flex: none; height: 120px; width: auto; max-width: 140px; margin-left: 0; object-fit: contain; }
+.hs-hero .hs-hero-copy { flex: 1; min-width: 0; }
+@media (max-width: 900px) { .hs-hero .hs-mascot { height: 90px; } }

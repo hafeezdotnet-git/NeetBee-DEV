@@ -56,13 +56,9 @@
             </div>
         </div>
 
-        <button class="nb-icon-btn theme-toggle" type="button" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="true">
+        <button class="nb-icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.5 8.5 0 1 0 20.2 15.3Z"/></svg>
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        </button>
-
-        <button class="nb-icon-btn install-app-button" type="button" data-install-app aria-label="Install NEET BEE app" title="Install NEET BEE app" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
         </button>
 
         <span class="nb-profile" tabindex="0">
@@ -72,8 +68,8 @@
 
         <a class="nb-icon-btn nb-settings-btn@(page == "Study/Settings" ? " active" : "")" asp-controller="Study" asp-action="Settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.1.62a2 2 0 0 1-1.02 1.4l-.54.31a2 2 0 0 1-1.73.1l-.58-.25a2 2 0 0 0-2.45.73l-.22.38a2 2 0 0 0 .45 2.52l.48.4a2 2 0 0 1 .68 1.48v.62a2 2 0 0 1-.68 1.48l-.48.4a2 2 0 0 0-.45 2.52l.22.38a2 2 0 0 0 2.45.73l.58-.25a2 2 0 0 1 1.73.1l.54.31a2 2 0 0 1 1.02 1.4l.1.62a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.1-.62a2 2 0 0 1 1.02-1.4l.54-.31a2 2 0 0 1 1.73-.1l.58.25a2 2 0 0 0 2.45-.73l.22-.38a2 2 0 0 0-.45-2.52l-.48-.4a2 2 0 0 1-.68-1.48v-.62a2 2 0 0 1 .68-1.48l.48-.4a2 2 0 0 0 .45-2.52l-.22-.38a2 2 0 0 0-2.45-.73l-.58.25a2 2 0 0 1-1.73-.1l-.54-.31a2 2 0 0 1-1.02-1.4l-.1-.62a2 2 0 0 0-2-1.72Z"/><circle cx="12" cy="12" r="3"/></svg></a>
 
-        <form class="nb-logout-form" asp-controller="Account" asp-action="Logout" method="post">
-            <button class="nb-logout" type="submit" data-loading="Signing out"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/logout.svg')" aria-hidden="true"></span>Log out</button>
+        <form class="nb-logout-form" asp-controller="Account" asp-action="Logout" method="post" data-confirm="You will need to sign in again to continue." data-confirm-title="Are you sure you want to log out?" data-confirm-ok="Yes, log out" data-confirm-cancel="Stay signed in" data-confirm-icon="logout">
+            <button class="nb-logout" type="submit"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/logout.svg')" aria-hidden="true"></span>Log out</button>
         </form>
     </div>
 </header>

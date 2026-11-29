@@ -351,11 +351,11 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         return View("Checkout", key);
     }
 
-    public IActionResult Performance() => ComingSoon("Performance");
+    public IActionResult Performance() => View();
 
     public IActionResult SavedQuestions() => View();
 
-    public IActionResult Achievements() => ComingSoon("Achievements");
+    public IActionResult Achievements() => View();
 
     public IActionResult Settings() => View();
 

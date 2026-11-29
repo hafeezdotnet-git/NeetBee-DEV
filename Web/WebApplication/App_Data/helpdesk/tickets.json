@@ -1,0 +1,15 @@
+[
+  {
+    "id": "15275df7-a125-4fba-a093-dd5249cb6b14",
+    "userName": "hafsamuskan735",
+    "subject": "Test ticket sytem",
+    "category": "Mock tests",
+    "priority": "Normal",
+    "description": "Test ticket sytem",
+    "status": "Open",
+    "createdUtc": "2026-11-29T07:12:17.6437187Z",
+    "attachmentFile": null,
+    "attachmentName": null,
+    "code": "HD-15275D"
+  }
+]

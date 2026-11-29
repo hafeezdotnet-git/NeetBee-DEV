@@ -607,7 +607,7 @@
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { /* storage blocked */ }
         for (const [key, el] of [["voice", els.voice], ["rate", els.rate], ["mode", els.mode], ["repeat", els.repeat]]) {
-            if (el && saved[key] && [...el.options].some((o) => o.value === saved[key])) el.value = saved[key];
+            if (el && saved[key] && [...el.options].some((o) => o.value === saved[key])) { el.value = saved[key]; if (window.refreshStyledSelect) window.refreshStyledSelect(el); }
         }
     }
     function saveSettings() {

@@ -11,9 +11,6 @@ namespace iTutor.Web.Controllers;
 
 public sealed class AccountController(GatewayClient gateway, IConfiguration configuration, ILogger<AccountController> logger) : Controller
 {
-    /// <summary>Developer testing only: SHOW_OTP_IN_UI set to YES or Y puts the emailed code into the code field.</summary>
-    private bool ShowOtpInUi => configuration["SHOW_OTP_IN_UI"]?.Trim().ToUpperInvariant() is "YES" or "Y";
-
     /// <summary>Name of the temporary cookie that holds the Google sign-in result.</summary>
     public const string ExternalScheme = "External";
 
@@ -79,71 +76,9 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         return RedirectToAction("Index", "Dashboard");
     }
 
-    private async Task RefreshCaptchaAsync(LoginViewModel model, CancellationToken ct)
-    {
-        var result = await gateway.GetCaptchaAsync(ct);
-        if (result.Ok && result.Value is not null)
-        {
-            model.CaptchaId = result.Value.Id;
-            model.CaptchaImage = result.Value.ImageData;
-            model.CaptchaAnswer = string.Empty;
-            // Tag Helpers prefer attempted ModelState values over the updated model values.
-            // Remove the consumed challenge values so the refreshed image and hidden ID stay paired.
-            ModelState.Remove(nameof(LoginViewModel.CaptchaId));
-            ModelState.Remove(nameof(LoginViewModel.CaptchaAnswer));
-        }
-        else
-        {
-            ModelState.AddModelError(string.Empty, result.Error ?? "CAPTCHA could not be loaded. Refresh the page to try again.");
-        }
-    }
-
-    private async Task RefreshRegisterCaptchaAsync(RegisterViewModel model, CancellationToken ct)
-    {
-        var result = await gateway.GetCaptchaAsync(ct);
-        if (result.Ok && result.Value is not null)
-        {
-            model.CaptchaId = result.Value.Id;
-            model.CaptchaImage = result.Value.ImageData;
-            model.CaptchaAnswer = string.Empty;
-            ModelState.Remove(nameof(RegisterViewModel.CaptchaId));
-        }
-        else
-        {
-            ModelState.AddModelError(string.Empty, result.Error ?? "The security check could not be loaded. Refresh the page to try again.");
-        }
-    }
-
-    private async Task RefreshEmailCodeCaptchaAsync(EmailCodeViewModel model, CancellationToken ct)
-    {
-        var result = await gateway.GetCaptchaAsync(ct);
-        if (result.Ok && result.Value is not null)
-        {
-            model.CaptchaId = result.Value.Id;
-            model.CaptchaImage = result.Value.ImageData;
-            model.CaptchaAnswer = string.Empty;
-            ModelState.Remove(nameof(EmailCodeViewModel.CaptchaId));
-        }
-        else
-        {
-            ModelState.AddModelError(string.Empty, result.Error ?? "The security check could not be loaded. Refresh the page to try again.");
-        }
-    }
-
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> NewCaptcha(CancellationToken ct)
-    {
-        var result = await gateway.GetCaptchaAsync(ct);
-        if (!result.Ok || result.Value is null)
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = result.Error ?? "CAPTCHA could not be loaded. Please try again." });
-
-        return Json(new { id = result.Value.Id, image = result.Value.ImageData });
-    }
-
-    [HttpGet]
-    [AllowAnonymous]
-    public async Task<IActionResult> Register(CancellationToken ct)
+    public IActionResult Register()
     {
         logger.LogInformation("GET Account/Register requested");
 
@@ -153,9 +88,7 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
             return RedirectToAction("Index", "Dashboard");
         }
 
-        var model = new RegisterViewModel();
-        await RefreshRegisterCaptchaAsync(model, ct);
-        return View(model);
+        return View(new RegisterViewModel());
     }
 
     [HttpPost]
@@ -168,250 +101,22 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         if (!ModelState.IsValid)
         {
             logger.LogWarning("Register form is invalid for user {UserName}", model.UserName);
-            await RefreshRegisterCaptchaAsync(model, ct);
             return View(model);
         }
 
-        var sent = await gateway.RequestRegistrationCodeAsync(model.UserName.Trim(), model.Email.Trim(), model.Password, model.CaptchaId, model.CaptchaAnswer.Trim(), ct);
-        if (!sent.Ok)
-        {
-            logger.LogWarning("Sign-up code request failed at gateway for user {UserName}: {Error}", model.UserName, sent.Error);
-            ModelState.AddModelError(string.Empty, sent.Error ?? "The code could not be sent. Please try again.");
-            model.Password = string.Empty;
-            model.ConfirmPassword = string.Empty;
-            ModelState.Remove(nameof(RegisterViewModel.Password));
-            ModelState.Remove(nameof(RegisterViewModel.ConfirmPassword));
-            await RefreshRegisterCaptchaAsync(model, ct);
-            return View(model);
-        }
+        var result = await gateway.RegisterAsync(
+            model.UserName.Trim(), model.Email.Trim(), model.Password, ct);
 
-        // The account is created only after the emailed code is confirmed. The address is kept in TempData, not the URL.
-        TempData["RegisterEmail"] = model.Email.Trim();
-        if (sent.Value is not null && ShowOtpInUi)
-            TempData["DevOtp"] = sent.Value;
-        logger.LogInformation("Sign-up code sent for user {UserName}, redirecting to code entry", model.UserName);
-        return RedirectToAction(nameof(VerifyRegistration));
-    }
-
-    /// <summary>Step 2 of sign-up: asks for the 6-digit code emailed to the new address.</summary>
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult VerifyRegistration()
-    {
-        logger.LogInformation("GET Account/VerifyRegistration requested");
-
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            logger.LogDebug("Verify registration page skipped: user is already signed in");
-            return RedirectToAction("Index", "Dashboard");
-        }
-
-        if (TempData["RegisterEmail"] is not string email || string.IsNullOrEmpty(email))
-        {
-            logger.LogWarning("Verify registration page has no pending sign-up; redirecting to Register");
-            return RedirectToAction(nameof(Register));
-        }
-
-        TempData.Keep("RegisterEmail");
-        return View(new VerifyCodeViewModel { Email = email });
-    }
-
-    /// <summary>
-    /// Step 2 (submit): checks the code, creates the account and signs the user in. The code is never logged.
-    /// </summary>
-    [HttpPost]
-    [AllowAnonymous]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> VerifyRegistration(VerifyCodeViewModel model, CancellationToken ct)
-    {
-        logger.LogInformation("POST Account/VerifyRegistration for {Email}", MaskEmail(model.Email));
-        TempData.Keep("RegisterEmail");
-
-        if (!ModelState.IsValid)
-        {
-            logger.LogWarning("Verify registration form is invalid for {Email}", MaskEmail(model.Email));
-            return View(model);
-        }
-
-        var signIn = await gateway.VerifyRegistrationAsync(model.Email.Trim(), model.Code.Trim(), ct);
-        if (!signIn.Ok || signIn.Value is null)
-        {
-            logger.LogWarning("Sign-up verification failed at gateway for {Email}: {Error}", MaskEmail(model.Email), signIn.Error);
-            ModelState.AddModelError(string.Empty, signIn.Error ?? "The code is incorrect or has expired.");
-            return View(model);
-        }
-
-        var me = await gateway.MeAsync(signIn.Value.AccessToken, ct);
-        if (!me.Ok || me.Value is null)
-        {
-            logger.LogWarning("Sign-up for {Email} succeeded but the identity lookup failed: {Error}", MaskEmail(model.Email), me.Error);
-            ModelState.AddModelError(string.Empty, me.Error ?? "Sign-in failed. Please try again.");
-            return View(model);
-        }
-
-        await SignInAsync(me.Value, signIn.Value);
-        TempData.Remove("RegisterEmail");
-        TempData.Remove("DevOtp");
-        logger.LogInformation("Account created and signed in for user {UserName}", me.Value.UserName);
-        return RedirectToAction("Index", "Dashboard");
-    }
-
-    /// <summary>Shown after a successful registration, with a button that goes to the sign-in page.</summary>
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult Registered()
-    {
-        logger.LogInformation("GET Account/Registered requested");
-
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            logger.LogDebug("Registered page skipped: user is already signed in");
-            return RedirectToAction("Index", "Dashboard");
-        }
-
-        // Only reachable straight after a registration; opening it directly goes to the sign-in page.
-        if (TempData["RegisteredUserName"] is not string userName || string.IsNullOrEmpty(userName))
-        {
-            logger.LogDebug("Registered page has no pending registration; redirecting to Login");
-            return RedirectToAction(nameof(Login));
-        }
-
-        ViewData["UserName"] = userName;
-        return View();
-    }
-
-    /// <summary>Step 1 of a password reset: asks for the account's email address and the security check.</summary>
-    [HttpGet]
-    [AllowAnonymous]
-    public async Task<IActionResult> ForgotPassword(CancellationToken ct)
-    {
-        logger.LogInformation("GET Account/ForgotPassword requested");
-
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            logger.LogDebug("Forgot password page skipped: user is already signed in");
-            return RedirectToAction("Index", "Dashboard");
-        }
-
-        var model = new ForgotPasswordViewModel();
-        await RefreshCaptchaAsync(model, ct);
-        return View(model);
-    }
-
-    /// <summary>
-    /// Step 1 (submit): asks the auth service to email a reset code, then moves on to the code entry page.
-    /// The same message is shown whether or not the address has an account.
-    /// </summary>
-    [HttpPost]
-    [AllowAnonymous]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, CancellationToken ct)
-    {
-        logger.LogInformation("POST Account/ForgotPassword for {Email}", MaskEmail(model.Email));
-
-        if (!ModelState.IsValid)
-        {
-            logger.LogWarning("Forgot password form is invalid for {Email}", MaskEmail(model.Email));
-            await RefreshCaptchaAsync(model, ct);
-            return View(model);
-        }
-
-        var email = model.Email.Trim();
-        var sent = await gateway.RequestPasswordResetAsync(email, model.CaptchaId, model.CaptchaAnswer.Trim(), ct);
-        if (!sent.Ok)
-        {
-            logger.LogWarning("Password reset request failed at gateway for {Email}: {Error}", MaskEmail(email), sent.Error);
-            ModelState.AddModelError(string.Empty, sent.Error ?? "The code could not be sent. Please try again.");
-            await RefreshCaptchaAsync(model, ct);
-            return View(model);
-        }
-
-        // Kept in TempData rather than the URL, so the address is not shown in the address bar.
-        if (sent.Value is not null && ShowOtpInUi) TempData["DevOtp"] = sent.Value;
-        TempData["ResetEmail"] = email;
-        TempData["Message"] = "If an account exists for that email, we have sent a 6-digit code. It expires in 10 minutes.";
-        logger.LogInformation("Password reset code requested for {Email}, redirecting to code entry", MaskEmail(email));
-        return RedirectToAction(nameof(ResetPassword));
-    }
-
-    /// <summary>Step 2 of a password reset: asks for the emailed code and the new password.</summary>
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult ResetPassword()
-    {
-        logger.LogInformation("GET Account/ResetPassword requested");
-
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            logger.LogDebug("Reset password page skipped: user is already signed in");
-            return RedirectToAction("Index", "Dashboard");
-        }
-
-        if (TempData["ResetEmail"] is not string email || string.IsNullOrEmpty(email))
-        {
-            logger.LogWarning("Reset password page has no pending email; redirecting to ForgotPassword");
-            return RedirectToAction(nameof(ForgotPassword));
-        }
-
-        TempData.Keep("ResetEmail");
-        return View(new ResetPasswordViewModel { Email = email });
-    }
-
-    /// <summary>
-    /// Step 2 (submit): checks the emailed code and sets the new password. The auth service signs out every session
-    /// that used the old password. The code and the password are never logged.
-    /// </summary>
-    [HttpPost]
-    [AllowAnonymous]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model, CancellationToken ct)
-    {
-        logger.LogInformation("POST Account/ResetPassword for {Email}", MaskEmail(model.Email));
-
-        if (!ModelState.IsValid)
-        {
-            logger.LogWarning("Reset password form is invalid for {Email}", MaskEmail(model.Email));
-            return View(model);
-        }
-
-        var result = await gateway.ResetPasswordAsync(model.Email.Trim(), model.Code.Trim(), model.NewPassword, ct);
         if (!result.Ok)
         {
-            logger.LogWarning("Password reset failed at gateway for {Email}: {Error}", MaskEmail(model.Email), result.Error);
-            ModelState.AddModelError(string.Empty, result.Error ?? "The password could not be changed. Please try again.");
-            // Clear the typed values, and stop Tag Helpers from writing them back into the form.
-            model.Code = string.Empty;
-            model.NewPassword = string.Empty;
-            model.ConfirmPassword = string.Empty;
-            ModelState.Remove(nameof(ResetPasswordViewModel.Code));
-            ModelState.Remove(nameof(ResetPasswordViewModel.NewPassword));
-            ModelState.Remove(nameof(ResetPasswordViewModel.ConfirmPassword));
+            logger.LogWarning("Register failed at gateway for user {UserName}: {Error}", model.UserName, result.Error);
+            ModelState.AddModelError(string.Empty, result.Error ?? "Account could not be created.");
             return View(model);
         }
 
-        TempData.Remove("ResetEmail");
-        TempData.Remove("DevOtp");
-        TempData["Message"] = "Your password has been changed. Please sign in with your new password.";
-        logger.LogInformation("Password reset completed for {Email}", MaskEmail(model.Email));
+        logger.LogInformation("Account created for user {UserName}", model.UserName);
+        TempData["Message"] = "Your account has been created. Please sign in.";
         return RedirectToAction(nameof(Login));
-    }
-
-    /// <summary>Puts a fresh security check on the forgot password form. Each challenge works once.</summary>
-    private async Task RefreshCaptchaAsync(ForgotPasswordViewModel model, CancellationToken ct)
-    {
-        var result = await gateway.GetCaptchaAsync(ct);
-        if (result.Ok && result.Value is not null)
-        {
-            model.CaptchaId = result.Value.Id;
-            model.CaptchaImage = result.Value.ImageData;
-            model.CaptchaAnswer = string.Empty;
-            ModelState.Remove(nameof(ForgotPasswordViewModel.CaptchaId));
-            ModelState.Remove(nameof(ForgotPasswordViewModel.CaptchaAnswer));
-        }
-        else
-        {
-            ModelState.AddModelError(string.Empty, result.Error ?? "CAPTCHA could not be loaded. Refresh the page to try again.");
-        }
     }
 
     /// <summary>Step 1 of email-code sign-in: asks for an email address.</summary>
@@ -428,7 +133,7 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         }
 
         var model = new EmailCodeViewModel();
-        await RefreshEmailCodeCaptchaAsync(model, ct);
+        await RefreshCaptchaAsync(model, ct);
         return View(model);
     }
 
@@ -443,22 +148,21 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         if (!ModelState.IsValid)
         {
             logger.LogWarning("Email code form is invalid for {Email}", MaskEmail(model.Email));
-            await RefreshEmailCodeCaptchaAsync(model, ct);
+            await RefreshCaptchaAsync(model, ct);
             return View(model);
         }
 
         var email = model.Email.Trim();
-        var sent = await gateway.RequestEmailCodeAsync(email, model.CaptchaId, model.CaptchaAnswer.Trim(), ct);
+        var sent = await gateway.RequestEmailCodeAsync(email, model.CaptchaId, model.CaptchaAnswer, ct);
         if (!sent.Ok)
         {
             logger.LogWarning("Email code request failed at gateway for {Email}: {Error}", MaskEmail(email), sent.Error);
             ModelState.AddModelError(string.Empty, sent.Error ?? "The code could not be sent. Please try again.");
-            await RefreshEmailCodeCaptchaAsync(model, ct);
+            await RefreshCaptchaAsync(model, ct);
             return View(model);
         }
 
         // Kept in TempData rather than the URL, so the address is not shown in the address bar.
-        if (sent.Value is not null && ShowOtpInUi) TempData["DevOtp"] = sent.Value;
         TempData["OtpEmail"] = email;
         logger.LogInformation("Email code sent for {Email}, redirecting to code entry", MaskEmail(email));
         return RedirectToAction(nameof(VerifyCode));
@@ -522,7 +226,6 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
 
         await SignInAsync(me.Value, signIn.Value);
         TempData.Remove("OtpEmail");
-        TempData.Remove("DevOtp");
         logger.LogInformation("Email code sign-in completed for user {UserName}", me.Value.UserName);
         return RedirectToAction("Index", "Dashboard");
     }
@@ -616,7 +319,58 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         logger.LogInformation("Logout completed for user {UserName}", User.Identity?.Name);
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction(nameof(LoggedOut));
+    }
+
+    /// <summary>Gives the page a new security check. The refresh button on the sign-in pages calls this.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> NewCaptcha(CancellationToken ct)
+    {
+        var captcha = await NewCaptchaAsync(ct);
+        if (captcha is null)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "The security check could not be loaded. Please try again." });
+        }
+
+        return Json(new { id = captcha.Value.Id, image = captcha.Value.Image });
+    }
+
+    private async Task<(string Id, string Image)?> NewCaptchaAsync(CancellationToken ct)
+    {
+        var captcha = await gateway.GetCaptchaAsync(ct);
+        if (!captcha.Ok || captcha.Value is null)
+        {
+            logger.LogWarning("Security check could not be loaded: {Error}", captcha.Error);
+            return null;
+        }
+
+        return (captcha.Value.Id, captcha.Value.ImageData);
+    }
+
+    private async Task RefreshCaptchaAsync(LoginViewModel model, CancellationToken ct)
+    {
+        var captcha = await NewCaptchaAsync(ct);
+        model.CaptchaId = captcha?.Id ?? string.Empty;
+        model.CaptchaImage = captcha?.Image ?? string.Empty;
+        model.CaptchaAnswer = string.Empty;
+    }
+
+    private async Task RefreshCaptchaAsync(EmailCodeViewModel model, CancellationToken ct)
+    {
+        var captcha = await NewCaptchaAsync(ct);
+        model.CaptchaId = captcha?.Id ?? string.Empty;
+        model.CaptchaImage = captcha?.Image ?? string.Empty;
+        model.CaptchaAnswer = string.Empty;
+    }
+
+    /// <summary>The page shown after the user signs out.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult LoggedOut()
+    {
+        ViewData["Title"] = "Logged out";
+        return View();
     }
 
     /// <summary>

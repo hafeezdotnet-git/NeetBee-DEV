@@ -210,6 +210,7 @@
         fSize.value = String(state.size);
         pagerSize.value = String(state.size);
         fAnswers.checked = state.answersOnly;
+        [fSubject, fYear, fSize, pagerSize].forEach(function (s) { if (window.refreshStyledSelect) window.refreshStyledSelect(s); });
     }
 
     function fillYears(all) {
@@ -226,6 +227,7 @@
             fYear.appendChild(o);
         });
         fYear.value = state.year;
+        if (window.refreshStyledSelect) window.refreshStyledSelect(fYear);
     }
 
     function render() {

@@ -1,0 +1,245 @@
+@model iTutor.Web.Models.TicketListView
+@{
+    ViewData["Title"] = "Helpdesk";
+    Layout = "_DashboardLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-tickets.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
+}
+
+@section Scripts {
+    <script src="/js/confirm-dialog.js?v=1"></script>
+    <script src="/js/helpdesk.js?v=7"></script>
+    <script src="/js/styled-select.js?v=1"></script>
+}
+
+<div class="tk-page">
+    <section class="tk-hero">
+        <div class="tk-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M21 19c0 1.5-2 2-5 2h-2"/></svg>
+        </div>
+        <img class="tk-mascot" src="/img/neetbee-bee.png" alt="" aria-hidden="true">
+        <div class="tk-hero-copy">
+            <h1>Helpdesk &ndash; My Tickets</h1>
+            <p>View, track and manage your support tickets.</p>
+        </div>
+        <ul class="tk-points">
+            <li><span class="tk-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Track ticket status</li>
+            <li><span class="tk-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Get timely updates</li>
+            <li><span class="tk-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3 3 7-7"/></svg></span>Quick resolution</li>
+        </ul>
+        <a class="tk-raise" asp-controller="HelpDesk" asp-action="RaiseTicket">
+            <span aria-hidden="true">+</span> Raise a Ticket
+        </a>
+    </section>
+
+    @if (Model.Message is not null)
+    {
+        <div class="tk-alert" role="status">@Model.Message</div>
+    }
+
+    <section class="tk-stats">
+        <div class="tk-stat">
+            <span class="tk-stat-ico tk-tone-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+            </span>
+            <div><span>Total Tickets</span><b>@Model.Total</b></div>
+        </div>
+        <div class="tk-stat">
+            <span class="tk-stat-ico tk-tone-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+            </span>
+            <div><span>Resolved</span><b>@Model.Resolved</b></div>
+        </div>
+        <div class="tk-stat">
+            <span class="tk-stat-ico tk-tone-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/></svg>
+            </span>
+            <div><span>In Progress</span><b>@Model.InProgress</b></div>
+        </div>
+        <div class="tk-stat">
+            <span class="tk-stat-ico tk-tone-orange" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+            </span>
+            <div><span>Open</span><b>@Model.Open</b></div>
+        </div>
+    </section>
+
+    <form class="tk-filters" method="get" asp-controller="HelpDesk" asp-action="Tickets" data-autosubmit>
+        <div class="tk-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" name="q" value="@Model.Query" placeholder="Search by ticket ID, subject or keyword..." />
+        </div>
+        <div class="tk-select">
+            <select data-styled name="status" aria-label="Filter by status">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Status))">All Status</option>
+                <option value="Open" selected="@(Model.Status == "Open")">Open</option>
+                <option value="In Progress" selected="@(Model.Status == "In Progress")">In Progress</option>
+                <option value="Resolved" selected="@(Model.Status == "Resolved")">Resolved</option>
+            </select>
+            <svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="tk-select">
+            <select data-styled name="priority" aria-label="Filter by priority">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Priority))">All Priority</option>
+                <option value="High" selected="@(Model.Priority == "High")">High</option>
+                <option value="Normal" selected="@(Model.Priority == "Normal")">Normal</option>
+                <option value="Low" selected="@(Model.Priority == "Low")">Low</option>
+            </select>
+            <svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="tk-select tk-select-date">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <select data-styled name="period" aria-label="Filter by time">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Period))">All Time</option>
+                <option value="today" selected="@(Model.Period == "today")">Today</option>
+                <option value="7" selected="@(Model.Period == "7")">Last 7 days</option>
+                <option value="30" selected="@(Model.Period == "30")">Last 30 days</option>
+            </select>
+            <svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <noscript><button type="submit" class="tk-go">Apply</button></noscript>
+    </form>
+
+    <section class="tk-card">
+        @if (Model.FilteredCount == 0)
+        {
+            <div class="tk-empty">
+                @if (Model.Total == 0)
+                {
+                    <p>You have not raised any tickets yet.</p>
+                    <a asp-controller="HelpDesk" asp-action="RaiseTicket">Raise your first ticket</a>
+                }
+                else
+                {
+                    <p>No tickets match your search or filters.</p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="tk-table-wrap">
+                <table class="tk-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Subject</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Raised On</th>
+                            <th>Last Update</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.Items)
+                        {
+                            <tr>
+                                <td><a class="tk-id" asp-action="Details" asp-route-id="@t.Id">@t.Code</a></td>
+                                <td class="tk-subject"><b>@t.Subject</b><small>@t.Description</small></td>
+                                <td>
+                                    <span class="tk-cat">
+                                        @switch (t.Category)
+                                        {
+                                            case "Mock tests":
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+                                                break;
+                                            case "Courses":
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+                                                break;
+                                            case "Payments":
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+                                                break;
+                                            case "Account":
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                                break;
+                                            case "Video / Audio":
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                                break;
+                                            default:
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg>
+                                                break;
+                                        }
+                                        <span>@t.Category</span>
+                                    </span>
+                                </td>
+                                <td><span class="tk-pill tk-prio-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
+                                <td>
+                                    <span class="tk-pill tk-status-@t.Status.ToLowerInvariant().Replace(" ", "-")">
+                                        @if (t.Status == "Open")
+                                        {
+                                            <i class="tk-dot" aria-hidden="true"></i>
+                                        }
+                                        else if (t.Status == "In Progress")
+                                        {
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/></svg>
+                                        }
+                                        else
+                                        {
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M8 12.5l3 3 5-6" stroke="#fff"/></svg>
+                                        }
+                                        @t.Status
+                                    </span>
+                                </td>
+                                <td>@t.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                <td>@t.LastUpdatedUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                <td class="tk-actions">
+                                    <a class="tk-act" asp-action="Details" asp-route-id="@t.Id" title="View ticket" aria-label="View ticket">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </a>
+                                    @if (t.Status != "Resolved")
+                                    {
+                                        <a class="tk-act" asp-action="Details" asp-route-id="@t.Id" asp-fragment="reply" title="Reply to ticket" aria-label="Reply to ticket">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
+                                        </a>
+                                        <form class="tk-inline" asp-action="Delete" asp-route-id="@t.Id" method="post" data-confirm="Its replies and attachments will be removed for good." data-confirm-title="Delete this ticket?" data-confirm-ok="Yes, delete" data-confirm-cancel="Keep ticket">
+                                            <button type="submit" class="tk-act tk-act-delete" title="Delete ticket" aria-label="Delete ticket">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tk-footer">
+                <span>Showing @Model.FirstShown &ndash; @Model.LastShown of @Model.FilteredCount tickets</span>
+                <nav class="tk-pager" aria-label="Ticket pages">
+                    @if (Model.Page <= 1)
+                    {
+                        <span class="tk-pg is-disabled" aria-hidden="true">&laquo;</span>
+                        <span class="tk-pg is-disabled" aria-hidden="true">&lsaquo;</span>
+                    }
+                    else
+                    {
+                        <a class="tk-pg" href="@Url.Action("Tickets", new { q = Model.Query, status = Model.Status, priority = Model.Priority, period = Model.Period, page = 1 })" aria-label="First page">&laquo;</a>
+                        <a class="tk-pg" href="@Url.Action("Tickets", new { q = Model.Query, status = Model.Status, priority = Model.Priority, period = Model.Period, page = Model.Page - 1 })" aria-label="Previous page">&lsaquo;</a>
+                    }
+
+                    @for (var n = 1; n <= Model.PageCount; n++)
+                    {
+                        <a class="tk-pg @(n == Model.Page ? "is-active" : string.Empty)" href="@Url.Action("Tickets", new { q = Model.Query, status = Model.Status, priority = Model.Priority, period = Model.Period, page = n })" aria-current="@(n == Model.Page ? "page" : null)">@n</a>
+                    }
+
+                    @if (Model.Page >= Model.PageCount)
+                    {
+                        <span class="tk-pg is-disabled" aria-hidden="true">&rsaquo;</span>
+                        <span class="tk-pg is-disabled" aria-hidden="true">&raquo;</span>
+                    }
+                    else
+                    {
+                        <a class="tk-pg" href="@Url.Action("Tickets", new { q = Model.Query, status = Model.Status, priority = Model.Priority, period = Model.Period, page = Model.Page + 1 })" aria-label="Next page">&rsaquo;</a>
+                        <a class="tk-pg" href="@Url.Action("Tickets", new { q = Model.Query, status = Model.Status, priority = Model.Priority, period = Model.Period, page = Model.PageCount })" aria-label="Last page">&raquo;</a>
+                    }
+                </nav>
+            </div>
+        }
+    </section>
+</div>
