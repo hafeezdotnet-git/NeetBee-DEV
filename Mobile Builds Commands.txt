@@ -1,0 +1,7 @@
+dotnet publish Mobile\MobileApp\iTutor.Mobile.csproj -f net11.0-android -c Release
+
+iOS:
+
+dotnet build Mobile/MobileApp/iTutor.Mobile.csproj -f net11.0-ios -t:Run
+
+dotnet publish Mobile/MobileApp/iTutor.Mobile.csproj -f net11.0-ios -c Release -p:BuildIpa=true -p:CodesignKey="Apple Distribution: Your Name (TEAMID)" -p:CodesignProvision="NEET BEE App Store profile"
