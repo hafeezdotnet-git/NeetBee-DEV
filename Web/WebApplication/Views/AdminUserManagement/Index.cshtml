@@ -1,0 +1,127 @@
+@model IReadOnlyList<iTutor.Web.Services.ManagedUser>
+@{
+    ViewData["Title"] = "User Management";
+    Layout = "_AdminLayout";
+    var by = ViewData["By"] as string ?? "email";
+    var query = ViewData["Query"] as string ?? string.Empty;
+    var error = ViewData["Error"] as string;
+    var saved = TempData["UserSaved"] as string;
+    var failed = TempData["UserError"] as string;
+}
+<link rel="stylesheet" href="~/css/neetbee-admin-access.css" asp-append-version="true" />
+
+<section class="aa-banner">
+    <div>
+        <h1>User Management</h1>
+        <p class="aa-sub">Search a user by email, user ID or mobile number. Lock or unlock an account, reset a password, delete a user, or create a new user.</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(saved))
+{
+    <div class="aa-alert is-ok" role="status">@saved</div>
+}
+@if (!string.IsNullOrEmpty(failed))
+{
+    <div class="aa-alert is-error" role="alert">@failed</div>
+}
+
+<section class="aa-card">
+    <h2>Find a user</h2>
+    <form method="get" asp-action="Index" class="um-search">
+        <label class="aa-field">
+            <span>Search by</span>
+            <select name="by">
+                <option value="email" selected="@(by == "email" ? "selected" : null)">Email</option>
+                <option value="userid" selected="@(by == "userid" ? "selected" : null)">User ID</option>
+                <option value="mobile" selected="@(by == "mobile" ? "selected" : null)">Mobile number</option>
+            </select>
+        </label>
+        <label class="aa-field um-grow">
+            <span>Value</span>
+            <input name="query" value="@query" maxlength="256" autocomplete="off" placeholder="e.g. student@example.com, 42 or 9876543210">
+        </label>
+        <div class="aa-actions">
+            <button type="submit" class="aa-btn is-primary">Search</button>
+        </div>
+    </form>
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <p class="aa-status is-error">@error</p>
+    }
+    else if (!string.IsNullOrEmpty(query) && Model.Count == 0)
+    {
+        <p class="aa-hint">No user found for that @(by == "userid" ? "user ID" : by == "mobile" ? "mobile number" : "email").</p>
+    }
+</section>
+
+@foreach (var u in Model)
+{
+    <section class="aa-card um-user">
+        <div class="um-user-head">
+            <h2>@u.UserName</h2>
+            <span class="aa-pill @(u.IsActive ? "is-on" : "is-off")">@(u.IsActive ? "Active" : "Locked")</span>
+        </div>
+        <dl class="um-details">
+            <div><dt>Name</dt><dd>@u.UserName</dd></div>
+            <div><dt>Email</dt><dd>@u.Email</dd></div>
+            <div><dt>User ID</dt><dd>@u.Id</dd></div>
+            <div><dt>Mobile</dt><dd>@(string.IsNullOrEmpty(u.MobileNumber) ? "-" : u.MobileNumber)</dd></div>
+            <div><dt>Must change password</dt><dd>@(u.MustChangePassword ? "Yes" : "No")</dd></div>
+            <div><dt>Created</dt><dd>@u.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC</dd></div>
+        </dl>
+
+        <form method="post" asp-action="Action" asp-route-id="@u.Id" asp-route-by="@by" asp-route-query="@query" class="um-action" data-confirm="Apply this action to the user?">
+            @Html.AntiForgeryToken()
+            <label class="aa-field">
+                <span>Action</span>
+                <select name="action" required>
+                    <option value="">Choose an action</option>
+                    @if (u.IsActive)
+                    {
+                        <option value="lock">Lock account</option>
+                    }
+                    else
+                    {
+                        <option value="unlock">Unlock account</option>
+                    }
+                    <option value="reset">Reset password</option>
+                    <option value="delete">Delete user</option>
+                </select>
+            </label>
+            <label class="aa-field">
+                <span>New temporary password (only for Reset password)</span>
+                <input name="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password">
+            </label>
+            <div class="aa-actions">
+                <button type="submit" class="aa-btn is-primary">Apply</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="aa-card">
+    <h2>Create user</h2>
+    <form method="post" asp-action="Create" autocomplete="off" class="um-create">
+        @Html.AntiForgeryToken()
+        <label class="aa-field">
+            <span>User name</span>
+            <input name="userName" maxlength="64" required pattern="[A-Za-z0-9._\-]{3,64}" placeholder="for example, ahmed.ali">
+        </label>
+        <label class="aa-field">
+            <span>Email</span>
+            <input name="email" type="email" maxlength="254" required placeholder="name@example.com">
+        </label>
+        <label class="aa-field">
+            <span>Mobile number (optional)</span>
+            <input name="mobile" type="tel" maxlength="20" placeholder="9876543210">
+        </label>
+        <label class="aa-field">
+            <span>Temporary password (8 or more characters)</span>
+            <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
+        </label>
+        <div class="aa-actions">
+            <button type="submit" class="aa-btn is-primary">Create user</button>
+        </div>
+    </form>
+</section>

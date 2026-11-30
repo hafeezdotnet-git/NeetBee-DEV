@@ -10,6 +10,9 @@ public sealed record TokenResponse(string AccessToken, string RefreshToken, stri
 /// <summary>A user found by the admin search.</summary>
 public sealed record AdminUserMatch(int Id, string UserName, string Email, string? MobileNumber, bool IsActive, bool MustChangePassword);
 
+/// <summary>A user as the admin User Management page shows them.</summary>
+public sealed record ManagedUser(int Id, string UserName, string Email, string? MobileNumber, bool IsActive, bool MustChangePassword, DateTime CreatedAt);
+
 public sealed record CurrentUser(string Id, string UserName);
 public sealed record CaptchaChallenge(string Id, string ImageData);
 
@@ -326,6 +329,68 @@ public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
         {
             return new GatewayResult<IReadOnlyList<AdminUserMatch>>(false, null, Unreachable);
         }
+    }
+
+    /// <summary>User Management search by "email", "userid" or "mobile".</summary>
+    public async Task<GatewayResult<IReadOnlyList<ManagedUser>>> ManageSearchAsync(string by, string query, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(AdminKey))
+            return new GatewayResult<IReadOnlyList<ManagedUser>>(false, null, NotConfigured);
+
+        try
+        {
+            using var response = await SendAdminAsync(HttpMethod.Post, "api/auth/admin/manage/search", new { by, query }, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GatewayResult<IReadOnlyList<ManagedUser>>(false, null, await ReadErrorAsync(response, ct));
+
+            var users = await response.Content.ReadFromJsonAsync<List<ManagedUser>>(JsonOptions, ct);
+            return users is null
+                ? new GatewayResult<IReadOnlyList<ManagedUser>>(false, null, Unexpected)
+                : new GatewayResult<IReadOnlyList<ManagedUser>>(true, users, null);
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<IReadOnlyList<ManagedUser>>(false, null, Unreachable);
+        }
+    }
+
+    /// <summary>Locks (active false) or unlocks (active true) an account.</summary>
+    public Task<GatewayResult<bool>> ManageSetActiveAsync(int userId, bool active, CancellationToken ct) =>
+        ManageCallAsync(HttpMethod.Post, $"api/auth/admin/manage/{userId}/active", new { active }, ct);
+
+    public Task<GatewayResult<bool>> ManageDeleteAsync(int userId, CancellationToken ct) =>
+        ManageCallAsync(HttpMethod.Delete, $"api/auth/admin/manage/{userId}", null, ct);
+
+    public Task<GatewayResult<bool>> ManageCreateAsync(string userName, string email, string? mobileNumber, string password, CancellationToken ct) =>
+        ManageCallAsync(HttpMethod.Post, "api/auth/admin/manage/create",
+            new { userName, email, mobileNumber, password }, ct);
+
+    private async Task<GatewayResult<bool>> ManageCallAsync(HttpMethod method, string path, object? body, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(AdminKey))
+            return new GatewayResult<bool>(false, false, NotConfigured);
+
+        try
+        {
+            using var response = await SendAdminAsync(method, path, body, ct);
+            return response.IsSuccessStatusCode
+                ? new GatewayResult<bool>(true, true, null)
+                : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<bool>(false, false, Unreachable);
+        }
+    }
+
+    private Task<HttpResponseMessage> SendAdminAsync(HttpMethod method, string path, object? body, CancellationToken ct)
+    {
+        var request = new HttpRequestMessage(method, path)
+        {
+            Content = body is null ? null : JsonContent.Create(body, options: JsonOptions)
+        };
+        request.Headers.Add("X-Admin-Key", AdminKey);
+        return http.SendAsync(request, ct);
     }
 
     /// <summary>Admin sets a temporary password for one user. The user must change it at next sign-in.</summary>

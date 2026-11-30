@@ -37,6 +37,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<iTutor.AuthenticationService.Services.AdminUserManagementService>();
 builder.Services.AddSingleton<CaptchaGenerator>();
 builder.Services.AddSingleton<CaptchaValidator>();
 

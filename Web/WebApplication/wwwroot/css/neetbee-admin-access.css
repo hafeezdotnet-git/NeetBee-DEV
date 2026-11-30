@@ -60,3 +60,20 @@
 .aa-compose { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:22px; align-items:start; }
 .aa-compose-to h3, .aa-compose-msg h3 { margin-top:0; }
 @media (max-width: 900px) { .aa-compose { grid-template-columns:1fr; } }
+
+/* User Management */
+.um-search { display:grid; grid-template-columns: minmax(160px, 200px) minmax(0, 1fr) auto; gap:12px; align-items:end; }
+.um-search .um-grow { min-width:0; }
+.um-user-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.um-user-head h2 { margin:0; }
+.um-details { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px 20px; margin:0 0 16px; }
+.um-details dt { font-size:.8rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:.02em; }
+.um-details dd { margin:2px 0 0; color:#0f172a; font-weight:600; overflow-wrap:anywhere; }
+.um-action { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap:12px; align-items:end; border-top:1px solid #e2e8f0; padding-top:14px; }
+.um-create { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px 16px; }
+.um-create .aa-actions { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+    .um-search, .um-action, .um-create, .um-details { grid-template-columns: 1fr; }
+    .um-action .aa-actions { justify-content: stretch; }
+    .um-action .aa-btn { width: 100%; }
+}

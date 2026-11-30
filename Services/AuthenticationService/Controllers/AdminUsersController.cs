@@ -11,7 +11,7 @@ namespace iTutor.AuthenticationService.Controllers;
 /// <summary>Admin user lookup and password reset. Called only by the Web app, guarded by the X-Admin-Key header.</summary>
 [ApiController]
 [Route("api/auth/admin")]
-public sealed class AdminUsersController(IAuthService auth, IOptions<AdminApiOptions> options, ILogger<AdminUsersController> logger) : ControllerBase
+public sealed class AdminUsersController(IAuthService auth, AdminUserManagementService manage, IOptions<AdminApiOptions> options, ILogger<AdminUsersController> logger) : ControllerBase
 {
     [HttpPost("users/search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -41,6 +41,50 @@ public sealed class AdminUsersController(IAuthService auth, IOptions<AdminApiOpt
             ? NoContent()
             : Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Password not reset");
     }
+
+    [HttpPost("manage/search")]
+    public async Task<IActionResult> ManageSearch([FromBody] AdminManageSearchRequest request, CancellationToken cancellationToken)
+    {
+        if (!IsAuthorized())
+            return Unauthorized();
+
+        return Ok(await manage.SearchAsync(request.By, request.Query, cancellationToken));
+    }
+
+    [HttpPost("manage/{id:int}/active")]
+    public async Task<IActionResult> ManageSetActive(int id, [FromBody] AdminSetActiveRequest request, CancellationToken cancellationToken)
+    {
+        if (!IsAuthorized())
+            return Unauthorized();
+
+        return OutcomeResult(await manage.SetActiveAsync(id, request.Active, cancellationToken));
+    }
+
+    [HttpDelete("manage/{id:int}")]
+    public async Task<IActionResult> ManageDelete(int id, CancellationToken cancellationToken)
+    {
+        if (!IsAuthorized())
+            return Unauthorized();
+
+        return OutcomeResult(await manage.DeleteAsync(id, cancellationToken));
+    }
+
+    [HttpPost("manage/create")]
+    public async Task<IActionResult> ManageCreate([FromBody] AdminCreateUserRequest request, CancellationToken cancellationToken)
+    {
+        if (!IsAuthorized())
+            return Unauthorized();
+
+        return OutcomeResult(await manage.CreateAsync(request.UserName, request.Email, request.MobileNumber, request.Password, cancellationToken));
+    }
+
+    private IActionResult OutcomeResult(AuthOutcome outcome) => outcome.Status switch
+    {
+        AuthStatus.Ok => NoContent(),
+        AuthStatus.Conflict => Problem(detail: outcome.Message, statusCode: StatusCodes.Status409Conflict, title: "Not done"),
+        AuthStatus.ValidationFailed => Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Not done"),
+        _ => Problem(detail: outcome.Message, statusCode: StatusCodes.Status404NotFound, title: "Not done")
+    };
 
     private bool IsAuthorized()
     {

@@ -82,3 +82,17 @@ public sealed record AuthOutcome(
     string? Message = null,
     // Developer testing only: the emailed code, set only when SHOW_OTP_IN_UI is YES or Y.
     string? DevCode = null);
+
+/// <summary>A user as the admin User Management page shows them.</summary>
+public sealed record AdminUserDetail(int Id, string UserName, string Email, string? MobileNumber, bool IsActive, bool MustChangePassword, DateTime CreatedAt);
+
+/// <summary>Search by "email", "userid" or "mobile".</summary>
+public sealed record AdminManageSearchRequest([Required, StringLength(20)] string By, [Required, StringLength(256, MinimumLength = 1)] string Query);
+
+public sealed record AdminSetActiveRequest(bool Active);
+
+public sealed record AdminCreateUserRequest(
+    [Required, StringLength(64, MinimumLength = 3)] string UserName,
+    [Required, StringLength(254)] string Email,
+    [StringLength(20)] string? MobileNumber,
+    [Required, StringLength(128, MinimumLength = 8)] string Password);
