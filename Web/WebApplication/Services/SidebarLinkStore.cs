@@ -78,6 +78,17 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
         return await command.ExecuteNonQueryAsync(ct) > 0;
     }
 
+    /// <summary>Sets the display order of one link (the Order box on Manage User Links).</summary>
+    public async Task<bool> SetSortOrderAsync(string id, int sortOrder, CancellationToken ct)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand("UPDATE dbo.SidebarLinks SET SortOrder = @SortOrder WHERE Id = @Id;", connection);
+        command.Parameters.Add("@SortOrder", SqlDbType.Int).Value = sortOrder;
+        command.Parameters.Add("@Id", SqlDbType.VarChar, 40).Value = id;
+        return await command.ExecuteNonQueryAsync(ct) > 0;
+    }
+
     public async Task<bool> SetEnabledAsync(string id, bool enabled, CancellationToken ct)
     {
         await using var connection = new SqlConnection(ConnectionString);

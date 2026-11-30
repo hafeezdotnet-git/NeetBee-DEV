@@ -12,6 +12,7 @@ namespace iTutor.Web.Controllers;
 /// Sent lists messages sent; Compose sends a message; Thread opens one user message to reply or change its status.
 /// </summary>
 [Authorize(AuthenticationSchemes = AdminController.Scheme, Roles = "Admin")]
+[Authorize(AuthenticationSchemes = AdminController.Scheme, Policy = "PermMessages")]
 [Route("Admin/Messages")]
 public sealed class AdminMessagesController(
     AdminMessageStore messages,
@@ -212,7 +213,9 @@ public sealed class AdminMessagesController(
     public async Task<IActionResult> Add(AdminMessagesViewModel model, CancellationToken ct)
     {
         if (model.AddId is int id)
-            model.Selected = string.Join(",", ParseIds(model.Selected).Append(id).Distinct());
+            model.Selected = model.Audience == "Single"
+                ? id.ToString()
+                : string.Join(",", ParseIds(model.Selected).Append(id).Distinct());
         model.AddId = null;
         return View("Compose", await BuildComposeAsync(model, ct));
     }

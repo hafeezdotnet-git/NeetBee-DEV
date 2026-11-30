@@ -23,25 +23,30 @@ public sealed class AdminController(GatewayClient gateway, ILogger<AdminControll
     }
 
     [HttpGet]
-    public IActionResult EmailToUsers() => Section("Email to Users", "email");
+    public IActionResult EmailToUsers() => RedirectToAction("Index", "AdminEmail");
 
     [HttpGet]
-    public IActionResult MessageTemplates() => Section("Manage Message Templates", "templates");
+    public IActionResult MessageTemplates() => RedirectToAction("Index", "AdminEmailTemplates");
 
     [HttpGet]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "AdminFull")]
     public IActionResult Users() => Section("Users", "users");
 
     [HttpGet]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "AdminFull")]
     public IActionResult ChangePassword() => Section("Change Password", "password");
 
     [HttpGet]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "AdminFull")]
     public IActionResult Reports() => Section("Reports & Analytics", "reports");
 
     [HttpGet]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "AdminFull")]
     public IActionResult Settings() => Section("Settings", "settings");
 
     /// <summary>Reset Password screen: search a user, then reset their password.</summary>
     [HttpGet]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "PermResetPassword")]
     public IActionResult ResetPassword()
     {
         Page("Reset User Password", "reset");
@@ -50,6 +55,7 @@ public sealed class AdminController(GatewayClient gateway, ILogger<AdminControll
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "PermResetPassword")]
     public async Task<IActionResult> SearchUsers(string? query, CancellationToken ct)
     {
         Page("Reset User Password", "reset");
@@ -78,6 +84,7 @@ public sealed class AdminController(GatewayClient gateway, ILogger<AdminControll
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(AuthenticationSchemes = Scheme, Policy = "PermResetPassword")]
     public async Task<IActionResult> ResetUserPassword(int userId, string userName, string? query, CancellationToken ct)
     {
         Page("Reset User Password", "reset");

@@ -8,6 +8,7 @@ namespace iTutor.Web.Controllers;
 
 /// <summary>Manage User Links: the links in the student dashboard sidebar.</summary>
 [Authorize(AuthenticationSchemes = AdminController.Scheme, Roles = "Admin")]
+[Authorize(AuthenticationSchemes = AdminController.Scheme, Policy = "AdminFull")]
 [Route("Admin/UserLinks")]
 public sealed class AdminUserLinksController(SidebarLinkStore links, ILogger<AdminUserLinksController> logger) : Controller
 {
@@ -63,6 +64,16 @@ public sealed class AdminUserLinksController(SidebarLinkStore links, ILogger<Adm
             ? "That link could not be found."
             : enabled ? "The link is enabled. Students can see it." : "The link is disabled. Students can no longer see it.";
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Saves the display order typed in the Order box. Called from the page with fetch.</summary>
+    [HttpPost("order")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Order(string id, int order, CancellationToken ct)
+    {
+        if (order < 0 || order > 100000) return BadRequest("Order must be between 0 and 100000.");
+        var changed = await links.SetSortOrderAsync(id ?? string.Empty, order, ct);
+        return changed ? Ok() : NotFound();
     }
 
     /// <summary>Deletes one link (the trash icon on its row).</summary>

@@ -11,7 +11,7 @@ namespace iTutor.Web.Controllers;
 /// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
@@ -38,27 +38,18 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
 
         try
         {
-            var meta = await tutorial.GetMetaAsync(accessToken, cancellationToken);
-            var knownSubject = meta.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
-            var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
-            var knownYear = year is not null && years.Contains(year.Value) ? year : null;
+            var catalog = await questionCache.GetCatalogAsync(accessToken, cancellationToken);
+            var knownSubject = catalog.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
+            var knownYear = year is not null && catalog.Years.Contains(year.Value) ? year : null;
             var filter = new VoiceQaFilter(knownSubject, knownYear, false, rows);
 
             var requestedPage = Math.Max(1, page);
             logger.LogInformation("GET Study/QuestionBank {Filter} page {Page} requested by {UserName}",
                 filter.Describe(), requestedPage, User.Identity?.Name);
 
-            var result = await tutorial.GetQuestionsAsync(accessToken, filter, requestedPage, rows, cancellationToken);
-
-            // A page number outside the list shows the nearest page instead.
-            var totalPages = Math.Max(1, (int)Math.Ceiling(result.Total / (double)rows));
-            var shownPage = Math.Clamp(requestedPage, 1, totalPages);
-            if (shownPage != requestedPage)
-            {
-                result = await tutorial.GetQuestionsAsync(accessToken, filter, shownPage, rows, cancellationToken);
-            }
-
-            return View(new QuestionBankPage(result.Questions, shownPage, rows, result.Total, filter, meta.Subjects, years, answersOnly));
+            // Answered from memory. A page number outside the list shows the nearest page instead.
+            var (items, total, shownPage) = QuestionCache.Page(catalog, filter, requestedPage);
+            return View(new QuestionBankPage(items, shownPage, rows, total, filter, catalog.Subjects, catalog.Years, answersOnly));
         }
         catch (HttpRequestException ex)
         {
@@ -302,16 +293,16 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         int? chosenYear,
         CancellationToken cancellationToken)
     {
-        var meta = await tutorial.GetMetaAsync(accessToken, cancellationToken);
+        var catalog = await questionCache.GetCatalogAsync(accessToken, cancellationToken);
         var warnings = new List<string>();
         var questions = new List<MockTestQuestion>();
 
         foreach (var (subject, wanted) in sections)
         {
-            var name = meta.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase)) ?? subject;
-            var pool = await tutorial.GetQuestionsAsync(accessToken, new VoiceQaFilter(name, chosenYear, false), 1, null, cancellationToken);
+            var name = catalog.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase)) ?? subject;
+            var pool = QuestionCache.Filter(catalog, new VoiceQaFilter(name, chosenYear, false));
 
-            var shuffled = pool.Questions.ToArray();
+            var shuffled = pool.ToArray();
             Random.Shared.Shuffle(shuffled);
             var picked = shuffled.Take(wanted).ToList();
 

@@ -1,0 +1,234 @@
+@{
+    ViewData["Title"] = "Email to Users";
+    Layout = "_AdminLayout";
+    var activeCount = ViewData["ActiveCount"] as int? ?? 0;
+}
+<link rel="stylesheet" href="~/css/neetbee-admin-access.css" asp-append-version="true" />
+
+<section class="aa-banner">
+    <div>
+        <h1>Email to Users</h1>
+        <p class="aa-sub">Send an email to chosen users, or to all @activeCount active users who have an email address.</p>
+    </div>
+</section>
+
+<form id="em-form" novalidate>
+    @Html.AntiForgeryToken()
+
+    <section class="aa-card">
+        <h2>Compose message</h2>
+        <div class="aa-compose">
+            <div class="aa-compose-to">
+                <h3>To</h3>
+                <label class="aa-check aa-all">
+                    <input type="checkbox" id="em-all" data-active="@activeCount">
+                    <span>Send to all active users (<strong>@activeCount</strong>)</span>
+                </label>
+
+                <div id="em-pick" class="aa-pick">
+                    <div class="aa-search">
+                        <input type="search" id="em-q" placeholder="Search by user name, email or mobile" maxlength="100" autocomplete="off" aria-label="Search users">
+                    </div>
+                    <p class="aa-hint" id="em-hint">Type at least two characters to search, then press Add.</p>
+                    <ul id="em-results" class="aa-results" aria-label="Search results"></ul>
+
+                    <h3>Recipients (<span id="em-count">0</span>)</h3>
+                    <ul id="em-chips" class="aa-chips"><li class="aa-empty">No users selected.</li></ul>
+                </div>
+            </div>
+
+            <div class="aa-compose-msg">
+                <label class="aa-field">
+                    <span>Subject</span>
+                    <input id="em-subject" maxlength="200" placeholder="Subject line">
+                </label>
+
+                <div class="aa-tabs" role="tablist" aria-label="Message view">
+                    <button type="button" class="aa-tab is-active" role="tab" aria-selected="true" data-tab="code">Code</button>
+                    <button type="button" class="aa-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+                </div>
+
+                <div id="em-pane-code" class="aa-pane">
+                    <textarea id="em-body" class="aa-code" rows="14" maxlength="100000" spellcheck="false" placeholder="<p>Hi,</p><p>Write your message here.</p>"></textarea>
+                </div>
+                <div id="em-pane-html" class="aa-pane" hidden>
+                    <iframe id="em-preview" class="aa-preview" sandbox="" title="Email preview"></iframe>
+                </div>
+
+                <div class="aa-actions">
+                    <span id="em-status" class="aa-status" role="status"></span>
+                    <button type="button" class="aa-btn is-primary" id="em-send">Send email</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
+
+@section Scripts {
+<script>
+(function () {
+    var all = document.getElementById('em-all');
+    var pick = document.getElementById('em-pick');
+    var q = document.getElementById('em-q');
+    var results = document.getElementById('em-results');
+    var hint = document.getElementById('em-hint');
+    var chips = document.getElementById('em-chips');
+    var count = document.getElementById('em-count');
+    var subject = document.getElementById('em-subject');
+    var body = document.getElementById('em-body');
+    var send = document.getElementById('em-send');
+    var status = document.getElementById('em-status');
+    var form = document.getElementById('em-form');
+    var tabs = document.querySelectorAll('.aa-tab');
+    var paneCode = document.getElementById('em-pane-code');
+    var paneHtml = document.getElementById('em-pane-html');
+    var preview = document.getElementById('em-preview');
+    var activeCount = parseInt(all.dataset.active, 10) || 0;
+
+    var selected = new Map();
+    var lastResults = [];
+    var timer = null;
+
+    function token() {
+        var t = form.querySelector('input[name="__RequestVerificationToken"]');
+        return t ? t.value : '';
+    }
+
+    function setStatus(text, cls) {
+        status.textContent = text;
+        status.className = 'aa-status' + (cls ? ' ' + cls : '');
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            tabs.forEach(function (t) {
+                var on = t === tab;
+                t.classList.toggle('is-active', on);
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            var showHtml = tab.dataset.tab === 'html';
+            paneCode.hidden = showHtml;
+            paneHtml.hidden = !showHtml;
+            if (showHtml) {
+                preview.srcdoc = body.value.trim() || '<p style="color:#64748b">Nothing to preview yet.</p>';
+            }
+        });
+    });
+
+    function renderChips() {
+        count.textContent = selected.size;
+        chips.innerHTML = '';
+        if (selected.size === 0) {
+            chips.innerHTML = '<li class="aa-empty">No users selected.</li>';
+        }
+        selected.forEach(function (u) {
+            var li = document.createElement('li');
+            li.className = 'aa-chip';
+            li.textContent = u.userName + ' <' + u.email + '>';
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = 'Remove';
+            b.setAttribute('aria-label', 'Remove ' + u.userName);
+            b.addEventListener('click', function () {
+                selected.delete(u.id);
+                renderChips();
+                renderResults();
+            });
+            li.appendChild(b);
+            chips.appendChild(li);
+        });
+    }
+
+    function renderResults() {
+        results.innerHTML = '';
+        lastResults.forEach(function (u) {
+            var li = document.createElement('li');
+            li.className = 'aa-result';
+            var text = document.createElement('span');
+            text.textContent = u.userName + ' <' + u.email + '>';
+            li.appendChild(text);
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'aa-btn';
+            b.textContent = selected.has(u.id) ? 'Added' : 'Add';
+            b.disabled = selected.has(u.id);
+            b.addEventListener('click', function () {
+                selected.set(u.id, u);
+                renderChips();
+                renderResults();
+            });
+            li.appendChild(b);
+            results.appendChild(li);
+        });
+    }
+
+    function search() {
+        var text = q.value.trim();
+        if (text.length < 2) {
+            lastResults = [];
+            renderResults();
+            hint.textContent = 'Type at least two characters to search.';
+            return;
+        }
+        fetch('/Admin/Email/Search?q=' + encodeURIComponent(text), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (list) {
+                lastResults = list;
+                renderResults();
+                hint.textContent = list.length ? list.length + ' match(es).' : 'No users found.';
+            })
+            .catch(function () { hint.textContent = 'Search failed. Try again.'; });
+    }
+
+    q.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(search, 300);
+    });
+
+    all.addEventListener('change', function () {
+        pick.classList.toggle('is-disabled', all.checked);
+        pick.querySelectorAll('input, button').forEach(function (el) { el.disabled = all.checked; });
+    });
+
+    send.addEventListener('click', function () {
+        var subj = subject.value.trim();
+        var html = body.value.trim();
+        var allUsers = all.checked;
+
+        if (!allUsers && selected.size === 0) return setStatus('Choose at least one user, or choose send to all.', 'is-error');
+        if (allUsers && activeCount === 0) return setStatus('There are no active users with an email address.', 'is-error');
+        if (!subj) return setStatus('Enter a subject.', 'is-error');
+        if (!html) return setStatus('Write a message in the Code tab before sending.', 'is-error');
+
+        var target = allUsers ? 'all ' + activeCount + ' active users' : selected.size + ' selected user(s)';
+        if (!window.confirm('Send this email to ' + target + '?')) return;
+
+        send.disabled = true;
+        setStatus('Sending...', '');
+
+        fetch('/Admin/Email/Send', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token() },
+            body: JSON.stringify({
+                allUsers: allUsers,
+                userIds: Array.from(selected.keys()),
+                subject: subj,
+                message: html
+            })
+        })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+            if (!res.ok) return setStatus(res.j.error || 'The email was not sent.', 'is-error');
+            var j = res.j;
+            if (j.failed === 0) setStatus('Sent to ' + j.sent + ' recipient(s).', 'is-ok');
+            else setStatus('Sent: ' + j.sent + ', failed: ' + j.failed + (j.error ? '. ' + j.error : ''), 'is-error');
+        })
+        .catch(function () { setStatus('The email was not sent. Check the connection and try again.', 'is-error'); })
+        .finally(function () { send.disabled = false; });
+    });
+
+    renderChips();
+})();
+</script>
+}

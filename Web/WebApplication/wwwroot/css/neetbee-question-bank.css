@@ -150,3 +150,117 @@ a.qb-pg-num:hover { background: #f5f3ff; }
 .qb-switch::after { width: 22px; height: 22px; }
 .qb-toggle input:checked + .qb-switch::after { transform: translateX(22px); }
 .qb-apply { height: 58px; padding: 0 28px; font-size: 17px; }
+
+/* ---------- Theme: matches Voice Q&A (paging, question cards, options). Light and dark. ---------- */
+.qb-page {
+    --qb-bg-card: #ffffff;
+    --qb-border: #e4e8f2;
+    --qb-shadow: 0 6px 18px rgba(18, 43, 80, 0.06);
+    --qb-text: #14183a;
+    --qb-muted: #5b6380;
+    --qb-accent: #5b45e0;
+    --qb-accent-2: #6d5cf2;
+    --qb-accent-soft: #eeebff;
+    --qb-accent-text: #4a36cf;
+    --qb-field-bg: #ffffff;
+    --qb-track: #cfd7ea;
+    --qb-pg-bg: #ffffff;
+    --qb-pg-btn-border: #c9d3ea;
+    --qb-pg-sep: #c9d3ea;
+    --qb-ok: #16a34a;
+    --qb-ok-text: #15803d;
+    --qb-ok-soft: #ecfbf1;
+    --qb-ok-border: #bfe9cd;
+    --qb-danger: #e0304a;
+}
+body.neetbee-theme.dark .qb-page {
+    --qb-bg-card: linear-gradient(160deg, #12294f, #0e2347);
+    --qb-border: rgba(116, 169, 235, 0.26);
+    --qb-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    --qb-text: var(--nb-text);
+    --qb-muted: var(--nb-muted);
+    --qb-accent: #6d5cf2;
+    --qb-accent-2: #8b7bff;
+    --qb-accent-soft: rgba(139, 123, 255, 0.18);
+    --qb-accent-text: #b4a9ff;
+    --qb-field-bg: #0b1f40;
+    --qb-track: rgba(116, 169, 235, 0.2);
+    --qb-pg-bg: #071634;
+    --qb-pg-btn-border: rgba(116, 169, 235, 0.45);
+    --qb-pg-sep: rgba(116, 169, 235, 0.55);
+    --qb-ok: #22c55e;
+    --qb-ok-text: #4ade80;
+    --qb-ok-soft: rgba(34, 197, 94, 0.1);
+    --qb-ok-border: rgba(74, 222, 128, 0.35);
+    --qb-danger: #f87171;
+}
+
+/* Filter bar */
+.qb-filters { background: var(--qb-bg-card); border: 1px solid var(--qb-border); box-shadow: var(--qb-shadow); }
+.qb-field, .qb-toggle { color: var(--qb-text); }
+.qb-select { background: var(--qb-field-bg); border-color: var(--qb-pg-btn-border); color: var(--qb-accent-text); }
+.qb-select select { color: var(--qb-text); }
+.qb-select svg:last-child { color: var(--qb-text); }
+.qb-switch { background: var(--qb-track); }
+body.neetbee-theme.dark .qb-select option { background: #0b1f40; color: #f3f7ff; }
+
+/* Pager: a panel like Voice Q&A's */
+.qb-count { color: var(--qb-muted); }
+.qb-pg { padding: 12px 18px; border: 1px solid var(--qb-border); border-radius: 18px; background: var(--qb-pg-bg); box-shadow: var(--qb-shadow); color: var(--qb-text); }
+.qb-pg-btn { border-color: var(--qb-pg-btn-border); background: var(--qb-pg-bg); color: var(--qb-accent-text); }
+a.qb-pg-btn:hover { border-color: var(--qb-accent-2); background: var(--qb-accent-soft); color: var(--qb-accent-text); }
+.qb-pg-btn.is-disabled { color: var(--qb-muted); background: var(--qb-pg-bg); border-color: var(--qb-border); opacity: 0.4; }
+.qb-pg-num, .qb-pg-gap { color: var(--qb-text); }
+a.qb-pg-num:hover { background: var(--qb-accent-soft); }
+.qb-pg-num.is-current { background: linear-gradient(135deg, var(--qb-accent), var(--qb-accent-2)); color: #ffffff; box-shadow: 0 6px 14px rgba(91, 69, 224, 0.35); }
+.qb-pg-sep { background: var(--qb-pg-sep); }
+.qb-pg-jump { color: var(--qb-text); }
+.qb-pg-jump input { background: transparent; border-color: transparent; color: var(--qb-text); }
+.qb-pg-jump input:hover, .qb-pg-jump input:focus { border-color: var(--qb-pg-btn-border); background: var(--qb-field-bg); }
+.qb-pg-jump button { background: var(--qb-pg-bg); color: var(--qb-text); border-color: var(--qb-pg-btn-border); }
+.qb-pg-jump button:hover { background: var(--qb-accent-soft); color: var(--qb-text); }
+.qb-pg-total { color: var(--qb-text); }
+.qb-pg-rows { color: var(--qb-text); }
+.qb-pg-rows select { background: var(--qb-pg-bg); color: var(--qb-text); border-color: var(--qb-pg-btn-border); }
+body.neetbee-theme.dark .qb-pg-rows select option, body.neetbee-theme.dark .qb-pg-jump input { color: #f3f7ff; }
+
+/* Question cards */
+.qb-card { background: var(--qb-bg-card); border: 1px solid var(--qb-border); box-shadow: var(--qb-shadow); }
+.qb-action { background: var(--qb-field-bg); color: var(--qb-text); border-color: var(--qb-pg-btn-border); }
+.qb-action:hover { background: var(--qb-accent-soft); }
+.qb-action.is-report { color: var(--qb-danger); border-color: var(--qb-danger); }
+.qb-save[aria-pressed="true"] { background: var(--qb-accent-soft); border-color: var(--qb-accent-2); color: var(--qb-accent-text); }
+.qb-question h2 { color: var(--qb-text); }
+.qb-q-badge { background: var(--qb-accent-soft); color: var(--qb-accent-text); }
+.qb-tag-subject.qb-sub-biology { background: color-mix(in srgb, #16a34a 12%, transparent); color: var(--qb-ok-text); }
+.qb-tag-subject.qb-sub-chemistry { background: color-mix(in srgb, #e0701a 14%, transparent); color: #f59e0b; }
+.qb-tag-subject.qb-sub-physics { background: color-mix(in srgb, #2f5fd6 14%, transparent); color: #60a5fa; }
+body.neetbee-theme.dark .qb-tag-subject.qb-sub-physics { color: #7fb1ff; }
+.qb-tag-year { background: color-mix(in srgb, #2563eb 14%, transparent); color: #60a5fa; }
+.qb-tag-topic { background: var(--qb-accent-soft); color: var(--qb-accent-text); }
+
+/* Options: plain rows with letter circles, as in Voice Q&A */
+.qb-options { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.qb-options li { min-height: 0; padding: 9px 10px; gap: 18px; border: 0; border-radius: 12px; background: transparent; color: var(--qb-text); font-size: 16px; font-weight: 500; }
+.qb-options li.is-correct { border: 0; background: transparent; color: var(--qb-ok-text); font-weight: 600; }
+.qb-letter { background: var(--qb-accent-soft); color: var(--qb-text); width: 34px; height: 34px; font-size: 15px; font-weight: 600; }
+.qb-options li.is-correct .qb-letter, .qb-answer .qb-letter { background: var(--qb-ok); color: #ffffff; }
+.qb-tag-correct { color: var(--qb-ok-text); }
+
+/* Answer and explanation */
+.qb-answer { background: var(--qb-ok-soft); border-color: var(--qb-ok-border); color: var(--qb-text); }
+.qb-explain { background: var(--qb-accent-soft); }
+.qb-explain-icon { color: var(--qb-accent-text); }
+.qb-explain strong { color: var(--qb-accent-text); }
+.qb-explain p { color: var(--qb-text); }
+.qb-empty { background: var(--qb-bg-card); border-color: var(--qb-border); color: var(--qb-muted); }
+
+/* Phones: each filter (Subject, Year, Rows per page) on its own full-width row, labels above the select. */
+@media (max-width: 640px) {
+    .qb-filters { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 14px; }
+    .qb-filters .qb-field { flex: none; width: 100%; min-width: 0; }
+    .qb-filters .qb-field > span { white-space: normal; overflow-wrap: anywhere; }
+    .qb-filters .qb-select { width: 100%; box-sizing: border-box; }
+    .qb-filters .qb-toggle { width: 100%; justify-content: flex-start; }
+    .qb-filters .qb-apply { width: 100%; justify-content: center; }
+}

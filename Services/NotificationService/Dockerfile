@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY ["Services/NotificationService/iTutor.NotificationService.csproj", "Services/NotificationService/"]
@@ -12,9 +12,9 @@ RUN dotnet publish "Services/NotificationService/iTutor.NotificationService.cspr
     --no-restore \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
-ENV ASPNETCORE_HTTP_PORTS=5002
-EXPOSE 5002
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "iTutor.NotificationService.dll"]

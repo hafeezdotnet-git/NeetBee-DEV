@@ -1174,3 +1174,54 @@ body.nb-sidebar-collapsed .nb-sidebar-toggle { top: 22px; }
         border-radius: 16px;
     }
 }
+
+/* Courses banner on phones: badge, heading and paragraph only. The button and feature chips are hidden. */
+@media (max-width: 640px) {
+    .crs-hero { padding: 16px 18px; border-radius: 16px; gap: 8px; }
+    .crs-hero .crs-badge { font-size: 11px; padding: 6px 12px; }
+    .crs-hero h1 { font-size: 24px; line-height: 1.15; margin: 10px 0 8px; }
+    .crs-hero p { font-size: 14px; line-height: 1.45; margin: 0; }
+    .crs-hero .crs-cta, .crs-hero .crs-chips { display: none; }
+}
+
+/* Previous Year Papers banner on phones: badge, heading and paragraph only. The feature chips are hidden. */
+@media (max-width: 640px) {
+    .pyq-hero { padding: 16px 18px; border-radius: 16px; gap: 8px; }
+    .pyq-hero .pyq-badge { font-size: 11px; padding: 6px 12px; }
+    .pyq-hero h1 { font-size: 24px; line-height: 1.15; margin: 10px 0 8px; }
+    .pyq-hero p { font-size: 14px; line-height: 1.45; margin: 0; }
+    .pyq-hero .pyq-chips { display: none; }
+}
+
+/* All pages with a hero or banner, on phones: hide the decorative parts (artwork, chips, points, mascots, quotes).
+   The heading, paragraph, badge, icons and buttons stay, so every page keeps its main action. */
+@media (max-width: 640px) {
+    [class*="-hero"] [class*="-art"],
+    [class*="-hero"] [class*="-chips"],
+    [class*="-hero"] [class*="-points"],
+    [class*="-hero"] [class*="-books"],
+    [class*="-hero"] [class*="-bubbles"],
+    [class*="-hero"] [class*="-quote"],
+    [class*="-hero"] [class*="-bee"],
+    [class*="-banner"] [class*="-art"],
+    [class*="-banner"] [class*="-chips"] {
+        display: none !important;
+    }
+}
+
+/* Mock Tests and Performance Test on phones: hide the stats block (questions, marks, minutes). */
+@media (max-width: 640px) {
+    .ms-stats { display: none !important; }
+}
+
+/* Previous Year Papers subject buttons on phones: two equal columns, same height, text centred. */
+@media (max-width: 640px) {
+    .pyq-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .pyq-filters .filter { width: 100%; min-width: 0; height: 46px; padding: 0 10px; justify-content: center; font-size: 15px; box-sizing: border-box; }
+}
+
+/* Courses subject buttons on phones: same two-column layout as Previous Year Papers. */
+@media (max-width: 640px) {
+    .crs-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .crs-filters .filter { width: 100%; min-width: 0; height: 46px; padding: 0 10px; justify-content: center; font-size: 15px; box-sizing: border-box; }
+}

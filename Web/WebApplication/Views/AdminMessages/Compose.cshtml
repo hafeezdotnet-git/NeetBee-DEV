@@ -60,11 +60,11 @@
         }
         else
         {
-            <label class="cp-label" for="am-query">Find a user by email address or mobile number <span class="cp-req" aria-hidden="true">*</span></label>
+            <label class="cp-label" for="am-query">Find a user by name, email address or mobile number <span class="cp-req" aria-hidden="true">*</span></label>
             <div class="cp-search">
                 <div>
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                    <input id="am-query" name="Query" type="text" value="@Model.Query" placeholder="e.g. student@example.com or 9876543210" autocomplete="off" />
+                    <input id="am-query" name="Query" type="text" value="@Model.Query" placeholder="e.g. hafsa, student@example.com or 9876543210" autocomplete="off" />
                 </div>
                 <button type="submit" class="am-btn am-btn-primary" formaction="/Admin/Messages/compose/search">Search</button>
             </div>
@@ -95,7 +95,7 @@
             }
             else if (!string.IsNullOrWhiteSpace(Model.Query))
             {
-                <p class="am-muted">No user found for that email or mobile number.</p>
+                <p class="am-muted">No user found for that name, email or mobile number.</p>
             }
 
             <div class="cp-chips">

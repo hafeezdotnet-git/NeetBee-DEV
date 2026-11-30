@@ -7,7 +7,7 @@
       and the HTTP client other services use to send notifications through it.
   -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>iTutor.Common</RootNamespace>

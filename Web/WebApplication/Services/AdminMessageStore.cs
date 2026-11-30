@@ -14,25 +14,21 @@ public sealed class AdminMessageStore(IConfiguration configuration, ILogger<Admi
     public async Task<IReadOnlyList<UserMatch>> SearchUsersAsync(string query, CancellationToken ct)
     {
         var text = query.Trim();
-        var isEmail = text.Contains('@');
-        var email = text.ToLowerInvariant();
-        var digits = new string(text.Where(char.IsDigit).ToArray());
-        if (!isEmail && digits.Length == 0)
-            return [];
+        if (text.Length < 2) return [];
+        if (text.Length > 100) text = text[..100];
+        var pattern = "%" + text.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
 
         const string sql = """
-            SELECT TOP (10) Id, UserName, Email, MobileNumber
+            SELECT TOP (20) Id, UserName, COALESCE(Email, N'') AS Email, MobileNumber
             FROM dbo.Users
-            WHERE (@IsEmail = 1 AND Email = @Email) OR (@IsEmail = 0 AND MobileNumber = @Digits)
-            ORDER BY Id;
+            WHERE UserName LIKE @Q OR Email LIKE @Q OR MobileNumber LIKE @Q
+            ORDER BY UserName;
             """;
 
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(ct);
         await using var command = new SqlCommand(sql, connection);
-        command.Parameters.Add("@IsEmail", SqlDbType.Bit).Value = isEmail;
-        command.Parameters.Add("@Email", SqlDbType.NVarChar, 256).Value = email;
-        command.Parameters.Add("@Digits", SqlDbType.NVarChar, 20).Value = digits;
+        command.Parameters.Add("@Q", SqlDbType.NVarChar, 400).Value = pattern;
         return await ReadUsersAsync(command, ct);
     }
 

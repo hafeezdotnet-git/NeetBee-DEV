@@ -9,7 +9,7 @@ using iTutor.Web.Services;
 
 namespace iTutor.Web.Controllers;
 
-public sealed class AccountController(GatewayClient gateway, IConfiguration configuration, ILogger<AccountController> logger) : Controller
+public sealed class AccountController(GatewayClient gateway, IConfiguration configuration, ILogger<AccountController> logger, QuestionCache questionCache) : Controller
 {
     /// <summary>Name of the temporary cookie that holds the Google sign-in result.</summary>
     public const string ExternalScheme = "External";
@@ -471,6 +471,7 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
     private async Task SignInAsync(CurrentUser user, TokenResponse tokens)
     {
         logger.LogDebug("Writing session cookie for UserId {UserId}", user.Id);
+        questionCache.WarmInBackground(tokens.AccessToken);
 
         var claims = new List<Claim>
         {

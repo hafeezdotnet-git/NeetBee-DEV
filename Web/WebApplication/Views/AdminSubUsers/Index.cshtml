@@ -1,0 +1,148 @@
+@model IReadOnlyList<AdminSubUserRow>
+@using iTutor.Web.Models
+@{
+    ViewData["Title"] = "Sub Users";
+    Layout = "_AdminLayout";
+    var saved = TempData["SubUserMessage"] as string;
+    var error = TempData["SubUserError"] as string;
+    string Pill(bool on) => on ? "<span class=\"aa-pill is-on\">Yes</span>" : "<span class=\"aa-pill is-off\">No</span>";
+}
+<link rel="stylesheet" href="~/css/neetbee-admin-access.css" asp-append-version="true" />
+
+<section class="aa-banner">
+    <div>
+        <h1>Sub Users</h1>
+        <p class="aa-sub">@Model.Count(u => u.IsActive) of @Model.Count active. Admin users get every page. Staff and Sub-admin users see only the features ticked here.</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(saved))
+{
+    <div class="aa-alert is-ok" role="status">@saved</div>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="aa-alert is-error" role="alert">@error</div>
+}
+
+<div class="aa-grid">
+    <section class="aa-card">
+        <h2>Create user</h2>
+        <form method="post" asp-controller="AdminSubUsers" asp-action="Create" id="su-form" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <label class="aa-field">
+                <span>User name</span>
+                <input name="userName" maxlength="64" required pattern="[A-Za-z0-9._\-]{3,64}" placeholder="for example, support1">
+            </label>
+            <label class="aa-field">
+                <span>Email address (welcome email is sent here)</span>
+                <input name="email" type="email" maxlength="254" required placeholder="name@example.com">
+            </label>
+            <label class="aa-field">
+                <span>Password (8 or more characters)</span>
+                <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
+            </label>
+            <label class="aa-field">
+                <span>Role</span>
+                <select name="role" id="su-role">
+                    <option value="Admin">Admin</option>
+                    <option value="Staff">Staff</option>
+                    <option value="Sub-admin" selected>Sub-admin</option>
+                </select>
+            </label>
+            <fieldset class="aa-features" id="su-features">
+                <legend>Features this user can access</legend>
+                <label class="aa-check"><input type="checkbox" name="canResetPassword" value="true" class="su-feature" data-label="Password reset"><span>Password reset</span></label>
+                <label class="aa-check"><input type="checkbox" name="canMessages" value="true" class="su-feature" data-label="Messages"><span>Messages</span></label>
+                <label class="aa-check"><input type="checkbox" name="canEmailUsers" value="true" class="su-feature" data-label="Send email to users"><span>Send email to users</span></label>
+            </fieldset>
+            <div class="aa-access" aria-live="polite">
+                <strong>Access summary</strong>
+                <ul id="su-access-list"></ul>
+            </div>
+            <div class="aa-actions">
+                <button type="submit" class="aa-btn is-primary">Create user</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="aa-card">
+        <h2>Users</h2>
+        <div class="aa-table-wrap">
+            <table class="aa-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>User name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Password reset</th>
+                        <th>Messages</th>
+                        <th>Email to users</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="10" class="aa-empty">No users yet.</td></tr>
+                    }
+                    @foreach (var row in Model)
+                    {
+                        <tr>
+                            <td>@row.Id</td>
+                            <td><strong>@row.UserName</strong></td>
+                            <td>@row.Email</td>
+                            <td>@row.Role</td>
+                            <td>@Html.Raw(Pill(row.CanResetPassword))</td>
+                            <td>@Html.Raw(Pill(row.CanMessages))</td>
+                            <td>@Html.Raw(Pill(row.CanEmailUsers))</td>
+                            <td>
+                                <form method="post" asp-controller="AdminSubUsers" asp-action="Toggle" asp-route-id="@row.Id">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="active" value="@(row.IsActive ? "false" : "true")">
+                                    <button type="submit" class="aa-btn">@(row.IsActive ? "Disable" : "Enable")</button>
+                                </form>
+                            </td>
+                            <td>@row.CreatedBy<br><small>@row.CreatedUtc.ToString("dd MMM yyyy, HH:mm") UTC</small></td>
+                            <td>
+                                <form method="post" asp-controller="AdminSubUsers" asp-action="Delete" asp-route-id="@row.Id" data-confirm="Remove this user? They will no longer be able to sign in.">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="aa-btn is-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    var roleSelect = document.getElementById('su-role');
+    var boxes = document.querySelectorAll('.su-feature');
+    var list = document.getElementById('su-access-list');
+
+    function render() {
+        var full = roleSelect.value === 'Admin';
+        boxes.forEach(function (b) { b.disabled = full; });
+        var labels = full
+            ? ['Every admin page (full access)']
+            : Array.prototype.filter.call(boxes, function (b) { return b.checked; })
+                .map(function (b) { return b.dataset.label; });
+        list.innerHTML = labels.length
+            ? labels.map(function (t) { return '<li>' + t + '</li>'; }).join('')
+            : '<li class="aa-empty">No features selected. This user will see only the dashboard.</li>';
+    }
+
+    roleSelect.addEventListener('change', render);
+    boxes.forEach(function (b) { b.addEventListener('change', render); });
+    render();
+})();
+</script>
+}

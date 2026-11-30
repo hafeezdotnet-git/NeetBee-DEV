@@ -48,6 +48,7 @@ builder.Services.AddTransient<CorrelationIdHandler>();
 builder.Services.AddScoped<IStudentProgressService, StudentProgressService>();
 
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<iTutor.Web.Services.QuestionCache>();
 
 // Plan check for the "Go Premium" button in the header (dbo.UserPlans).
 builder.Services.AddScoped<IUserPlanService, UserPlanService>();
@@ -55,7 +56,11 @@ builder.Services.AddScoped<IUserPlanService, UserPlanService>();
 // Helpdesk tickets for students, kept as JSON with screenshots under App_Data/helpdesk.
 builder.Services.AddSingleton<IHelpDeskTicketStore, HelpDeskTicketStore>();
 builder.Services.AddScoped<iTutor.Web.Services.AdminMessageStore>();
+builder.Services.AddScoped<iTutor.Web.Services.AdminSubUserStore>();
+builder.Services.AddScoped<iTutor.Web.Services.UserCreatedEmailService>();
+builder.Services.AddScoped<iTutor.Web.Services.EmailRecipientStore>();
 builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();
+builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
 
 // Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
 builder.Services.AddHttpClient<TutorialClient>(client =>
@@ -73,6 +78,14 @@ builder.Services.AddHttpClient<GatewayClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 })
 .AddHttpMessageHandler<CorrelationIdHandler>();
+
+// Email to Users: calls the notification service (SMTP) with the shared key.
+var notificationUrl = builder.Configuration["NotificationService:BaseUrl"] ?? "http://localhost:5002/";
+builder.Services.AddHttpClient<iTutor.Web.Services.EmailDeliveryClient>(client =>
+{
+    client.BaseAddress = new Uri(notificationUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromMinutes(10);
+});
 
 // The access and refresh tokens live inside this encrypted, HttpOnly cookie. JavaScript never sees them.
 var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -117,7 +130,14 @@ if (googleEnabled)
     });
 }
 
-builder.Services.AddAuthorization();
+// Admin permissions. The main admin has every claim; a sub user has only the features ticked when created.
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminFull", policy => policy.RequireClaim("admin", "full"));
+    options.AddPolicy("PermResetPassword", policy => policy.RequireClaim("perm", "reset"));
+    options.AddPolicy("PermMessages", policy => policy.RequireClaim("perm", "messages"));
+    options.AddPolicy("PermEmail", policy => policy.RequireClaim("perm", "email"));
+});
 // Admin sign-in settings (Admin:UserName and Admin:PasswordHash). Set them with user secrets or environment variables.
 builder.Services.Configure<iTutor.Web.Models.AdminOptions>(builder.Configuration.GetSection(iTutor.Web.Models.AdminOptions.SectionName));
 

@@ -23,6 +23,7 @@ services:
       dockerfile: Services/NotificationService/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       NotificationApi__ApiKey: ${NOTIFICATION_API_KEY:?Set NOTIFICATION_API_KEY in .env}
     networks:
       - neetbee-network
@@ -34,9 +35,10 @@ services:
       dockerfile: Services/AuthenticationService/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       Authentication__Jwt__SigningKey: ${AUTHENTICATION_JWT_SIGNING_KEY:?Set AUTHENTICATION_JWT_SIGNING_KEY in .env}
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
-      NotificationService__BaseUrl: http://notification:5002/
+      NotificationService__BaseUrl: http://notification:8080/
       NotificationService__ApiKey: ${NOTIFICATION_API_KEY:?Set NOTIFICATION_API_KEY in .env}
     depends_on:
       - notification
@@ -51,9 +53,10 @@ services:
       dockerfile: Services/PaymentService/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       Authentication__Jwt__SigningKey: ${AUTHENTICATION_JWT_SIGNING_KEY:?Set AUTHENTICATION_JWT_SIGNING_KEY in .env}
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
-      NotificationService__BaseUrl: http://notification:5002/
+      NotificationService__BaseUrl: http://notification:8080/
       NotificationService__ApiKey: ${NOTIFICATION_API_KEY:?Set NOTIFICATION_API_KEY in .env}
     depends_on:
       - notification
@@ -68,6 +71,7 @@ services:
       dockerfile: Services/TutorialService/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       Authentication__Jwt__SigningKey: ${AUTHENTICATION_JWT_SIGNING_KEY:?Set AUTHENTICATION_JWT_SIGNING_KEY in .env}
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
       Speech__Azure__Key: ${SPEECH_AZURE_KEY:-}
@@ -84,13 +88,14 @@ services:
       dockerfile: Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       Authentication__Jwt__SigningKey: ${AUTHENTICATION_JWT_SIGNING_KEY:?Set AUTHENTICATION_JWT_SIGNING_KEY in .env}
-      ReverseProxy__Clusters__authentication__Destinations__primary__Address: http://authentication:5001/
-      ReverseProxy__Clusters__notification__Destinations__primary__Address: http://notification:5002/
-      ReverseProxy__Clusters__payment__Destinations__primary__Address: http://payment:5003/
-      ReverseProxy__Clusters__tutorial__Destinations__primary__Address: http://tutorial:5004/
+      ReverseProxy__Clusters__authentication__Destinations__primary__Address: http://authentication:8080/
+      ReverseProxy__Clusters__notification__Destinations__primary__Address: http://notification:8080/
+      ReverseProxy__Clusters__payment__Destinations__primary__Address: http://payment:8080/
+      ReverseProxy__Clusters__tutorial__Destinations__primary__Address: http://tutorial:8080/
     ports:
-      - "5000:5000"
+      - "5000:8080"
     depends_on:
       - authentication
       - notification
@@ -106,11 +111,13 @@ services:
       dockerfile: Web/WebApplication/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Kestrel__Endpoints__Http__Url: http://0.0.0.0:5100
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
-      Gateway__BaseUrl: http://gateway:5000
+      Gateway__BaseUrl: http://gateway:8080
+      NotificationService__BaseUrl: http://notification:8080/
+      NotificationService__ApiKey: ${NOTIFICATION_API_KEY:?Set NOTIFICATION_API_KEY in .env}
     ports:
-      - "5100:5100"
+      - "5100:8080"
     depends_on:
       - gateway
       - neetbee-sqlserver

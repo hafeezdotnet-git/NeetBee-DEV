@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY ["Services/PaymentService/iTutor.PaymentService.csproj", "Services/PaymentService/"]
@@ -12,9 +12,9 @@ RUN dotnet publish "Services/PaymentService/iTutor.PaymentService.csproj" \
     --no-restore \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
-ENV ASPNETCORE_HTTP_PORTS=5003
-EXPOSE 5003
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "iTutor.PaymentService.dll"]

@@ -1,0 +1,40 @@
+This is the official Microsoft SQL Server 2022 Docker image:
+mcr.microsoft.com/mssql/server:2022-latest
+
+
+Use these commands to push it into your NEETBEE Azure Container Registry.
+Execute in PowerShell
+1. Pull SQL Server image
+docker pull mcr.microsoft.com/mssql/server:2022-latest
+
+
+2. Verify image
+docker images
+
+
+3. Login to Azure ACR
+az acr login --name neetbeeacr
+
+
+4. Tag SQL Server image
+docker tag mcr.microsoft.com/mssql/server:2022-latest neetbeeacr.azurecr.io/neetbee/mssql-server:2022-latest
+
+
+5. Push to ACR
+docker push neetbeeacr.azurecr.io/neetbee/mssql-server:2022-latest
+
+
+6. Verify
+az acr repository list --name neetbeeacr --output table
+
+
+Expected repository:
+neetbee/mssql-server
+
+
+Recommended
+ Use this same SQL Server image reference in your NEETBEE production Docker Compose configuration, changing the image to your ACR address:
+image: neetbeeacr.azurecr.io/neetbee/mssql-server:2022-latest
+
+
+Remember to configure SQL Server persistent volumes and backups separately.

@@ -1,14 +1,14 @@
-﻿
+
 # ==========================================
 # Stage 1: Runtime environment
 # ==========================================
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 
 WORKDIR /app
 
-EXPOSE 5000
+EXPOSE 8080
 
-ENV ASPNETCORE_HTTP_PORTS=5000
+ENV ASPNETCORE_HTTP_PORTS=8080
 # Docker Desktop resolves host.docker.internal to an IPv6 address without a container route in this setup.
 ENV ReverseProxy__Clusters__authentication__Destinations__primary__Address=http://192.168.65.254:5001/
 ENV ReverseProxy__Clusters__notification__Destinations__primary__Address=http://192.168.65.254:5002/
@@ -18,7 +18,7 @@ ENV ReverseProxy__Clusters__payment__Destinations__primary__Address=http://192.1
 # ==========================================
 # Stage 2: Build application
 # ==========================================
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 
 WORKDIR /src
 
