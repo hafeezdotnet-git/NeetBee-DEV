@@ -5,64 +5,120 @@
 }
 <link rel="stylesheet" href="~/css/neetbee-admin-access.css" asp-append-version="true" />
 
-<section class="aa-banner">
-    <div>
-        <h1>Email to Users</h1>
-        <p class="aa-sub">Send an email to chosen users, or to all @activeCount active users who have an email address.</p>
+<div class="em-page">
+<section class="ec-banner">
+    <div class="ec-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
     </div>
+    <div class="ec-banner-text">
+        <h1>Email to Users</h1>
+        <p>Send an email to chosen users, or to all active users who have an email address.</p>
+    </div>
+    <svg class="ec-banner-art" viewBox="0 0 200 120" aria-hidden="true">
+        <rect x="58" y="30" width="130" height="84" rx="10" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+        <path d="M58 40l65 42 65-42" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="3"/>
+        <path d="M10 45h30M18 60h22M6 75h34" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/>
+    </svg>
 </section>
 
-<form id="em-form" novalidate>
+<form id="em-form" class="ec-card" novalidate>
     @Html.AntiForgeryToken()
 
-    <section class="aa-card">
-        <h2>Compose message</h2>
-        <div class="aa-compose">
-            <div class="aa-compose-to">
-                <h3>To</h3>
-                <label class="aa-check aa-all">
-                    <input type="checkbox" id="em-all" data-active="@activeCount">
-                    <span>Send to all active users (<strong>@activeCount</strong>)</span>
-                </label>
+    <header class="ec-card-head">
+        <span class="ec-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+        </span>
+        <h2>Compose Message</h2>
+    </header>
 
-                <div id="em-pick" class="aa-pick">
-                    <div class="aa-search">
-                        <input type="search" id="em-q" placeholder="Search by user name, email or mobile" maxlength="100" autocomplete="off" aria-label="Search users">
-                    </div>
-                    <p class="aa-hint" id="em-hint">Type at least two characters to search, then press Add.</p>
-                    <ul id="em-results" class="aa-results" aria-label="Search results"></ul>
-
-                    <h3>Recipients (<span id="em-count">0</span>)</h3>
-                    <ul id="em-chips" class="aa-chips"><li class="aa-empty">No users selected.</li></ul>
-                </div>
+    <div class="ec-body">
+        <div class="ec-col">
+            <div class="ec-label">
+                <span class="ec-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg></span>
+                <span>To</span>
             </div>
 
-            <div class="aa-compose-msg">
-                <label class="aa-field">
-                    <span>Subject</span>
-                    <input id="em-subject" maxlength="200" placeholder="Subject line">
-                </label>
+            <label class="ec-switch-card">
+                <span class="ec-switch-text">
+                    <strong>Send to all active users</strong>
+                    <small>@activeCount @(activeCount == 1 ? "user" : "users") will receive it</small>
+                </span>
+                <input type="checkbox" id="em-all" class="em-switch" role="switch" data-active="@activeCount">
+            </label>
 
-                <div class="aa-tabs" role="tablist" aria-label="Message view">
-                    <button type="button" class="aa-tab is-active" role="tab" aria-selected="true" data-tab="code">Code</button>
-                    <button type="button" class="aa-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+            <div id="em-pick" class="ec-pick">
+                <div class="ec-search">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                    <input type="search" id="em-q" placeholder="Search by user name, email or mobile..." maxlength="100" autocomplete="off" aria-label="Search users">
                 </div>
+                <p class="aa-hint" id="em-hint">Type at least two characters to search, then press Add.</p>
+                <ul id="em-results" class="aa-results" aria-label="Search results"></ul>
 
-                <div id="em-pane-code" class="aa-pane">
-                    <textarea id="em-body" class="aa-code" rows="14" maxlength="100000" spellcheck="false" placeholder="<p>Hi,</p><p>Write your message here.</p>"></textarea>
-                </div>
-                <div id="em-pane-html" class="aa-pane" hidden>
-                    <iframe id="em-preview" class="aa-preview" sandbox="" title="Email preview"></iframe>
-                </div>
-
-                <div class="aa-actions">
-                    <span id="em-status" class="aa-status" role="status"></span>
-                    <button type="button" class="aa-btn is-primary" id="em-send">Send email</button>
+                <div class="ec-recipients">
+                    <div class="ec-recipients-head">
+                        <span class="ec-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg></span>
+                        <span>Recipients (<span id="em-count">0</span>)</span>
+                    </div>
+                    <ul id="em-chips" class="ec-chips">
+                        <li class="ec-empty"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg><span>No users selected.</span></li>
+                    </ul>
                 </div>
             </div>
         </div>
-    </section>
+
+        <div class="ec-col">
+            <label class="ec-field">
+                <span class="ec-label">
+                    <span class="ec-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                    Subject <em>*</em>
+                </span>
+                <input id="em-subject" maxlength="200" placeholder="Enter email subject line...">
+            </label>
+
+            <div class="ec-label">
+                <span class="ec-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+                Message <em>*</em>
+            </div>
+
+            <div class="aa-tabs ec-tabs" role="tablist" aria-label="Message view">
+                <button type="button" class="aa-tab is-active" role="tab" aria-selected="true" data-tab="code">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+                    Code
+                </button>
+                <button type="button" class="aa-tab" role="tab" aria-selected="false" data-tab="html">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    HTML
+                </button>
+            </div>
+
+            <div id="em-pane-code" class="aa-pane ec-pane">
+                <div class="ec-code">
+                    <div class="ec-gutter" id="em-gutter" aria-hidden="true"><span>1</span></div>
+                    <textarea id="em-body" class="ec-editor" maxlength="100000" spellcheck="false" aria-label="HTML message" placeholder="<p>Hi,</p><p>Write your message here.</p>"></textarea>
+                </div>
+                <button type="button" class="ec-copy" id="em-copy" aria-label="Copy HTML">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                </button>
+            </div>
+            <div id="em-pane-html" class="aa-pane" hidden>
+                <div id="em-preview" class="ec-preview" role="region" aria-label="Email preview"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="ec-foot">
+        <span id="em-status" class="aa-status" role="status"></span>
+        <button type="button" class="ec-btn-outline" id="em-preview-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            Preview
+        </button>
+        <button type="button" class="ec-btn-primary" id="em-send">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Send Email
+        </button>
+    </footer>
 </form>
+</div>
 
 @section Scripts {
 <script>
@@ -110,7 +166,7 @@
             paneCode.hidden = showHtml;
             paneHtml.hidden = !showHtml;
             if (showHtml) {
-                preview.srcdoc = body.value.trim() || '<p style="color:#64748b">Nothing to preview yet.</p>';
+                renderPreview();
             }
         });
     });
@@ -119,7 +175,7 @@
         count.textContent = selected.size;
         chips.innerHTML = '';
         if (selected.size === 0) {
-            chips.innerHTML = '<li class="aa-empty">No users selected.</li>';
+            chips.innerHTML = '<li class="ec-empty"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg><span>No users selected.</span></li>';
         }
         selected.forEach(function (u) {
             var li = document.createElement('li');
@@ -185,10 +241,6 @@
         timer = setTimeout(search, 300);
     });
 
-    all.addEventListener('change', function () {
-        pick.classList.toggle('is-disabled', all.checked);
-        pick.querySelectorAll('input, button').forEach(function (el) { el.disabled = all.checked; });
-    });
 
     send.addEventListener('click', function () {
         var subj = subject.value.trim();
@@ -228,6 +280,61 @@
         .finally(function () { send.disabled = false; });
     });
 
+    var gutter = document.getElementById('em-gutter');
+
+    function applyAudience() {
+        var allUsers = all.checked;
+        pick.classList.toggle('is-disabled', allUsers);
+        pick.querySelectorAll('input, button').forEach(function (el) { el.disabled = allUsers; });
+    }
+
+    // Shows the HTML in the page. Scripts, iframes, objects, style blocks and on* attributes are removed first.
+    function renderPreview() {
+        var html = body.value.trim();
+        preview.innerHTML = '';
+        if (!html) {
+            preview.innerHTML = '<p class="ec-preview-empty">Nothing to preview yet. Write HTML in the Code tab.</p>';
+            return;
+        }
+        var doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+        var root = doc.body.firstElementChild;
+        root.querySelectorAll('script, iframe, object, embed, link, style, meta, base').forEach(function (el) { el.remove(); });
+        root.querySelectorAll('*').forEach(function (el) {
+            Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+                if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+            });
+        });
+        preview.innerHTML = root.innerHTML;
+    }
+
+    function updatePreview() {
+        renderPreview();
+    }
+
+    function updateGutter() {
+        var lines = body.value.split('\n').length;
+        var html = '';
+        for (var i = 1; i <= lines; i++) html += '<span>' + i + '</span>';
+        gutter.innerHTML = html;
+    }
+
+    all.addEventListener('change', applyAudience);
+    body.addEventListener('input', updateGutter);
+    body.addEventListener('input', updatePreview);
+    body.addEventListener('scroll', function () { gutter.scrollTop = body.scrollTop; });
+
+    document.getElementById('em-copy').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(body.value);
+        setStatus('HTML copied.', 'is-ok');
+    });
+
+    document.getElementById('em-preview-btn').addEventListener('click', function () {
+        document.querySelector('.aa-tab[data-tab="html"]').click();
+    });
+
+    applyAudience();
+    updateGutter();
+    updatePreview();
     renderChips();
 })();
 </script>
