@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using iTutor.AuthenticationService.CaptchaService;
 using iTutor.AuthenticationService.Configuration;
 using iTutor.AuthenticationService.Models;
 using iTutor.AuthenticationService.Services;
@@ -11,7 +12,7 @@ namespace iTutor.AuthenticationService.Controllers;
 /// <summary>Admin user lookup and password reset. Called only by the Web app, guarded by the X-Admin-Key header.</summary>
 [ApiController]
 [Route("api/auth/admin")]
-public sealed class AdminUsersController(IAuthService auth, AdminUserManagementService manage, IOptions<AdminApiOptions> options, ILogger<AdminUsersController> logger) : ControllerBase
+public sealed class AdminUsersController(IAuthService auth, AdminUserManagementService manage, CaptchaValidator captcha, IOptions<AdminApiOptions> options, ILogger<AdminUsersController> logger) : ControllerBase
 {
     [HttpPost("users/search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -23,6 +24,22 @@ public sealed class AdminUsersController(IAuthService auth, AdminUserManagementS
 
         var users = await auth.SearchUsersAsync(request.Query, cancellationToken);
         return Ok(users);
+    }
+
+    /// <summary>Checks the admin sign-in CAPTCHA. The challenge is used up whether it passes or not.</summary>
+    [HttpPost("captcha/verify")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult VerifyCaptcha([FromBody] AdminCaptchaVerifyRequest request)
+    {
+        if (!IsAuthorized())
+            return Unauthorized();
+
+        if (captcha.ValidateAndConsume(request.CaptchaId, request.CaptchaAnswer))
+            return NoContent();
+
+        return Problem(detail: "The security check is incorrect or expired. Please try again.", statusCode: StatusCodes.Status400BadRequest, title: "CAPTCHA verification failed");
     }
 
     [HttpPost("users/{id:int}/reset-password")]
@@ -96,3 +113,6 @@ public sealed class AdminUsersController(IAuthService auth, AdminUserManagementS
         return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(expected));
     }
 }
+
+/// <summary>Body for the admin CAPTCHA check.</summary>
+public sealed record AdminCaptchaVerifyRequest(string? CaptchaId, string? CaptchaAnswer);

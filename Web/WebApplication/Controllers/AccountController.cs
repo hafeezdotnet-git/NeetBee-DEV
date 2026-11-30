@@ -375,6 +375,112 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         model.CaptchaAnswer = string.Empty;
     }
 
+    /// <summary>Step 1 of a password reset: shows the email and security-check form.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> ForgotPassword(CancellationToken ct)
+    {
+        logger.LogInformation("GET Account/ForgotPassword requested");
+
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "Dashboard");
+
+        var model = new ForgotPasswordViewModel();
+        await RefreshCaptchaAsync(model, ct);
+        return View(model);
+    }
+
+    /// <summary>Step 1 (submit): emails a 6-digit reset code, then moves on to the reset page.</summary>
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            await RefreshCaptchaAsync(model, ct);
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+        var sent = await gateway.RequestPasswordResetAsync(email, model.CaptchaId, model.CaptchaAnswer, ct);
+        if (!sent.Ok)
+        {
+            logger.LogWarning("Password reset request failed at gateway for {Email}: {Error}", MaskEmail(email), sent.Error);
+            ModelState.AddModelError(string.Empty, sent.Error ?? "The reset code could not be sent. Please try again.");
+            await RefreshCaptchaAsync(model, ct);
+            return View(model);
+        }
+
+        // Kept in TempData rather than the URL, so the address is not shown in the address bar.
+        TempData["ResetEmail"] = email;
+        if (!string.IsNullOrEmpty(sent.Value))
+            TempData["DevOtp"] = sent.Value; // only returned when SHOW_OTP_IN_UI is YES or Y
+
+        logger.LogInformation("Password reset code sent for {Email}, redirecting to reset page", MaskEmail(email));
+        return RedirectToAction(nameof(ResetPassword));
+    }
+
+    /// <summary>Step 2 of a password reset: asks for the emailed code and the new password.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult ResetPassword()
+    {
+        logger.LogInformation("GET Account/ResetPassword requested");
+
+        if (TempData.Peek("ResetEmail") is not string email || string.IsNullOrEmpty(email))
+            return RedirectToAction(nameof(ForgotPassword));
+
+        // Peek does not consume the values, so a refresh or a validation error keeps them.
+        TempData.Keep("ResetEmail");
+        TempData.Keep("DevOtp");
+        return View(new ResetPasswordViewModel { Email = email });
+    }
+
+    /// <summary>Step 2 (submit): checks the code and sets the new password.</summary>
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        if (model.NewPassword != model.ConfirmPassword)
+        {
+            ModelState.AddModelError(nameof(model.ConfirmPassword), "The passwords do not match.");
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+        var reset = await gateway.ResetPasswordAsync(email, model.Code.Trim(), model.NewPassword, ct);
+        if (!reset.Ok)
+        {
+            logger.LogWarning("Password reset failed at gateway for {Email}: {Error}", MaskEmail(email), reset.Error);
+            ModelState.AddModelError(string.Empty, reset.Error ?? "The code is incorrect or has expired.");
+            TempData.Keep("ResetEmail");
+            TempData.Keep("DevOtp");
+            return View(model);
+        }
+
+        TempData.Remove("ResetEmail");
+        TempData.Remove("DevOtp");
+        TempData["Toast"] = "Your password has been reset. Please sign in with your new password.";
+        logger.LogInformation("Password reset completed for {Email}", MaskEmail(email));
+        return RedirectToAction(nameof(Login));
+    }
+
+    private async Task RefreshCaptchaAsync(ForgotPasswordViewModel model, CancellationToken ct)
+    {
+        var captcha = await NewCaptchaAsync(ct);
+        // Posted values win over model values in the form, so drop them (see the login version above).
+        ModelState.Remove(nameof(model.CaptchaId));
+        ModelState.Remove(nameof(model.CaptchaAnswer));
+        model.CaptchaId = captcha?.Id ?? string.Empty;
+        model.CaptchaImage = captcha?.Image ?? string.Empty;
+        model.CaptchaAnswer = string.Empty;
+    }
+
     /// <summary>The page shown after the user signs out.</summary>
     [HttpGet]
     [AllowAnonymous]

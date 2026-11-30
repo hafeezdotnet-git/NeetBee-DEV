@@ -1,0 +1,110 @@
+/* User Management (Admin). Matches the Helpdesk User Management design. */
+.um2-banner { display: flex; align-items: center; gap: 22px; padding: 24px 30px; border-radius: 18px; color: #fff; background: radial-gradient(circle at 92% 30%, rgba(255,255,255,.18), transparent 38%), linear-gradient(90deg, #2a1bb0 0%, #5b21d9 45%, #a21caf 100%); box-shadow: 0 12px 30px rgba(76, 29, 149, .25); }
+.um2-banner h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 800; color: #fff; }
+.um2-banner p { margin: 0; font-size: 15px; color: rgba(255,255,255,.9); }
+.um2-banner-icon { display: grid; place-items: center; flex: 0 0 64px; width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #e879f9, #a855f7); }
+.um2-banner-icon svg { width: 34px; height: 34px; }
+
+.um2-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 14px; }
+.um2-tab { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 1.5px solid #e4e0f7; border-radius: 999px; background: #fff; color: #14123d; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(26, 35, 80, .05); }
+.um2-tab svg { width: 19px; height: 19px; color: #5b21d9; }
+.um2-tab:hover { background: #f8f6ff; }
+.um2-tab.is-active { color: #fff; background: linear-gradient(90deg, #5b21d9, #7c3aed); border-color: transparent; box-shadow: 0 8px 18px rgba(91, 33, 217, .28); }
+.um2-tab.is-active svg { color: #fff; }
+.um2-tab.is-danger { color: #e11d48; border-color: #fbcfe0; background: #fff5f8; }
+.um2-tab.is-danger svg { color: #e11d48; }
+.um2-hint { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #f1ecff; color: #3b2ca8; font-size: 14px; font-weight: 600; }
+.um2-hint[hidden] { display: none; }
+
+.um2-alert { margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; font-weight: 600; }
+.um2-alert.is-ok { background: #e8f9ef; color: #137a43; }
+.um2-alert.is-error { background: #ffe9ee; color: #b4234d; }
+
+.um2-card { margin-bottom: 16px; padding: 22px 24px; border-radius: 18px; background: #fff; box-shadow: 0 10px 28px rgba(26, 35, 80, .08); }
+.um2-card > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 19px; font-weight: 800; color: #14123d; }
+.um2-card > h2 svg { width: 22px; height: 22px; color: #5b21d9; }
+
+.um2-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.um2-field > label { font-size: 14px; font-weight: 700; color: #14123d; }
+.um2-req { color: #e11d48; }
+.um2-input { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1.5px solid #d9dbef; border-radius: 12px; background: #fff; }
+.um2-input:focus-within { border-color: #6d3bf0; box-shadow: 0 0 0 4px rgba(106, 92, 240, .14); }
+.um2-input > svg { flex: 0 0 18px; width: 18px; height: 18px; color: #6b6f8f; }
+.um2-input input, .um2-input select { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font: inherit; font-size: 15px; color: #14123d; }
+.um2-input input::placeholder { color: #9a9cb8; }
+.um2-select select { appearance: none; cursor: pointer; }
+.um2-select::after { content: ""; flex: 0 0 8px; width: 8px; height: 8px; margin-left: -18px; border-right: 2px solid #5b21d9; border-bottom: 2px solid #5b21d9; transform: rotate(45deg) translateY(-3px); pointer-events: none; }
+.um2-eye { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color: #6b6f8f; cursor: pointer; }
+.um2-eye svg { width: 20px; height: 20px; }
+.um2-grow { flex: 1; }
+
+.um2-find form.um2-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.um2-find .um2-field:first-child { width: 220px; }
+.um2-search-actions { display: flex; gap: 10px; }
+.um2-status { margin: 12px 0 0; color: #4b4f6b; font-size: 14px; }
+.um2-status.is-error { color: #b4234d; font-weight: 600; }
+
+.um2-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 12px; border: 1.5px solid transparent; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.um2-btn svg { width: 18px; height: 18px; }
+.um2-btn-primary { color: #fff; background: linear-gradient(90deg, #5b21d9, #7c3aed); box-shadow: 0 8px 18px rgba(91, 33, 217, .25); }
+.um2-btn-primary:hover { filter: brightness(1.06); }
+.um2-btn-outline { color: #5b21d9; background: #fff; border-color: #c4b5fd; }
+.um2-btn-outline:hover { background: #f5f0ff; }
+
+.um2-user-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.um2-user-id { display: flex; align-items: center; gap: 14px; }
+.um2-avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; font-size: 24px; font-weight: 800; }
+.um2-user-name { display: flex; align-items: center; gap: 12px; }
+.um2-user-name h2 { margin: 0; font-size: 22px; font-weight: 800; color: #14123d; }
+.um2-userid { margin: 2px 0 0; font-size: 13px; color: #6b6f8f; }
+.um2-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.um2-pill svg { width: 14px; height: 14px; }
+.um2-pill.is-active { background: #d9f7e6; color: #15803d; }
+.um2-pill.is-locked { background: #ffe4ea; color: #be123c; }
+
+.um2-quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.um2-quick-label { margin-right: 4px; font-size: 14px; font-weight: 700; color: #14123d; }
+.um2-quick { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 1.5px solid #c4b5fd; border-radius: 12px; background: #fff; color: #5b21d9; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.um2-quick svg { width: 17px; height: 17px; }
+.um2-quick:hover { background: #f5f0ff; }
+.um2-quick:disabled { color: #a8acc4; border-color: #e4e0f7; cursor: not-allowed; background: #fafafe; }
+
+.um2-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.um2-tile { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: #f5f3ff; min-width: 0; }
+.um2-tile-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: #5b21d9; }
+.um2-tile-icon svg { width: 20px; height: 20px; }
+.um2-tile dl, .um2-tiles dl { margin: 0; }
+.um2-tile dt { font-size: 12px; font-weight: 600; color: #6b6f8f; }
+.um2-tile dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #14123d; overflow-wrap: anywhere; }
+.um2-tile dd.um2-muted { color: #9a9cb8; font-weight: 600; font-style: italic; }
+.um2-tiles > div { display: block; }
+.um2-tiles .um2-tile > div { min-width: 0; }
+
+.um2-action { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding-top: 16px; border-top: 1px solid #efedf8; }
+.um2-action-select { width: 260px; }
+.um2-divider { width: 1px; height: 48px; background: #e4e0f7; }
+.um2-apply { height: 48px; }
+
+.um2-create-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ece6ff; }
+.um2-create-icon svg { width: 20px; height: 20px; color: #5b21d9; }
+.um2-create-form .um2-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.um2-create-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; }
+
+@media (max-width: 1280px) { .um2-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+    .um2-create-form .um2-row { grid-template-columns: 1fr; }
+    .um2-find .um2-field:first-child { width: 100%; }
+}
+@media (max-width: 640px) {
+    .um2-banner { padding: 20px; }
+    .um2-banner h1 { font-size: 22px; }
+    .um2-tiles { grid-template-columns: 1fr 1fr; }
+    .um2-action-select { width: 100%; }
+    .um2-divider { display: none; }
+}
+
+/* Dropdown lists: readable popup that matches the page. */
+.um2-select select { color-scheme: light; font-size: 15px; font-weight: 600; }
+.um2-select select option { background: #ffffff; color: #14123d; padding: 10px 14px; font-size: 15px; font-weight: 500; }
+.um2-select select option:checked { background: #ede9fe; color: #3b2ca8; font-weight: 700; }
+.um2-select select option:disabled { color: #9a9cb8; }

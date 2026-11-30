@@ -1,0 +1,3 @@
+Run the below commands in POWER SHELL
+Admin Key:
+$b = New-Object byte[] 32; $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($b); [Convert]::ToBase64String($b)

@@ -74,6 +74,23 @@
                 <span asp-validation-for="Password" class="al-field-error"></span>
             </div>
 
+            <div class="al-field al-captcha">
+                <label for="CaptchaAnswer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                    Security check
+                </label>
+                <div class="al-captcha-row">
+                    <img class="al-captcha-image" src="@Model.CaptchaImage" alt="CAPTCHA challenge" />
+                    <button type="button" class="al-captcha-refresh" id="captcha-refresh" aria-label="Get a new security check" title="Get a new security check">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"/></svg>
+                    </button>
+                </div>
+                <input asp-for="CaptchaId" type="hidden" />
+                <input id="CaptchaAnswer" asp-for="CaptchaAnswer" autocomplete="off" autocapitalize="characters" maxlength="6" required placeholder="Enter the code shown above" />
+                <span asp-validation-for="CaptchaAnswer" class="al-field-error"></span>
+                <span id="captcha-status" class="al-captcha-status" role="status" aria-live="polite"></span>
+            </div>
+
             <p class="al-forgot"><span>Forgot Password?</span></p>
 
             <button type="submit" class="al-submit">
@@ -102,5 +119,31 @@
                 btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
             });
         });
+    </script>
+
+    <script>
+        // Loads a new security check when the refresh button is pressed.
+        (function () {
+            var button = document.getElementById('captcha-refresh');
+            if (!button) return;
+            button.addEventListener('click', async function () {
+                var status = document.getElementById('captcha-status');
+                button.disabled = true;
+                status.textContent = 'Loading a new security check…';
+                try {
+                    var response = await fetch('@Url.Action("NewCaptcha", "Account")', { headers: { 'Accept': 'application/json' } });
+                    var challenge = await response.json();
+                    if (!response.ok) throw new Error(challenge.error || 'Could not load a new security check. Try again.');
+                    document.getElementById('CaptchaId').value = challenge.id;
+                    document.querySelector('.al-captcha-image').src = challenge.image;
+                    document.getElementById('CaptchaAnswer').value = '';
+                    status.textContent = 'New security check loaded.';
+                } catch (error) {
+                    status.textContent = error.message || 'Could not load a new security check. Try again.';
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        })();
     </script>
 }

@@ -1,0 +1,15 @@
+/* Custom dropdown (neetbee-select.js). Used on the Admin Staff Users and User Management pages. */
+.nb-host::after { display: none !important; }
+.nb-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; }
+.nb-select { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; }
+.nb-select-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #14123d; text-align: left; cursor: pointer; }
+.nb-select-btn:focus { outline: none; }
+.nb-select-btn svg { flex: 0 0 18px; width: 18px; height: 18px; color: #5b21d9; transition: transform .15s ease; }
+.nb-select.is-open .nb-select-btn svg { transform: rotate(180deg); }
+.nb-select-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-select-list { position: absolute; z-index: 60; left: -14px; right: -14px; top: calc(100% + 8px); margin: 0; padding: 6px; list-style: none; background: #ffffff; border: 1px solid #e4e0f7; border-radius: 14px; box-shadow: 0 16px 36px rgba(26, 35, 80, .16); max-height: 260px; overflow-y: auto; }
+.nb-select-list[hidden] { display: none; }
+.nb-select-list li { padding: 11px 14px; border-radius: 10px; font-size: 15px; font-weight: 500; color: #14123d; cursor: pointer; }
+.nb-select-list li:hover { background: #f5f0ff; }
+.nb-select-list li.is-selected { background: #ede9fe; color: #3b2ca8; font-weight: 700; }
+.nb-select-list li.is-disabled { color: #9a9cb8; cursor: not-allowed; }

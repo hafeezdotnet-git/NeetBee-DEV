@@ -1,148 +1,388 @@
 @model IReadOnlyList<AdminSubUserRow>
 @using iTutor.Web.Models
 @{
-    ViewData["Title"] = "Sub Users";
+    ViewData["Title"] = "Staff Users";
+    ViewData["Active"] = "subusers";
     Layout = "_AdminLayout";
     var saved = TempData["SubUserMessage"] as string;
     var error = TempData["SubUserError"] as string;
-    string Pill(bool on) => on ? "<span class=\"aa-pill is-on\">Yes</span>" : "<span class=\"aa-pill is-off\">No</span>";
+    var total = Model.Count;
+    var activeCount = Model.Count(u => u.IsActive);
+    var lockedCount = total - activeCount;
+    var superCount = Model.Count(u => u.Role == "Admin");
+    var subCount = Model.Count(u => u.Role == "Sub-admin");
+    string RoleLabel(string role) => role switch { "Admin" => "Super Admin", "Sub-admin" => "Sub Admin", _ => role };
+    string RoleClass(string role) => role switch { "Admin" => "su-role-super", "Sub-admin" => "su-role-sub", _ => "su-role-staff" };
+    List<string> FeatureList(AdminSubUserRow u)
+    {
+        if (u.Role == "Admin") return new List<string> { "All Access" };
+        var list = new List<string>();
+        if (u.CanResetPassword) list.Add("Reset");
+        if (u.CanMessages) list.Add("Messages");
+        if (u.CanEmailUsers) list.Add("Email");
+        return list;
+    }
 }
-<link rel="stylesheet" href="~/css/neetbee-admin-access.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/neetbee-staff-users.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/neetbee-select.css" asp-append-version="true" />
 
-<section class="aa-banner">
+<section class="su-banner">
+    <span class="su-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+    </span>
     <div>
-        <h1>Sub Users</h1>
-        <p class="aa-sub">@Model.Count(u => u.IsActive) of @Model.Count active. Admin users get every page. Staff and Sub-admin users see only the features ticked here.</p>
+        <h1>Staff Users</h1>
+        <p>Create and manage staff and sub-admin users. Staff and Sub-admin users can access only the features you allow here.</p>
+    </div>
+</section>
+
+<section class="su-stats" aria-label="Summary">
+    <div class="su-stat su-stat-blue">
+        <span class="su-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/></svg></span>
+        <div><span>Total Staff Users</span><strong>@total</strong></div>
+    </div>
+    <div class="su-stat su-stat-green">
+        <span class="su-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+        <div><span>Active Users</span><strong>@activeCount</strong></div>
+    </div>
+    <div class="su-stat su-stat-pink">
+        <span class="su-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <div><span>Locked Users</span><strong>@lockedCount</strong></div>
+    </div>
+    <div class="su-stat su-stat-indigo">
+        <span class="su-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z"/></svg></span>
+        <div><span>Super Admin</span><strong>@superCount</strong></div>
+    </div>
+    <div class="su-stat su-stat-violet">
+        <span class="su-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+        <div><span>Sub Admin</span><strong>@subCount</strong></div>
     </div>
 </section>
 
 @if (!string.IsNullOrEmpty(saved))
 {
-    <div class="aa-alert is-ok" role="status">@saved</div>
+    <div class="su-alert is-ok" role="status">@saved</div>
 }
 @if (!string.IsNullOrEmpty(error))
 {
-    <div class="aa-alert is-error" role="alert">@error</div>
+    <div class="su-alert is-error" role="alert">@error</div>
 }
 
-<div class="aa-grid">
-    <section class="aa-card">
-        <h2>Create user</h2>
+<div class="su-grid">
+    <section class="su-card su-create">
+        <h2><span class="su-plus" aria-hidden="true">+</span> Create Staff User</h2>
         <form method="post" asp-controller="AdminSubUsers" asp-action="Create" id="su-form" autocomplete="off">
             @Html.AntiForgeryToken()
-            <label class="aa-field">
-                <span>User name</span>
-                <input name="userName" maxlength="64" required pattern="[A-Za-z0-9._\-]{3,64}" placeholder="for example, support1">
-            </label>
-            <label class="aa-field">
-                <span>Email address (welcome email is sent here)</span>
-                <input name="email" type="email" maxlength="254" required placeholder="name@example.com">
-            </label>
-            <label class="aa-field">
-                <span>Password (8 or more characters)</span>
-                <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
-            </label>
-            <label class="aa-field">
-                <span>Role</span>
-                <select name="role" id="su-role">
-                    <option value="Admin">Admin</option>
-                    <option value="Staff">Staff</option>
-                    <option value="Sub-admin" selected>Sub-admin</option>
-                </select>
-            </label>
-            <fieldset class="aa-features" id="su-features">
-                <legend>Features this user can access</legend>
-                <label class="aa-check"><input type="checkbox" name="canResetPassword" value="true" class="su-feature" data-label="Password reset"><span>Password reset</span></label>
-                <label class="aa-check"><input type="checkbox" name="canMessages" value="true" class="su-feature" data-label="Messages"><span>Messages</span></label>
-                <label class="aa-check"><input type="checkbox" name="canEmailUsers" value="true" class="su-feature" data-label="Send email to users"><span>Send email to users</span></label>
-            </fieldset>
-            <div class="aa-access" aria-live="polite">
-                <strong>Access summary</strong>
-                <ul id="su-access-list"></ul>
+
+            <div class="su-field">
+                <label for="su-username">User Name <span class="su-req">*</span></label>
+                <div class="su-input">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                    <input id="su-username" name="userName" maxlength="64" required pattern="[A-Za-z0-9._\-]{3,64}" placeholder="e.g. support1">
+                </div>
             </div>
-            <div class="aa-actions">
-                <button type="submit" class="aa-btn is-primary">Create user</button>
+
+            <div class="su-field">
+                <label for="su-email">Email Address <span class="su-req">*</span></label>
+                <div class="su-input">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                    <input id="su-email" name="email" type="email" maxlength="254" required placeholder="name@example.com">
+                </div>
+            </div>
+
+            <div class="su-field">
+                <label for="su-password">Password <span class="su-req">*</span></label>
+                <div class="su-input">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    <input id="su-password" name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Min 8 characters">
+                    <button type="button" class="su-eye" data-target="su-password" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="su-field">
+                <label for="su-role">Role <span class="su-req">*</span></label>
+                <div class="su-input su-select">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M17 11l2 2 4-4"/></svg>
+                    <select id="su-role" name="role">
+                        <option value="Admin">Admin</option>
+                        <option value="Staff">Staff</option>
+                        <option value="Sub-admin" selected>Sub-admin</option>
+                    </select>
+                </div>
+            </div>
+
+            <fieldset class="su-features" id="su-features">
+                <legend>Features this user can access <span class="su-req">*</span></legend>
+                <div class="su-feature-grid">
+                    <label class="su-check"><input type="checkbox" name="canResetPassword" value="true" class="su-feature" data-label="Password reset"><span>Password reset</span></label>
+                    <label class="su-check su-soon"><input type="checkbox" disabled><span>User management <em>Coming soon</em></span></label>
+                    <label class="su-check"><input type="checkbox" name="canMessages" value="true" class="su-feature" data-label="Messages"><span>Messages</span></label>
+                    <label class="su-check su-soon"><input type="checkbox" disabled><span>Reports &amp; Analytics <em>Coming soon</em></span></label>
+                    <label class="su-check"><input type="checkbox" name="canEmailUsers" value="true" class="su-feature" data-label="Send email to users"><span>Send email to users</span></label>
+                </div>
+            </fieldset>
+
+            <div class="su-summary" aria-live="polite">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div>
+                    <strong>Access Summary</strong>
+                    <p id="su-summary-text"></p>
+                </div>
+            </div>
+
+            <div class="su-form-actions">
+                <button type="button" class="su-btn su-btn-outline" id="su-clear">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"/></svg>
+                    Clear
+                </button>
+                <button type="submit" class="su-btn su-btn-primary">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg>
+                    Create User
+                </button>
             </div>
         </form>
     </section>
 
-    <section class="aa-card">
-        <h2>Users</h2>
-        <div class="aa-table-wrap">
-            <table class="aa-table">
+    <section class="su-card su-list">
+        <div class="su-list-head">
+            <h2><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/></svg> Staff Users <span>(@total)</span></h2>
+            <div class="su-list-tools">
+                <label class="su-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                    <input type="search" id="su-search" placeholder="Search by name, email or role..." autocomplete="off">
+                </label>
+                <button type="button" class="su-btn su-btn-primary" id="su-search-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                    Search
+                </button>
+                <button type="button" class="su-btn su-btn-outline" id="su-export">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <div class="su-table-wrap">
+            <table class="su-table">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>User name</th>
+                        <th>User Name</th>
                         <th>Email</th>
                         <th>Role</th>
-                        <th>Password reset</th>
-                        <th>Messages</th>
-                        <th>Email to users</th>
+                        <th>Features</th>
                         <th>Status</th>
                         <th>Created</th>
-                        <th></th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @if (Model.Count == 0)
-                    {
-                        <tr><td colspan="10" class="aa-empty">No users yet.</td></tr>
-                    }
+                <tbody id="su-body">
                     @foreach (var row in Model)
                     {
-                        <tr>
+                        <tr class="su-row" data-search="@(($"{row.UserName} {row.Email} {row.Role} {RoleLabel(row.Role)}").ToLowerInvariant())">
                             <td>@row.Id</td>
                             <td><strong>@row.UserName</strong></td>
                             <td>@row.Email</td>
-                            <td>@row.Role</td>
-                            <td>@Html.Raw(Pill(row.CanResetPassword))</td>
-                            <td>@Html.Raw(Pill(row.CanMessages))</td>
-                            <td>@Html.Raw(Pill(row.CanEmailUsers))</td>
+                            <td><span class="su-role @RoleClass(row.Role)">@RoleLabel(row.Role)</span></td>
                             <td>
-                                <form method="post" asp-controller="AdminSubUsers" asp-action="Toggle" asp-route-id="@row.Id">
+                                @foreach (var feature in FeatureList(row))
+                                {
+                                    <span class="su-chip">@feature</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.IsActive)
+                                {
+                                    <span class="su-status is-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="su-status is-locked">Locked</span>
+                                }
+                            </td>
+                            <td>@row.CreatedUtc.ToString("dd MMM yyyy")</td>
+                            <td class="su-actions">
+                                <button type="button" class="su-icon-btn" disabled title="Edit (coming soon)" aria-label="Edit (coming soon)">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                                </button>
+                                <form method="post" asp-controller="AdminSubUsers" asp-action="Toggle" asp-route-id="@row.Id" class="su-inline">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="active" value="@(row.IsActive ? "false" : "true")">
-                                    <button type="submit" class="aa-btn">@(row.IsActive ? "Disable" : "Enable")</button>
+                                    <button type="submit" class="su-icon-btn is-lock" title="@(row.IsActive ? "Lock user" : "Unlock user")" aria-label="@(row.IsActive ? "Lock user" : "Unlock user")">
+                                        @if (row.IsActive)
+                                        {
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                                        }
+                                        else
+                                        {
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>
+                                        }
+                                    </button>
                                 </form>
-                            </td>
-                            <td>@row.CreatedBy<br><small>@row.CreatedUtc.ToString("dd MMM yyyy, HH:mm") UTC</small></td>
-                            <td>
-                                <form method="post" asp-controller="AdminSubUsers" asp-action="Delete" asp-route-id="@row.Id" data-confirm="Remove this user? They will no longer be able to sign in.">
+                                <form method="post" asp-controller="AdminSubUsers" asp-action="Delete" asp-route-id="@row.Id" class="su-inline" data-confirm="Remove this user? They will no longer be able to sign in.">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="aa-btn is-danger">Delete</button>
+                                    <button type="submit" class="su-icon-btn is-delete" title="Delete user" aria-label="Delete user">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     }
+                    @if (total == 0)
+                    {
+                        <tr class="su-row-empty"><td colspan="8">No users yet.</td></tr>
+                    }
+                    <tr class="su-row-empty" id="su-nomatch" hidden><td colspan="8">No users match your search.</td></tr>
                 </tbody>
             </table>
+        </div>
+
+        <div class="su-footer">
+            <span id="su-info"></span>
+            <div class="su-pager">
+                <button type="button" class="su-page-btn" id="su-first" aria-label="First page">&laquo;</button>
+                <button type="button" class="su-page-btn" id="su-prev" aria-label="Previous page">&lsaquo;</button>
+                <span id="su-pages"></span>
+                <button type="button" class="su-page-btn" id="su-next" aria-label="Next page">&rsaquo;</button>
+                <button type="button" class="su-page-btn" id="su-last" aria-label="Last page">&raquo;</button>
+            </div>
+            <label class="su-size">
+                <select id="su-size">
+                    <option value="5" selected>5 per page</option>
+                    <option value="10">10 per page</option>
+                    <option value="25">25 per page</option>
+                </select>
+            </label>
         </div>
     </section>
 </div>
 
 @section Scripts {
+<script src="~/js/neetbee-select.js" asp-append-version="true"></script>
+<script>
+NeetBeeSelect.enhance(document.querySelectorAll('.su-select select'));
+</script>
 <script>
 (function () {
+    // Create form: role, feature checkboxes and access summary.
     var roleSelect = document.getElementById('su-role');
     var boxes = document.querySelectorAll('.su-feature');
-    var list = document.getElementById('su-access-list');
+    var summary = document.getElementById('su-summary-text');
+    var form = document.getElementById('su-form');
 
     function render() {
         var full = roleSelect.value === 'Admin';
         boxes.forEach(function (b) { b.disabled = full; });
-        var labels = full
-            ? ['Every admin page (full access)']
-            : Array.prototype.filter.call(boxes, function (b) { return b.checked; })
-                .map(function (b) { return b.dataset.label; });
-        list.innerHTML = labels.length
-            ? labels.map(function (t) { return '<li>' + t + '</li>'; }).join('')
-            : '<li class="aa-empty">No features selected. This user will see only the dashboard.</li>';
+        var selected = Array.prototype.filter.call(boxes, function (b) { return b.checked && !b.disabled; });
+        if (full) {
+            summary.textContent = 'Every admin page (full access).';
+        } else if (selected.length === 0) {
+            summary.textContent = 'No features selected. This user will see only the dashboard.';
+        } else {
+            summary.textContent = selected.length + (selected.length === 1 ? ' feature' : ' features') + ' selected. This user will see only the selected features.';
+        }
     }
-
     roleSelect.addEventListener('change', render);
     boxes.forEach(function (b) { b.addEventListener('change', render); });
+    document.getElementById('su-clear').addEventListener('click', function () {
+        form.reset();
+        render();
+    });
     render();
+
+    // Show or hide the password.
+    document.querySelectorAll('.su-eye').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(btn.getAttribute('data-target'));
+            input.type = input.type === 'password' ? 'text' : 'password';
+        });
+    });
+
+    // Search, pagination and export for the users table.
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.su-row'));
+    var nomatch = document.getElementById('su-nomatch');
+    var search = document.getElementById('su-search');
+    var sizeSelect = document.getElementById('su-size');
+    var info = document.getElementById('su-info');
+    var pagesEl = document.getElementById('su-pages');
+    var page = 1;
+
+    function matches() {
+        var q = search.value.trim().toLowerCase();
+        return rows.filter(function (r) { return q === '' || r.getAttribute('data-search').indexOf(q) !== -1; });
+    }
+
+    function draw() {
+        var list = matches();
+        var size = parseInt(sizeSelect.value, 10);
+        var pages = Math.max(1, Math.ceil(list.length / size));
+        if (page > pages) page = pages;
+        rows.forEach(function (r) { r.hidden = true; });
+        list.slice((page - 1) * size, page * size).forEach(function (r) { r.hidden = false; });
+        nomatch.hidden = list.length !== 0 || rows.length === 0;
+
+        var from = list.length === 0 ? 0 : (page - 1) * size + 1;
+        var to = Math.min(page * size, list.length);
+        info.textContent = 'Showing ' + from + ' – ' + to + ' of ' + list.length + ' users';
+
+        pagesEl.innerHTML = '';
+        for (var p = 1; p <= pages; p++) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'su-page-btn' + (p === page ? ' is-current' : '');
+            b.textContent = String(p);
+            b.setAttribute('data-page', String(p));
+            pagesEl.appendChild(b);
+        }
+        document.getElementById('su-first').disabled = page === 1;
+        document.getElementById('su-prev').disabled = page === 1;
+        document.getElementById('su-next').disabled = page === pages;
+        document.getElementById('su-last').disabled = page === pages;
+    }
+
+    pagesEl.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-page]');
+        if (target) { page = parseInt(target.getAttribute('data-page'), 10); draw(); }
+    });
+    document.getElementById('su-first').addEventListener('click', function () { page = 1; draw(); });
+    document.getElementById('su-prev').addEventListener('click', function () { page--; draw(); });
+    document.getElementById('su-next').addEventListener('click', function () { page++; draw(); });
+    document.getElementById('su-last').addEventListener('click', function () {
+        page = Math.max(1, Math.ceil(matches().length / parseInt(sizeSelect.value, 10)));
+        draw();
+    });
+    sizeSelect.addEventListener('change', function () { page = 1; draw(); });
+    search.addEventListener('input', function () { page = 1; draw(); });
+    document.getElementById('su-search-btn').addEventListener('click', function () { page = 1; draw(); });
+
+    document.getElementById('su-export').addEventListener('click', function () {
+        var lines = [['#', 'User Name', 'Email', 'Role', 'Features', 'Status', 'Created']];
+        rows.forEach(function (r) {
+            var cells = r.querySelectorAll('td');
+            lines.push([
+                cells[0].textContent.trim(),
+                cells[1].textContent.trim(),
+                cells[2].textContent.trim(),
+                cells[3].textContent.trim(),
+                Array.prototype.map.call(cells[4].querySelectorAll('.su-chip'), function (c) { return c.textContent.trim(); }).join(', '),
+                cells[5].textContent.trim(),
+                cells[6].textContent.trim()
+            ]);
+        });
+        var csv = lines.map(function (line) {
+            return line.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        link.download = 'staff-users.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    });
+
+    draw();
 })();
 </script>
 }

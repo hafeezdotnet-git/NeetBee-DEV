@@ -365,6 +365,25 @@ public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
         ManageCallAsync(HttpMethod.Post, "api/auth/admin/manage/create",
             new { userName, email, mobileNumber, password }, ct);
 
+    /// <summary>Checks the admin sign-in CAPTCHA through the auth service. The challenge is used up either way.</summary>
+    public async Task<GatewayResult<bool>> VerifyAdminCaptchaAsync(string captchaId, string captchaAnswer, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(AdminKey))
+            return new GatewayResult<bool>(false, false, NotConfigured);
+
+        try
+        {
+            using var response = await SendAdminAsync(HttpMethod.Post, "api/auth/admin/captcha/verify", new { captchaId, captchaAnswer }, ct);
+            return response.StatusCode == HttpStatusCode.NoContent
+                ? new GatewayResult<bool>(true, true, null)
+                : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException)
+        {
+            return new GatewayResult<bool>(false, false, Unreachable);
+        }
+    }
+
     private async Task<GatewayResult<bool>> ManageCallAsync(HttpMethod method, string path, object? body, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(AdminKey))

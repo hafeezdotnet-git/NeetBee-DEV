@@ -34,10 +34,6 @@ public sealed class AdminController(GatewayClient gateway, ILogger<AdminControll
 
     [HttpGet]
     [Authorize(AuthenticationSchemes = Scheme, Policy = "AdminFull")]
-    public IActionResult ChangePassword() => Section("Change Password", "password");
-
-    [HttpGet]
-    [Authorize(AuthenticationSchemes = Scheme, Policy = "AdminFull")]
     public IActionResult Reports() => Section("Reports & Analytics", "reports");
 
     [HttpGet]

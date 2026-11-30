@@ -32,5 +32,55 @@
     ],
     "lastUpdatedUtc": "2026-11-29T11:42:34.0397926Z",
     "code": "HD-15275D"
+  },
+  {
+    "id": "cac53a42-bf44-4b7d-a680-08350eeefa19",
+    "userName": "hafsamuskan735",
+    "subject": "Rajesh Test",
+    "category": "Courses",
+    "priority": "Normal",
+    "description": "Need your assistance",
+    "status": "In Progress",
+    "createdUtc": "2026-11-30T16:50:06.8486393Z",
+    "attachmentFile": null,
+    "attachmentName": null,
+    "replies": [
+      {
+        "id": "99cd2e15-fe73-496f-a4b3-d8e866fb3277",
+        "author": "You",
+        "message": "any updates on this.",
+        "createdUtc": "2026-11-30T16:50:20.7528721Z",
+        "attachmentFile": null,
+        "attachmentName": null
+      },
+      {
+        "id": "2f71881a-12de-4be4-8731-d012289ccacf",
+        "author": "Support",
+        "message": "we will send it shortly",
+        "createdUtc": "2026-11-30T16:55:58.6922664Z",
+        "attachmentFile": null,
+        "attachmentName": null
+      }
+    ],
+    "allReplies": [
+      {
+        "id": "99cd2e15-fe73-496f-a4b3-d8e866fb3277",
+        "author": "You",
+        "message": "any updates on this.",
+        "createdUtc": "2026-11-30T16:50:20.7528721Z",
+        "attachmentFile": null,
+        "attachmentName": null
+      },
+      {
+        "id": "2f71881a-12de-4be4-8731-d012289ccacf",
+        "author": "Support",
+        "message": "we will send it shortly",
+        "createdUtc": "2026-11-30T16:55:58.6922664Z",
+        "attachmentFile": null,
+        "attachmentName": null
+      }
+    ],
+    "lastUpdatedUtc": "2026-11-30T16:55:58.6922664Z",
+    "code": "HD-CAC53A"
   }
 ]

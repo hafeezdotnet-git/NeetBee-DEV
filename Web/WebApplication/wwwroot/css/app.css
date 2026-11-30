@@ -632,6 +632,11 @@ body.dark .register-card .auth-switch { color: #c1d0e8; }
 .login-heading-icon svg path:last-child { fill: none; stroke: white; stroke-width: 4; stroke-linecap: round; }
 .login-heading h1 { margin: 0 0 5px; color: #0d1b4b; text-align: left; font-size: 32px; line-height: 1.15; font-weight: 900; }
 .login-heading .sub { margin: 0; color: #53627f; text-align: left; font-size: 16px; }
+/* Space above the sign-in heading. */
+.login-card .login-heading { margin-top: 26px; }
+/* Space between the top header and the sign-in card. */
+.page-main:has(.auth-layout) { padding-top: 48px; }
+@media (max-width: 560px) { .page-main:has(.auth-layout) { padding-top: 24px; } }
 .login-card .alert { margin-bottom: 10px; }
 .login-card .field { margin-bottom: 14px; }
 .login-card .field label { margin-bottom: 4px; color: #0d1b4b; font-size: 15px; }

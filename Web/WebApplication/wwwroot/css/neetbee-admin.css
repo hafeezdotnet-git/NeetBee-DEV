@@ -110,3 +110,26 @@
 @media (min-width: 1101px) and (max-height: 900px) {
     .al-books { display: none; }
 }
+
+/* Admin sign-in security check. */
+.al-captcha-row { position: relative; display: flex; justify-content: center; align-items: center; min-height: 58px; margin: 0 0 8px; }
+.al-captcha-image { display: block; flex: 0 1 190px; width: 190px; height: 54px; border: 0; border-radius: 12px; object-fit: fill; }
+.al-captcha-refresh { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 64px; height: 54px; padding: 12px; border: 1.5px solid #cfd0ee; border-radius: 13px; background: #fff; color: #4b3fb8; cursor: pointer; }
+.al-captcha-refresh svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.al-captcha-refresh:hover { background: #f4f3ff; }
+.al-captcha-refresh:focus-visible { outline: 3px solid rgba(106, 92, 240, .35); outline-offset: 2px; }
+.al-captcha-refresh:disabled { cursor: wait; opacity: .65; }
+.al-captcha-status { display: block; margin-top: 4px; font-size: 13px; color: #5d6779; }
+.al-captcha input { letter-spacing: .15em; text-transform: uppercase; }
+
+/* Admin Change Password page. */
+.cp-page { max-width: 560px; }
+.cp-card { margin-top: 16px; padding: 24px; border-radius: 18px; background: #fff; box-shadow: 0 10px 28px rgba(26, 35, 80, .08); }
+.cp-field { margin-bottom: 16px; }
+.cp-field label { display: block; margin-bottom: 6px; font-weight: 700; color: #14123d; }
+.cp-field input { width: 100%; height: 50px; padding: 0 16px; border: 1.5px solid #cfd0ee; border-radius: 14px; font: inherit; font-size: 16px; color: #14123d; background: #fff; }
+.cp-field input:focus { outline: none; border-color: #6d3bf0; box-shadow: 0 0 0 4px rgba(106, 92, 240, .16); }
+.cp-error { display: block; min-height: 4px; margin-top: 4px; color: #b4234d; font-size: 13px; font-weight: 600; }
+.cp-success { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: #e8f9ef; color: #137a43; font-weight: 600; }
+.cp-submit { height: 50px; padding: 0 24px; border: 0; border-radius: 14px; background: linear-gradient(90deg, #6d3bf0, #4f46e5); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.cp-submit:hover { filter: brightness(1.05); }

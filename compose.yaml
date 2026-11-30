@@ -34,6 +34,7 @@ services:
       context: .
       dockerfile: Services/AuthenticationService/Dockerfile
     environment:
+      AdminApi__Key: ${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
       ASPNETCORE_ENVIRONMENT: Production
       Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       Authentication__Jwt__SigningKey: ${AUTHENTICATION_JWT_SIGNING_KEY:?Set AUTHENTICATION_JWT_SIGNING_KEY in .env}
@@ -110,6 +111,7 @@ services:
       context: .
       dockerfile: Web/WebApplication/Dockerfile
     environment:
+      AdminApi__Key: ${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
       ASPNETCORE_ENVIRONMENT: Production
       Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"

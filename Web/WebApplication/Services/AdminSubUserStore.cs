@@ -76,6 +76,16 @@ public sealed class AdminSubUserStore(IConfiguration configuration)
         await command.ExecuteNonQueryAsync(ct);
     }
 
+    public async Task<bool> UpdatePasswordHashAsync(int id, string passwordHash, CancellationToken ct)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand("UPDATE dbo.AdminSubUsers SET PasswordHash = @Hash WHERE Id = @Id;", connection);
+        command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+        command.Parameters.Add("@Hash", SqlDbType.NVarChar, 512).Value = passwordHash;
+        return await command.ExecuteNonQueryAsync(ct) > 0;
+    }
+
     public async Task<bool> SetActiveAsync(int id, bool active, CancellationToken ct)
     {
         await using var connection = new SqlConnection(ConnectionString);
