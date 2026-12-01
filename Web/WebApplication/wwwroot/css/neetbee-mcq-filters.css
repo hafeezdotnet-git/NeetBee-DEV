@@ -1,0 +1,8 @@
+.mcq-filters { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 18px; padding: 12px 16px; border-radius: 14px; background: #f5f3ff; }
+.mcq-filter { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; }
+.mcq-filter-wide { flex: 1; }
+.mcq-filter-label { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #1b1f3b; white-space: nowrap; }
+.mcq-filter-label svg { width: 18px; height: 18px; color: #6d28d9; flex: 0 0 18px; }
+.mcq-filter select { height: 44px; min-width: 200px; padding: 0 14px; border: 1px solid #d8d3ef; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 700; color: #1b1f3b; }
+.mcq-filter-wide select { flex: 1; min-width: 0; width: 100%; }
+.mcq-filter-divider { width: 1px; height: 28px; background: #d8d3ef; }

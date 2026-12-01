@@ -3,6 +3,11 @@
     Layout = "_DashboardLayout";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-mcq-filters.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-study-dark.css?v=1">
+}
+
 <div class="mcq-page">
     <section class="mcq-hero">
         <div class="mcq-hero-text">
@@ -65,7 +70,7 @@
             <div class="mcq-card-top">
                 <div class="mcq-tags">
                     <span class="mcq-tag mcq-tag-green" id="quiz-subject">BIOLOGY • SAMPLE MCQ</span>
-                    <span class="mcq-tag mcq-tag-purple">PLANT PHYSIOLOGY</span>
+                    <span class="mcq-tag mcq-tag-purple" id="quiz-topic">PLANT PHYSIOLOGY</span>
                 </div>
                 <div class="mcq-card-meta">
                     <b id="question-count">QUESTION 1 / 5</b>
@@ -73,6 +78,21 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
                     </button>
                 </div>
+            </div>
+
+            <div class="mcq-filters">
+                <label class="mcq-filter">
+                    <span class="mcq-filter-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Year</span>
+                    <select id="year-select">
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                    </select>
+                </label>
+                <span class="mcq-filter-divider" aria-hidden="true"></span>
+                <label class="mcq-filter mcq-filter-wide">
+                    <span class="mcq-filter-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Topic</span>
+                    <select id="topic-select"></select>
+                </label>
             </div>
 
             <h2 id="question-text"></h2>

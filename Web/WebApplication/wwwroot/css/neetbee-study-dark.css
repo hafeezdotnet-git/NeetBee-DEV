@@ -1,0 +1,95 @@
+/* Dark mode for the study pages: Revision Notes, Notes, Previous Year Papers, MCQ Practice, Mock Tests,
+   Performance Test and Audio Learning. Active only when body has the dark class (set by the theme toggle). */
+
+/* ---- Revision Notes and Notes ---- */
+body.dark .rn-filter-bar { background: #142f59; border-color: rgba(116, 169, 235, .28); }
+body.dark .rn-field { color: #f3f7ff; }
+body.dark .rn-field select { background: #0b1b3d; border-color: #2b416a; color: #f3f7ff; }
+body.dark .rn-field select:disabled { background: #0f2445; color: #64748b; }
+body.dark .rn-btn-outline { background: #10294f; color: #93c5fd; border-color: #60a5fa; }
+body.dark .rn-alert { background: #4a1d26; color: #fca5a5; }
+body.dark .rn-info { background: linear-gradient(180deg, #0f3a3f, #10294f); border-color: rgba(116, 169, 235, .28); }
+body.dark .rn-info-art { background: #133f4a; }
+body.dark .rn-info h2 { color: #f3f7ff; }
+body.dark .rn-info > p { color: #9eb5d8; }
+body.dark .rn-info li { color: #f3f7ff; }
+body.dark .rn-table-card { background: #10294f; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+body.dark .rn-table-head h2 { color: #f3f7ff; }
+body.dark .rn-table-head h2 svg { color: #60a5fa; }
+body.dark .rn-total { background: #1e2f63; color: #93c5fd; }
+body.dark .rn-table { color: #f3f7ff; }
+body.dark .rn-table th { background: #1e3a6e; color: #f3f7ff; }
+body.dark .rn-table td { border-bottom-color: rgba(116, 169, 235, .2); }
+body.dark .rn-table tr.is-selected td { background: #142f59; }
+body.dark .rn-num { background: #1e2f63; color: #93c5fd; }
+body.dark .rn-file { color: #9eb5d8; }
+body.dark .rn-pager { color: #9eb5d8; }
+body.dark .rn-pages a, body.dark .rn-pages span { background: #142f59; border-color: #2b416a; color: #f3f7ff; }
+body.dark .rn-pages .is-current { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+body.dark .rn-size select { background: #0b1b3d; border-color: #2b416a; color: #f3f7ff; }
+body.dark .rn-empty { background: #0f2445; border-color: #2b416a; color: #9eb5d8; }
+body.dark .rn-notes { background: #142f59; border-color: rgba(116, 169, 235, .28); }
+body.dark .rn-notes h3 { color: #f3f7ff; }
+body.dark .rn-body { color: #cbd5e1; }
+
+/* ---- Previous Year Papers ---- */
+body.dark .pyq-page { color: #f3f7ff; }
+body.dark .pyq-card { background: #10294f; border-color: rgba(116, 169, 235, .28); color: #f3f7ff; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+body.dark .pyq-card .paper-subject { background: #142f59; border-color: #2b416a; color: #f3f7ff; }
+body.dark .pyq-card .paper-subject:hover { background: #1b3a6b; }
+
+/* ---- MCQ Practice ---- */
+body.dark .mcq-page { color: #f3f7ff; }
+body.dark .mcq-side, body.dark .mcq-card { background: #10294f; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+body.dark .mcq-side h3, body.dark .mcq-card h2 { color: #f3f7ff; }
+body.dark .mcq-side-icon { background: #1e2f63; color: #c4b5fd; }
+body.dark .subject-select { background: #142f59; border-color: #2b416a; color: #f3f7ff; }
+body.dark .subject-select.active { background: #0f3a33; border-color: #12d99a; }
+body.dark .mcq-progress .progress-track { background: #1e2f63; }
+body.dark .mcq-progress small { color: #9eb5d8; }
+body.dark .mcq-filters { background: #142f59; }
+body.dark .mcq-filter-label { color: #f3f7ff; }
+body.dark .mcq-filter-label svg { color: #c4b5fd; }
+body.dark .mcq-filter select { background: #0b1b3d; border-color: #2b416a; color: #f3f7ff; }
+body.dark .mcq-filter-divider { background: #2b416a; }
+body.dark .mcq-tag-green { background: #0f3a2a; color: #6ee7b7; }
+body.dark .mcq-tag-purple { background: #2e1f5e; color: #c4b5fd; }
+body.dark .mcq-card-meta b { color: #9eb5d8; }
+body.dark .mcq-bookmark { background: #142f59; border-color: #2b416a; color: #c4b5fd; }
+body.dark #answer-options button { background: #142f59; border-color: #2b416a; color: #f3f7ff; }
+body.dark #answer-options button:hover { border-color: #8b5cf6; }
+body.dark #answer-options button.correct { background: #0f3a2a; border-color: #22c55e; }
+body.dark #answer-options button.incorrect { background: #4a1d26; border-color: #f87171; }
+body.dark .mcq-explain, body.dark .mcq-restart { background: #1e2f63; color: #c4b5fd; }
+
+/* ---- Mock Tests and Performance Test ---- */
+body.dark .ms-page { color: #f3f7ff; }
+body.dark .ms-alert { background: #3b2f10; color: #fde68a; border-color: #7a5d17; }
+body.dark .ms-card { background: #10294f; border-color: rgba(116, 169, 235, .28); color: #f3f7ff; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+body.dark .ms-card-title { color: #f3f7ff; }
+body.dark .ms-label { color: #f3f7ff; }
+body.dark .ms-head { background: #142f59; color: #f3f7ff; }
+body.dark .ms-row { border-bottom-color: rgba(116, 169, 235, .2); color: #f3f7ff; }
+body.dark .ms-total { background: #1e2f63; color: #f3f7ff; }
+body.dark .ms-select { background: #0b1b3d; border-color: #2b416a; color: #f3f7ff; }
+body.dark .ms-tile-good { background: #0f3a2a; color: #6ee7b7; border-color: #1e6b4c; }
+body.dark .ms-tile-bad { background: #4a1d26; color: #fca5a5; border-color: #7f2a38; }
+body.dark .ms-tile-none { background: #142f59; color: #cbd5e1; border-color: #2b416a; }
+body.dark .ms-hint { color: #fca5a5; }
+body.dark .ms-switch { background: #2b416a; }
+body.dark .ms-card-art path:first-child { fill: #142f59; }
+
+/* ---- Audio Learning ---- */
+body.dark .audio-page { color: #f3f7ff; }
+body.dark .audio-library, body.dark .audio-row { background: #10294f; border-color: rgba(116, 169, 235, .28); color: #f3f7ff; }
+body.dark .audio-library-art { background: linear-gradient(135deg, #1e2f63, #142f59); }
+body.dark .audio-eyebrow { color: #93c5fd; }
+body.dark .audio-library h2, body.dark .audio-section-head h2, body.dark .audio-row-info b { color: #f3f7ff; }
+body.dark .audio-library p, body.dark .audio-row-info small, body.dark .audio-row-time, body.dark .audio-stats span { color: #9eb5d8; }
+body.dark .audio-filters label span { color: #f3f7ff; }
+body.dark .audio-filters select { background: #0b1b3d; border-color: #2b416a; color: #f3f7ff; }
+body.dark .audio-stats div { border-right-color: #2b416a; }
+body.dark .audio-stats b { color: #c4b5fd; }
+body.dark .audio-icon-green { background: #0f3a2a; color: #6ee7b7; }
+body.dark .audio-icon-purple { background: #2e1f5e; color: #c4b5fd; }
+body.dark .audio-icon-blue { background: #132e5c; color: #93c5fd; }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using iTutor.Web.Models;
 using iTutor.Web.Services;
 
@@ -11,7 +12,7 @@ namespace iTutor.Web.Controllers;
 /// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
@@ -171,6 +172,71 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
     {
         logger.LogInformation("GET Study/Courses requested by {UserName}", User.Identity?.Name);
         return View();
+    }
+
+    /// <summary>
+    /// Revision notes: pick a subject and year, then a lesson. The table lists the lessons (5, 10 or 25 per page);
+    /// choosing a lesson shows just that lesson and its notes.
+    /// </summary>
+    public Task<IActionResult> RevisionNotes(string? subject = null, int? year = null, string? academicYear = null, int? lesson = null,
+        int page = 1, int size = 5, CancellationToken cancellationToken = default) =>
+        RenderLessonPageAsync("RevisionNotes", notes: false, subject, year, academicYear, lesson, page, size, cancellationToken);
+
+    /// <summary>Complete notes: the same layout as Revision Notes, showing the full notes for each lesson.</summary>
+    public Task<IActionResult> Notes(string? subject = null, int? year = null, string? academicYear = null, int? lesson = null,
+        int page = 1, int size = 5, CancellationToken cancellationToken = default) =>
+        RenderLessonPageAsync("Notes", notes: true, subject, year, academicYear, lesson, page, size, cancellationToken);
+
+    /// <summary>The academic years offered on the Revision Notes and Notes pages.</summary>
+    private static readonly string[] AcademicYears = ["I", "II"];
+
+    private async Task<IActionResult> RenderLessonPageAsync(string viewName, bool notes, string? subject, int? year, string? academicYear,
+        int? lesson, int page, int size, CancellationToken cancellationToken)
+    {
+        if (await AccessTokenAsync() is not { } accessToken) return Challenge();
+
+        var pageSize = size is 5 or 10 or 25 ? size : 5;
+
+        try
+        {
+            var catalog = await questionCache.GetCatalogAsync(accessToken, cancellationToken);
+            var knownSubject = catalog.Subjects.FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
+            var knownYear = year is not null && catalog.Years.Contains(year.Value) ? year : null;
+            var knownAcademicYear = AcademicYears.FirstOrDefault(a => string.Equals(a, academicYear, StringComparison.OrdinalIgnoreCase));
+
+            IReadOnlyList<RevisionLesson> lessons = Array.Empty<RevisionLesson>();
+            string? loadError = null;
+            if (knownSubject is not null && knownYear is not null && knownAcademicYear is not null)
+            {
+                try
+                {
+                    lessons = notes
+                        ? await revisionLessons.GetNotesAsync(knownSubject, knownYear.Value, knownAcademicYear, cancellationToken)
+                        : await revisionLessons.GetRevisionAsync(knownSubject, knownYear.Value, knownAcademicYear, cancellationToken);
+                }
+                catch (SqlException ex)
+                {
+                    logger.LogWarning(ex, "{View} table unavailable. Run scripts 022 to 024.", viewName);
+                    loadError = "Lessons are not set up yet.";
+                }
+            }
+
+            var selected = lesson is null ? null : lessons.FirstOrDefault(l => l.Id == lesson);
+            IReadOnlyList<RevisionLesson> visible = selected is null ? lessons : new[] { selected };
+            var totalPages = Math.Max(1, (int)Math.Ceiling(visible.Count / (double)pageSize));
+            var pageNumber = Math.Clamp(page, 1, totalPages);
+            var rows = visible.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
+            return View(viewName, new RevisionNotesPage(catalog.Subjects, catalog.Years, knownSubject, knownYear, knownAcademicYear,
+                selected, lessons, rows, pageNumber, pageSize, visible.Count, totalPages, loadError));
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "{View} could not load the question catalog from the tutorial service", viewName);
+            return View(viewName, new RevisionNotesPage(Array.Empty<string>(), Array.Empty<int>(), null, null, null, null,
+                Array.Empty<RevisionLesson>(), Array.Empty<RevisionLesson>(), 1, pageSize, 0, 1,
+                "Subjects could not be loaded right now. Please try again in a moment."));
+        }
     }
 
     public IActionResult PreviousYearPapers()

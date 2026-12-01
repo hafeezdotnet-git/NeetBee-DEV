@@ -1,0 +1,262 @@
+@model iTutor.Web.Models.RevisionNotesPage
+@{
+    ViewData["Title"] = "Notes";
+    Layout = "_DashboardLayout";
+    var lessonsReady = Model.Subject is not null && Model.Year is not null && Model.AcademicYear is not null;
+    var firstNumber = Model.TotalLessons == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    var lastNumber = Math.Min(Model.Page * Model.PageSize, Model.TotalLessons);
+    string PageUrl(int n) => Url.Action("Notes", "Study", new
+    {
+        subject = Model.Subject,
+        year = Model.Year,
+        academicYear = Model.AcademicYear,
+        lesson = Model.Selected?.Id,
+        size = Model.PageSize,
+        page = n
+    })!;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-revision-notes.css?v=5">
+    <link rel="stylesheet" href="/css/neetbee-study-dark.css?v=1">
+}
+
+<div class="rn-page">
+    <section class="rn-banner">
+        <div class="rn-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M32 6l18 10-18 10-18-10z" fill="#fff"/><rect x="8" y="26" width="48" height="8" rx="2" fill="#fff" opacity=".75"/><rect x="10" y="38" width="44" height="8" rx="2" fill="#fff" opacity=".9"/><rect x="12" y="50" width="40" height="7" rx="2" fill="#fff"/></svg>
+        </div>
+        <div>
+            <h1>Notes</h1>
+            <p>Choose a subject, year and lesson to read its complete notes.</p>
+        </div>
+        <svg class="rn-banner-art" viewBox="0 0 380 130" aria-hidden="true">
+            <ellipse cx="12" cy="104" rx="20" ry="9" fill="#2e9e5b" transform="rotate(-30 12 104)"/>
+            <ellipse cx="34" cy="116" rx="18" ry="8" fill="#43b96f" transform="rotate(20 34 116)"/>
+            <rect x="2" y="84" width="98" height="14" rx="3" fill="#d6b98c"/>
+            <rect x="6" y="66" width="92" height="18" rx="3" fill="#f5deb3" transform="rotate(-3 52 75)"/>
+            <rect x="2" y="44" width="96" height="20" rx="3" fill="#e53935" transform="rotate(-4 50 54)"/>
+            <g transform="rotate(-3 190 65)">
+                <rect x="96" y="14" width="200" height="110" rx="9" fill="#1e4fd1"/>
+                <g fill="#9bb8ff">
+                    <rect x="118" y="6" width="10" height="12" rx="4"/><rect x="138" y="6" width="10" height="12" rx="4"/><rect x="158" y="6" width="10" height="12" rx="4"/><rect x="178" y="6" width="10" height="12" rx="4"/><rect x="198" y="6" width="10" height="12" rx="4"/><rect x="218" y="6" width="10" height="12" rx="4"/><rect x="238" y="6" width="10" height="12" rx="4"/><rect x="258" y="6" width="10" height="12" rx="4"/>
+                </g>
+                <rect x="102" y="20" width="188" height="98" rx="4" fill="#ffffff"/>
+                <text x="130" y="42" font-size="17" font-weight="800" fill="#1e4fd1">NEET</text>
+                <rect x="118" y="54" width="14" height="14" rx="3" fill="none" stroke="#1e4fd1" stroke-width="2"/><path d="M121 61l3 3 6-6" stroke="#22c55e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="58" width="120" height="6" rx="3" fill="#cbd5e1"/>
+                <rect x="118" y="78" width="14" height="14" rx="3" fill="none" stroke="#1e4fd1" stroke-width="2"/><path d="M121 85l3 3 6-6" stroke="#22c55e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="82" width="120" height="6" rx="3" fill="#cbd5e1"/>
+                <rect x="118" y="102" width="14" height="14" rx="3" fill="none" stroke="#1e4fd1" stroke-width="2"/><path d="M121 109l3 3 6-6" stroke="#22c55e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="106" width="120" height="6" rx="3" fill="#cbd5e1"/>
+            </g>
+            <g transform="rotate(-32 300 92)">
+                <rect x="236" y="85" width="130" height="14" rx="3" fill="#facc15"/>
+                <polygon points="236,85 218,92 236,99" fill="#f5d7b0"/>
+                <polygon points="226,89.5 218,92 226,94.5" fill="#1f2937"/>
+                <rect x="366" y="85" width="14" height="14" rx="3" fill="#f87171"/>
+            </g>
+            <ellipse cx="348" cy="112" rx="22" ry="10" fill="#22c55e" transform="rotate(-20 348 112)"/>
+            <ellipse cx="370" cy="100" rx="14" ry="6" fill="#4ade80" transform="rotate(25 370 100)"/>
+        </svg>
+        </section>
+
+    @if (Model.LoadError is not null)
+    {
+        <div class="rn-alert">@Model.LoadError</div>
+    }
+
+    <form method="get" asp-controller="Study" asp-action="Notes" class="rn-filter-bar" id="rn-form">
+        <label class="rn-field">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg> Subject</span>
+            <select name="subject" data-rn-auto>
+                <option value="">Select a subject</option>
+                @foreach (var s in Model.Subjects)
+                {
+                    <option value="@s" selected="@(string.Equals(s, Model.Subject, StringComparison.OrdinalIgnoreCase))">@s</option>
+                }
+            </select>
+        </label>
+
+        <label class="rn-field">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg> Academic Year</span>
+            <select name="academicYear" data-rn-auto>
+                <option value="">Select an academic year</option>
+                <option value="I" selected="@(string.Equals(Model.AcademicYear, "I", StringComparison.Ordinal))">I year</option>
+                <option value="II" selected="@(string.Equals(Model.AcademicYear, "II", StringComparison.Ordinal))">II year</option>
+            </select>
+        </label>
+
+        <label class="rn-field">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> Year</span>
+            <select name="year" data-rn-auto>
+                <option value="">Select a year</option>
+                @foreach (var y in Model.Years)
+                {
+                    <option value="@y" selected="@(y == Model.Year)">@y</option>
+                }
+            </select>
+        </label>
+
+        <label class="rn-field">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg> Lesson</span>
+            <select name="lesson" disabled="@(!lessonsReady)">
+                <option value="">Select a Lesson</option>
+                @foreach (var l in Model.Lessons)
+                {
+                    <option value="@l.Id" selected="@(Model.Selected?.Id == l.Id)">@l.Lesson</option>
+                }
+            </select>
+        </label>
+
+        <div class="rn-filter-actions">
+            <button type="submit" class="rn-btn rn-btn-primary">Search</button>
+            <a class="rn-btn rn-btn-outline" asp-controller="Study" asp-action="Notes">Reset</a>
+        </div>
+    </form>
+
+    <div class="rn-layout">
+        <aside class="rn-info" aria-label="About revision notes">
+            <div class="rn-info-art" aria-hidden="true">
+                <svg viewBox="0 0 84 84" fill="none"><rect x="18" y="16" width="48" height="58" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="3"/><rect x="31" y="10" width="22" height="10" rx="3" fill="#1d4ed8"/><path d="M28 36l4 4 7-7M28 52l4 4 7-7" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 38h10M48 54h10" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/></svg>
+            </div>
+            <h2>Notes</h2>
+            <p>Complete notes for every lesson, ready to read.</p>
+            <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic-wise key concepts</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Important diagrams and tables</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NEET-focused points</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Quick revision format</li>
+            </ul>
+        </aside>
+
+        <section class="rn-table-card">
+            @if (!lessonsReady)
+            {
+                <div class="rn-empty">Select a subject, academic year and year to see its lessons.</div>
+            }
+            else
+            {
+                <div class="rn-table-head">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+                        Notes &ndash; @Model.Subject (@Model.Year)
+                    </h2>
+                    <span class="rn-total">Total Lessons: @Model.TotalLessons</span>
+                </div>
+
+                @if (Model.Rows.Count == 0)
+                {
+                    <div class="rn-empty">No lessons yet for this subject and year.</div>
+                }
+                else
+                {
+                    <table class="rn-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Lesson</th>
+                                <th>Notes</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.Rows.Count; i++)
+                            {
+                                var row = Model.Rows[i];
+                                var isSelected = Model.Selected?.Id == row.Id;
+                                <tr class="@(isSelected ? "is-selected" : null)">
+                                    <td><span class="rn-num">@(firstNumber + i)</span></td>
+                                    <td class="rn-lesson">@row.Lesson</td>
+                                    <td><span class="rn-file">Text notes</span></td>
+                                    <td>@(row.UpdatedAt?.ToString("dd MMM yyyy") ?? "—")</td>
+                                    <td>
+                                        <div class="rn-actions">
+                                            <a class="rn-btn rn-btn-outline rn-btn-sm" href="@Url.Action("Notes", "Study", new { subject = Model.Subject, year = Model.Year, academicYear = Model.AcademicYear, lesson = row.Id, size = Model.PageSize })">View</a>
+                                            <button type="button" class="rn-btn rn-btn-primary rn-btn-sm" disabled title="No file is attached to this lesson">Download</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="rn-pager">
+                        <span>Showing @firstNumber &ndash; @lastNumber of @Model.TotalLessons lessons</span>
+                        <nav class="rn-pages" aria-label="Pages">
+                            @if (Model.Page > 1)
+                            {
+                                <a href="@PageUrl(1)" aria-label="First page">&laquo;</a>
+                                <a href="@PageUrl(Model.Page - 1)" aria-label="Previous page">&lsaquo;</a>
+                            }
+                            else
+                            {
+                                <span class="is-disabled">&laquo;</span>
+                                <span class="is-disabled">&lsaquo;</span>
+                            }
+                            @for (var n = 1; n <= Model.TotalPages; n++)
+                            {
+                                if (n == Model.Page)
+                                {
+                                    <span class="is-current">@n</span>
+                                }
+                                else
+                                {
+                                    <a href="@PageUrl(n)">@n</a>
+                                }
+                            }
+                            @if (Model.Page < Model.TotalPages)
+                            {
+                                <a href="@PageUrl(Model.Page + 1)" aria-label="Next page">&rsaquo;</a>
+                                <a href="@PageUrl(Model.TotalPages)" aria-label="Last page">&raquo;</a>
+                            }
+                            else
+                            {
+                                <span class="is-disabled">&rsaquo;</span>
+                                <span class="is-disabled">&raquo;</span>
+                            }
+                        </nav>
+                        <form method="get" asp-controller="Study" asp-action="Notes" class="rn-size">
+                            <input type="hidden" name="subject" value="@Model.Subject" />
+                            <input type="hidden" name="year" value="@Model.Year" />
+                            <input type="hidden" name="academicYear" value="@Model.AcademicYear" />
+                            @if (Model.Selected is not null)
+                            {
+                                <input type="hidden" name="lesson" value="@Model.Selected.Id" />
+                            }
+                            <select name="size" data-rn-auto>
+                                @foreach (var choice in new[] { 5, 10, 25 })
+                                {
+                                    <option value="@choice" selected="@(choice == Model.PageSize)">@choice per page</option>
+                                }
+                            </select>
+                        </form>
+                    </div>
+                }
+
+                @if (Model.Selected is not null)
+                {
+                    <article class="rn-notes">
+                        <h3>@Model.Selected.Lesson</h3>
+                        <p class="rn-sub">@Model.Selected.Subject &middot; @Model.Selected.Year</p>
+                        <div class="rn-body">
+                            @foreach (var paragraph in Model.Selected.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                <p>@paragraph.Trim()</p>
+                            }
+                        </div>
+                    </article>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Subject and year changes reload the page so the lesson list follows them; the page size changes the rows per page.
+        document.querySelectorAll('[data-rn-auto]').forEach(function (select) {
+            select.addEventListener('change', function () {
+                select.form.submit();
+            });
+        });
+    </script>
+}

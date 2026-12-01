@@ -63,6 +63,7 @@ builder.Services.AddScoped<iTutor.Web.Services.UserCreatedEmailService>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailRecipientStore>();
 builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
+builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
 
 // Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
 builder.Services.AddHttpClient<TutorialClient>(client =>
