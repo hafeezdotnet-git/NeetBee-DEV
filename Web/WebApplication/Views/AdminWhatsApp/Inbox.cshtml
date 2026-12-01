@@ -2,62 +2,202 @@
 @{
     ViewData["Title"] = "WhatsApp Inbox";
     Layout = "_AdminLayout";
+
+    var sentCount = Model.Messages.Count(m => m.Direction == "out");
+    var receivedCount = Model.Messages.Count(m => m.Direction == "in");
+    var deliveredCount = Model.Messages.Count(m => m.Status == "delivered" || m.Status == "read");
+    var failedCount = Model.Messages.Count(m => m.Status == "failed");
+    var statuses = Model.Messages.Select(m => m.Status ?? "").Where(s => s != "").Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s).ToList();
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-whatsapp.css?v=2">
+    <link rel="stylesheet" href="/css/neetbee-whatsapp.css?v=7">
 }
 
-<section class="wa-page">
-    <header class="wa-head">
-        <div>
+<section class="wai-page">
+    <div class="wai-banner">
+        <div class="wai-banner-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="72" height="72" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z"/><path d="M8.6 7.6l1.2-.8c.3-.2.7-.1.9.2l1.2 1.8c.2.3.2.7-.1 1l-.8.8c.6 1.5 1.9 2.8 3.4 3.4l.8-.8c.3-.3.7-.3 1-.1l1.8 1.2c.3.2.4.6.2.9l-.8 1.2c-.4.6-1.2.9-1.9.7-3-.9-5.5-3.4-6.4-6.4-.2-.7.1-1.5.7-1.9z" fill="none" style="stroke:var(--wa-phone,#fff)" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="wai-banner-text">
             <h1>WhatsApp Inbox</h1>
             <p>Messages received on the WhatsApp number and messages sent to users. Times are UTC.</p>
         </div>
-        <a class="wa-btn wa-btn-primary wa-send-link" asp-controller="AdminWhatsApp" asp-action="Send">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5 4.4 16A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 2.8 2.7 5.5 5.5 5.5l1.2-1.4-1.8-1-.9.9c-1-.5-2-1.5-2.5-2.5l.9-.9-1-1.8z"/></svg>
-            <span>Send Message</span>
-        </a>
-    </header>
+        <div class="wai-banner-art" aria-hidden="true">
+            <svg viewBox="0 0 260 150">
+                <path d="M10 150 C60 110 110 120 150 100 C190 80 220 90 260 60 L260 150 Z" fill="rgba(255,255,255,.08)"/>
+                <path d="M170 150 C175 120 195 100 230 96 C215 118 205 140 200 150 Z" fill="#34d399" opacity=".75"/>
+                <path d="M215 150 C222 124 240 110 258 108 C246 126 240 140 238 150 Z" fill="#10b981" opacity=".7"/>
+                <rect x="132" y="8" width="88" height="142" rx="16" fill="#eef2ff" stroke="#c4b5fd" stroke-width="3"/>
+                <rect x="144" y="22" width="64" height="112" rx="6" fill="#7c3aed"/>
+                <circle cx="176" cy="84" r="24" fill="#22c55e"/>
+                <path d="M168 96l3-9a14 14 0 1 1 6 6z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="60" y="22" width="66" height="36" rx="18" fill="#ffffff"/>
+                <circle cx="78" cy="40" r="3.5" fill="#6d28d9"/><circle cx="93" cy="40" r="3.5" fill="#6d28d9"/><circle cx="108" cy="40" r="3.5" fill="#6d28d9"/>
+            </svg>
+        </div>
+    </div>
 
     @if (!Model.IsConfigured)
     {
-        <div class="wa-alert">WhatsApp is not configured yet. Set PhoneNumberId, AccessToken and TemplateName in the app settings.</div>
+        <div class="wai-alert">
+            <span class="wai-alert-dot" aria-hidden="true"></span>
+            <p>WhatsApp is not configured yet. Set <b>PhoneNumberId</b>, <b>AccessToken</b> and <b>TemplateName</b> in the app settings.</p>
+            <a class="wai-configure" asp-controller="Admin" asp-action="Settings">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                Configure WhatsApp
+            </a>
+        </div>
     }
     @if (Model.LoadError is not null)
     {
-        <div class="wa-alert">@Model.LoadError</div>
+        <div class="wai-alert">
+            <span class="wai-alert-dot" aria-hidden="true"></span>
+            <p>@Model.LoadError</p>
+        </div>
     }
 
-    <div class="wa-table-card">
-        <table class="wa-table">
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>Direction</th>
-                    <th>Number</th>
-                    <th>Message</th>
-                    <th>Status</th>
-                    <th>Sent by</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var m in Model.Messages)
-                {
+    <div class="wai-stats">
+        <div class="wai-stat">
+            <span class="wai-stat-icon wai-ic-violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
+            <div><b>@sentCount</b><span>Messages Sent</span></div>
+        </div>
+        <div class="wai-stat">
+            <span class="wai-stat-icon wai-ic-violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></span>
+            <div><b>@receivedCount</b><span>Messages Received</span></div>
+        </div>
+        <div class="wai-stat">
+            <span class="wai-stat-icon wai-ic-green"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span>
+            <div><b>@deliveredCount</b><span>Delivered</span></div>
+        </div>
+        <div class="wai-stat">
+            <span class="wai-stat-icon wai-ic-red"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+            <div><b>@failedCount</b><span>Failed</span></div>
+        </div>
+        <a class="wai-send-card" asp-controller="AdminWhatsApp" asp-action="Send">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z"/><path d="M8.6 7.6l1.2-.8c.3-.2.7-.1.9.2l1.2 1.8c.2.3.2.7-.1 1l-.8.8c.6 1.5 1.9 2.8 3.4 3.4l.8-.8c.3-.3.7-.3 1-.1l1.8 1.2c.3.2.4.6.2.9l-.8 1.2c-.4.6-1.2.9-1.9.7-3-.9-5.5-3.4-6.4-6.4-.2-.7.1-1.5.7-1.9z" fill="none" style="stroke:var(--wa-phone,#fff)" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            Send Message
+        </a>
+    </div>
+
+    <div class="wai-card">
+        <div class="wai-filters">
+            <label class="wai-search">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="wai-search" placeholder="Search by number or message..." aria-label="Search by number or message">
+            </label>
+            <label class="wai-field">
+                <span>Direction</span>
+                <select id="wai-direction" aria-label="Direction">
+                    <option value="">All</option>
+                    <option value="in">Received</option>
+                    <option value="out">Sent</option>
+                </select>
+            </label>
+            <label class="wai-field">
+                <span>Status</span>
+                <select id="wai-status" aria-label="Status">
+                    <option value="">All</option>
+                    @foreach (var s in statuses)
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </select>
+            </label>
+            <div class="wai-field">
+                <span>Date Range</span>
+                <div class="wai-range">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <input type="date" id="wai-from" aria-label="From date">
+                    <span>to</span>
+                    <input type="date" id="wai-to" aria-label="To date">
+                </div>
+            </div>
+            <button type="button" class="wai-refresh" id="wai-refresh">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                Refresh
+            </button>
+        </div>
+
+        <div class="wai-table-wrap">
+            <table class="wai-table">
+                <thead>
                     <tr>
-                        <td>@m.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
-                        <td><span class="wa-dir wa-dir-@m.Direction">@(m.Direction == "in" ? "Received" : "Sent")</span></td>
-                        <td>@m.WaId</td>
-                        <td class="wa-body">@m.Body</td>
-                        <td>@(m.Status ?? "")</td>
-                        <td>@(m.SentBy ?? "")</td>
+                        <th>Time <span class="wai-sort" aria-hidden="true">⇅</span></th>
+                        <th>Direction</th>
+                        <th>Number</th>
+                        <th>Message</th>
+                        <th>Status <span class="wai-sort" aria-hidden="true">⇅</span></th>
+                        <th>Sent by</th>
+                        <th class="wai-actions-col">Actions</th>
                     </tr>
-                }
-                @if (Model.Messages.Count == 0)
-                {
-                    <tr><td colspan="6" class="wa-empty">No messages yet.</td></tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody id="wai-body">
+                    @foreach (var m in Model.Messages)
+                    {
+                        <tr data-dir="@m.Direction" data-status="@(m.Status ?? "")" data-date="@m.CreatedAt.ToString("yyyy-MM-dd")" data-text="@(m.WaId + " " + m.Body)">
+                            <td>@m.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                            <td><span class="wai-dir wai-dir-@m.Direction">@(m.Direction == "in" ? "Received" : "Sent")</span></td>
+                            <td>@m.WaId</td>
+                            <td class="wai-body-cell">@m.Body</td>
+                            <td>@(m.Status ?? "")</td>
+                            <td>@(m.SentBy ?? "")</td>
+                            <td class="wai-actions-col"></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="wai-empty" id="wai-empty" hidden="@(Model.Messages.Count != 0)">
+            <span class="wai-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z"/><path d="M8.6 7.6l1.2-.8c.3-.2.7-.1.9.2l1.2 1.8c.2.3.2.7-.1 1l-.8.8c.6 1.5 1.9 2.8 3.4 3.4l.8-.8c.3-.3.7-.3 1-.1l1.8 1.2c.3.2.4.6.2.9l-.8 1.2c-.4.6-1.2.9-1.9.7-3-.9-5.5-3.4-6.4-6.4-.2-.7.1-1.5.7-1.9z" fill="none" style="stroke:var(--wa-phone,#fff)" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <h2>No messages yet</h2>
+            <p>Messages will appear here once you start sending or receiving WhatsApp messages.</p>
+            <a class="wai-empty-btn" asp-controller="AdminWhatsApp" asp-action="Send">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z"/><path d="M8.6 7.6l1.2-.8c.3-.2.7-.1.9.2l1.2 1.8c.2.3.2.7-.1 1l-.8.8c.6 1.5 1.9 2.8 3.4 3.4l.8-.8c.3-.3.7-.3 1-.1l1.8 1.2c.3.2.4.6.2.9l-.8 1.2c-.4.6-1.2.9-1.9.7-3-.9-5.5-3.4-6.4-6.4-.2-.7.1-1.5.7-1.9z" fill="none" style="stroke:var(--wa-phone,#fff)" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                Send Message
+            </a>
+        </div>
     </div>
 </section>
+
+<script>
+    (function () {
+        var rows = Array.prototype.slice.call(document.querySelectorAll("#wai-body tr"));
+        var search = document.getElementById("wai-search");
+        var dir = document.getElementById("wai-direction");
+        var status = document.getElementById("wai-status");
+        var from = document.getElementById("wai-from");
+        var to = document.getElementById("wai-to");
+        var empty = document.getElementById("wai-empty");
+        var refresh = document.getElementById("wai-refresh");
+
+        function apply() {
+            var q = (search.value || "").trim().toLowerCase();
+            var shown = 0;
+            rows.forEach(function (r) {
+                var ok = (!q || (r.dataset.text || "").toLowerCase().indexOf(q) !== -1)
+                    && (!dir.value || r.dataset.dir === dir.value)
+                    && (!status.value || r.dataset.status === status.value)
+                    && (!from.value || r.dataset.date >= from.value)
+                    && (!to.value || r.dataset.date <= to.value);
+                r.hidden = !ok;
+                if (ok) shown++;
+            });
+            var none = document.getElementById("wai-none");
+            if (rows.length > 0 && shown === 0) {
+                if (!none) {
+                    none = document.createElement("tr");
+                    none.id = "wai-none";
+                    none.innerHTML = '<td colspan="7" class="wai-none">No messages match these filters.</td>';
+                    document.getElementById("wai-body").appendChild(none);
+                }
+            } else if (none) { none.remove(); }
+        }
+
+        [search, dir, status, from, to].forEach(function (el) { el.addEventListener("input", apply); el.addEventListener("change", apply); });
+        refresh.addEventListener("click", function () { window.location.reload(); });
+    })();
+</script>
