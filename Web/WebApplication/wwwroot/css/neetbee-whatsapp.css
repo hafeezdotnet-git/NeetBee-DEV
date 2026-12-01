@@ -1,0 +1,59 @@
+.wa-page { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; color: #1b1f3b; }
+.wa-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.wa-head h1 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
+.wa-head p { margin: 0; color: #64748b; }
+.wa-btn { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 18px; border-radius: 12px; border: 1.5px solid transparent; font-size: 15px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.wa-btn-primary { background: #16a34a; color: #fff; }
+.wa-btn-outline { background: #fff; color: #15803d; border-color: #16a34a; }
+.wa-btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+.wa-btn:disabled { opacity: .5; cursor: not-allowed; }
+.wa-alert { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: #fff7e0; color: #6b4b00; border: 1px solid #f5d98a; }
+.wa-alert-error { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.wa-alert-ok { background: #ecfdf3; color: #15803d; border-color: #bbf7d0; }
+.wa-table-card, .wa-card { background: #fff; border: 1px solid #e6e9f5; border-radius: 18px; padding: 20px; box-shadow: 0 8px 22px rgba(27, 31, 59, .06); }
+.wa-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.wa-table th { text-align: left; padding: 10px 12px; background: #eef0fb; font-weight: 800; }
+.wa-table td { padding: 10px 12px; border-bottom: 1px solid #edf0f8; vertical-align: top; }
+.wa-body { white-space: pre-wrap; max-width: 520px; }
+.wa-dir { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+.wa-dir-in { background: #dbeafe; color: #1d4ed8; }
+.wa-dir-out { background: #dcfce7; color: #15803d; }
+.wa-empty { text-align: center; color: #64748b; padding: 20px; }
+.wa-send { display: grid; gap: 18px; }
+.wa-card h2 { margin: 0 0 12px; font-size: 19px; font-weight: 800; }
+.wa-audience { display: flex; gap: 22px; flex-wrap: wrap; font-weight: 700; margin-bottom: 12px; }
+.wa-tools { display: flex; gap: 10px; margin-bottom: 10px; }
+.wa-recipients { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; max-height: 360px; overflow: auto; }
+.wa-recipient { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e6e9f5; border-radius: 12px; cursor: pointer; }
+.wa-name { font-weight: 800; }
+.wa-num { color: #64748b; font-size: 13px; margin-left: auto; }
+.wa-hint { margin: 0 0 10px; color: #64748b; font-size: 14px; }
+.wa-card textarea { width: 100%; padding: 12px; border: 1.5px solid #d6dcef; border-radius: 12px; font: inherit; resize: vertical; margin-bottom: 14px; }
+.wa-confirm { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; font-weight: 700; }
+.wa-single { margin: 0 0 12px; }
+.wa-single input { width: 100%; max-width: 360px; height: 44px; padding: 0 14px; border: 1.5px solid #d6dcef; border-radius: 12px; font: inherit; }
+.wa-image { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.wa-file { display: grid; gap: 8px; font-weight: 700; }
+.wa-image img { max-width: 220px; max-height: 160px; border-radius: 12px; border: 1px solid #e6e9f5; }
+
+/* Header "Send Message" link: larger green button with a WhatsApp icon, as in the design. */
+.wa-send-link {
+    gap: 10px;
+    height: 50px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(120deg, #15a34a 0%, #22c55e 100%);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    box-shadow: 0 10px 22px rgba(22, 163, 74, .30);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.wa-send-link svg { flex: none; width: 22px; height: 22px; stroke-width: 2.2; }
+.wa-send-link:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 14px 26px rgba(22, 163, 74, .36); color: #fff; }
+.wa-send-link:focus-visible { outline: 3px solid #86efac; outline-offset: 3px; }
+@media (max-width: 640px) {
+    .wa-send-link { height: 46px; padding: 0 20px; font-size: 16px; }
+}

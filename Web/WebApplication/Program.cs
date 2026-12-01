@@ -64,6 +64,12 @@ builder.Services.AddScoped<iTutor.Web.Services.EmailRecipientStore>();
 builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
 builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
+builder.Services.AddScoped<iTutor.Web.Services.WhatsAppStore>();
+builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
+{
+    client.BaseAddress = new Uri("https://graph.facebook.com/");
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
 
 // Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
 builder.Services.AddHttpClient<TutorialClient>(client =>

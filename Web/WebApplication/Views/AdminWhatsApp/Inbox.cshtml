@@ -1,0 +1,63 @@
+@model iTutor.Web.Models.WhatsAppInboxPage
+@{
+    ViewData["Title"] = "WhatsApp Inbox";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-whatsapp.css?v=2">
+}
+
+<section class="wa-page">
+    <header class="wa-head">
+        <div>
+            <h1>WhatsApp Inbox</h1>
+            <p>Messages received on the WhatsApp number and messages sent to users. Times are UTC.</p>
+        </div>
+        <a class="wa-btn wa-btn-primary wa-send-link" asp-controller="AdminWhatsApp" asp-action="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5 4.4 16A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 2.8 2.7 5.5 5.5 5.5l1.2-1.4-1.8-1-.9.9c-1-.5-2-1.5-2.5-2.5l.9-.9-1-1.8z"/></svg>
+            <span>Send Message</span>
+        </a>
+    </header>
+
+    @if (!Model.IsConfigured)
+    {
+        <div class="wa-alert">WhatsApp is not configured yet. Set PhoneNumberId, AccessToken and TemplateName in the app settings.</div>
+    }
+    @if (Model.LoadError is not null)
+    {
+        <div class="wa-alert">@Model.LoadError</div>
+    }
+
+    <div class="wa-table-card">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Direction</th>
+                    <th>Number</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Sent by</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Messages)
+                {
+                    <tr>
+                        <td>@m.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                        <td><span class="wa-dir wa-dir-@m.Direction">@(m.Direction == "in" ? "Received" : "Sent")</span></td>
+                        <td>@m.WaId</td>
+                        <td class="wa-body">@m.Body</td>
+                        <td>@(m.Status ?? "")</td>
+                        <td>@(m.SentBy ?? "")</td>
+                    </tr>
+                }
+                @if (Model.Messages.Count == 0)
+                {
+                    <tr><td colspan="6" class="wa-empty">No messages yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,135 @@
+@model iTutor.Web.Models.WhatsAppSendPage
+@{
+    ViewData["Title"] = "Compose WhatsApp";
+    Layout = "_AdminLayout";
+    var toast = ViewData["Toast"] as string;
+    var canSendImages = ViewData["CanSendImages"] is true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-whatsapp.css?v=2">
+}
+
+<section class="wa-page">
+    <header class="wa-head">
+        <div>
+            <h1>Compose WhatsApp Message</h1>
+            <p>Send text, an image, or an image with text to all users, selected users, or one mobile number.</p>
+        </div>
+        <a class="wa-btn wa-btn-outline" asp-controller="AdminWhatsApp" asp-action="Inbox">Back to Inbox</a>
+    </header>
+
+    @if (!Model.IsConfigured)
+    {
+        <div class="wa-alert">WhatsApp is not configured yet. Set PhoneNumberId, AccessToken and TemplateName in the app settings.</div>
+    }
+    else if (!canSendImages)
+    {
+        <div class="wa-alert">Image messages are not set up yet. Set WhatsApp:ImageTemplateName in the app settings to send images.</div>
+    }
+    @if (Model.Error is not null)
+    {
+        <div class="wa-alert wa-alert-error">@Model.Error</div>
+    }
+    @if (toast is not null)
+    {
+        <div class="wa-alert wa-alert-ok">@toast</div>
+    }
+
+    <form method="post" enctype="multipart/form-data" asp-controller="AdminWhatsApp" asp-action="Send" class="wa-send" id="wa-send-form">
+        <div class="wa-card">
+            <h2>Recipients</h2>
+            <div class="wa-audience">
+                <label><input type="radio" name="Audience" value="selected" checked /> Selected users</label>
+                <label><input type="radio" name="Audience" value="all" /> All users with a mobile number (@Model.Recipients.Count)</label>
+                <label><input type="radio" name="Audience" value="single" /> One mobile number</label>
+            </div>
+
+            <div class="wa-single" id="wa-single" hidden>
+                <input type="text" name="SingleNumber" maxlength="20" placeholder="e.g. 9876543210 or +919876543210" />
+            </div>
+
+            <div id="wa-user-picker">
+                <div class="wa-tools">
+                    <button type="button" class="wa-btn wa-btn-outline wa-btn-sm" id="wa-select-all">Select all</button>
+                    <button type="button" class="wa-btn wa-btn-outline wa-btn-sm" id="wa-clear">Clear</button>
+                </div>
+                <div class="wa-recipients">
+                    @foreach (var r in Model.Recipients)
+                    {
+                        <label class="wa-recipient">
+                            <input type="checkbox" name="UserIds" value="@r.UserId" />
+                            <span class="wa-name">@r.UserName</span>
+                            <span class="wa-num">@r.MobileNumber</span>
+                        </label>
+                    }
+                    @if (Model.Recipients.Count == 0)
+                    {
+                        <p class="wa-empty">No users have a mobile number yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="wa-card">
+            <h2>Message</h2>
+            <p class="wa-hint">Send text only, an image only, or an image with text. Text is optional when you attach an image.</p>
+            <textarea name="Message" maxlength="1024" rows="5" placeholder="Type the message (optional when sending an image)"></textarea>
+
+            <div class="wa-image">
+                <label class="wa-file">
+                    <span>Image (JPEG or PNG, up to 5 MB)</span>
+                    <input type="file" name="Image" accept="image/jpeg,image/png" @(canSendImages ? "" : "disabled") />
+                </label>
+                <img id="wa-preview" alt="" hidden />
+            </div>
+
+            <label class="wa-confirm">
+                <input type="checkbox" name="Confirm" value="true" />
+                I confirm the recipients have agreed to receive WhatsApp messages from NEET BEE.
+            </label>
+            <button type="submit" class="wa-btn wa-btn-primary" disabled="@(!Model.IsConfigured)">Send WhatsApp</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var boxes = document.querySelectorAll('input[name="UserIds"]');
+            var radios = document.querySelectorAll('input[name="Audience"]');
+            var single = document.getElementById('wa-single');
+            var picker = document.getElementById('wa-user-picker');
+
+            function audience() {
+                var checked = document.querySelector('input[name="Audience"]:checked');
+                return checked ? checked.value : 'selected';
+            }
+            function showAudience() {
+                var mode = audience();
+                single.hidden = mode !== 'single';
+                picker.hidden = mode === 'all' || mode === 'single';
+            }
+            radios.forEach(function (r) { r.addEventListener('change', showAudience); });
+            showAudience();
+
+            document.getElementById('wa-select-all').addEventListener('click', function () {
+                boxes.forEach(function (b) { b.checked = true; });
+                radios[0].checked = true;
+                showAudience();
+            });
+            document.getElementById('wa-clear').addEventListener('click', function () {
+                boxes.forEach(function (b) { b.checked = false; });
+            });
+
+            var file = document.querySelector('input[name="Image"]');
+            var preview = document.getElementById('wa-preview');
+            file.addEventListener('change', function () {
+                var f = file.files && file.files[0];
+                if (!f) { preview.hidden = true; preview.removeAttribute('src'); return; }
+                preview.src = URL.createObjectURL(f);
+                preview.hidden = false;
+            });
+        })();
+    </script>
+}

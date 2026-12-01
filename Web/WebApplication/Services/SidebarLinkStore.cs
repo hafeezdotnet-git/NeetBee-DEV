@@ -11,10 +11,10 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
     private static readonly SidebarLink[] Defaults =
     [
         new("dashboard", null, "Dashboard", "Index", "dashboard", "Dashboard", "Your progress at a glance", "nb-nav-item", 10),
-        new("features", "Learning", "Study", "Features", "book", "Features", "See everything NEETBee offers", "nb-nav-item", 20),
+        new("features", "Learning", "Study", "Features", "sparkle", "Features", "See everything NEETBee offers", "nb-nav-item", 20),
         new("courses", "Learning", "Study", "Courses", "book", "Courses", "Subject-wise lessons", "nb-nav-item", 30),
-        new("revision-notes", "Learning", "Study", "RevisionNotes", "book", "Revision Notes", "Review notes lesson wise", "nb-nav-item", 35),
-        new("notes", "Learning", "Study", "Notes", "book", "Notes", "Complete notes lesson wise", "nb-nav-item", 36),
+        new("revision-notes", "Learning", "Study", "RevisionNotes", "clipboard", "Revision Notes", "Review notes lesson wise", "nb-nav-item", 35),
+        new("notes", "Learning", "Study", "Notes", "file", "Notes", "Complete notes lesson wise", "nb-nav-item", 36),
         new("previous-year-papers", "Learning", "Study", "PreviousYearPapers", "file", "Previous Year Papers", "Practise past NEET papers", "nb-nav-item", 40),
         new("mcq-practice", "Learning", "Study", "McqPractice", "target", "MCQ Practice", "Quick topic-wise questions", "nb-nav-item", 50),
         new("mock-tests", "Learning", "Study", "MockTests", "clipboard", "Mock Tests", "Full-length timed exams", "nb-nav-item", 60),

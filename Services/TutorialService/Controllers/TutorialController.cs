@@ -48,9 +48,19 @@ public sealed class TutorialController(
         if (page < 1 || (pageSize is not null && !PageSizes.Contains(pageSize.Value)))
             return BadRequest();
 
-        var filter = await KnownFilterAsync(subject, year, cancellationToken);
-        var (questions, total) = await voiceQuestions.GetPageAsync(filter, page, pageSize, cancellationToken);
-        return Ok(new VoiceQuestionsResponse(questions, total));
+        try
+        {
+            var filter = await KnownFilterAsync(subject, year, cancellationToken);
+            var (questions, total) = await voiceQuestions.GetPageAsync(filter, page, pageSize, cancellationToken);
+            return Ok(new VoiceQuestionsResponse(questions, total));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The caller went away (page closed or request aborted) while the questions were loading.
+            // There is no one left to answer, so this is not an error.
+            logger.LogDebug("Voice Q&A request cancelled by the caller");
+            return new StatusCodeResult(499);
+        }
     }
 
     /// <summary>Where the user left off for the filter. Returns 204 when nothing has been heard yet.</summary>
