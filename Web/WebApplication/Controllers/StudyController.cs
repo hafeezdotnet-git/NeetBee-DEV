@@ -208,7 +208,7 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
     /// <summary>
     /// Builds a NEET-pattern test from questions picked at random from previous papers, optionally for one year.
     /// </summary>
-    public async Task<IActionResult> StartMockTest(int? year, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> StartMockTest(int? year, string[]? subjects, bool subjectsSet = false, CancellationToken cancellationToken = default)
     {
         logger.LogInformation("GET Study/StartMockTest year {Year} requested by {UserName}", year, User.Identity?.Name);
         if (await AccessTokenAsync() is not { } accessToken) return Challenge();
@@ -217,7 +217,13 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         {
             var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
             var chosenYear = year is not null && years.Contains(year.Value) ? year : null;
-            var (questions, warnings) = await PickQuestionsAsync(accessToken, NeetPattern.Sections, chosenYear, cancellationToken);
+            var chosen = SelectSections(NeetPattern.Sections, subjects, subjectsSet);
+            if (chosen.Count == 0)
+            {
+                return View("MockTests", new MockTestSetup(years, NoSubjectsMessage));
+            }
+
+            var (questions, warnings) = await PickQuestionsAsync(accessToken, chosen, chosenYear, cancellationToken);
 
             if (questions.Count == 0)
             {
@@ -257,7 +263,7 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
     /// <summary>
     /// Builds a performance test: five questions per subject, optionally from one year.
     /// </summary>
-    public async Task<IActionResult> StartPerformanceTest(int? year, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> StartPerformanceTest(int? year, string[]? subjects, bool subjectsSet = false, CancellationToken cancellationToken = default)
     {
         logger.LogInformation("GET Study/StartPerformanceTest year {Year} requested by {UserName}", year, User.Identity?.Name);
         if (await AccessTokenAsync() is not { } accessToken) return Challenge();
@@ -266,7 +272,13 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         {
             var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
             var chosenYear = year is not null && years.Contains(year.Value) ? year : null;
-            var (questions, warnings) = await PickQuestionsAsync(accessToken, NeetPattern.PerformanceSections, chosenYear, cancellationToken);
+            var chosen = SelectSections(NeetPattern.PerformanceSections, subjects, subjectsSet);
+            if (chosen.Count == 0)
+            {
+                return View("PerformanceTest", new MockTestSetup(years, NoSubjectsMessage));
+            }
+
+            var (questions, warnings) = await PickQuestionsAsync(accessToken, chosen, chosenYear, cancellationToken);
 
             if (questions.Count == 0)
             {
@@ -282,6 +294,22 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
             logger.LogError(ex, "Performance test questions could not load from the tutorial service");
             return View("PerformanceTest", new MockTestSetup([], "Questions could not be loaded right now. Please try again in a moment."));
         }
+    }
+
+    /// <summary>Shown when every subject switch is off.</summary>
+    private const string NoSubjectsMessage = "Turn on at least one subject to create a test.";
+
+    /// <summary>
+    /// The sections to build. When the form was sent with subject switches, only the switched-on subjects are used.
+    /// Without the switches (a direct link), every subject is used.
+    /// </summary>
+    private static List<(string Subject, int Questions)> SelectSections(
+        IEnumerable<(string Subject, int Questions)> all, string[]? subjects, bool subjectsSet)
+    {
+        if (!subjectsSet) return all.ToList();
+
+        var wanted = subjects ?? Array.Empty<string>();
+        return all.Where(s => wanted.Contains(s.Subject, StringComparer.OrdinalIgnoreCase)).ToList();
     }
 
     /// <summary>

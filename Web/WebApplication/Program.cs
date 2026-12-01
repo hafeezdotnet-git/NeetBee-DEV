@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using iTutor.Web;
 using iTutor.Web.Controllers;
+using iTutor.Web.Filters;
 using iTutor.Web.Logging;
 using iTutor.Web.Services;
 using Serilog;
@@ -141,6 +143,16 @@ builder.Services.AddAuthorization(options =>
 // Admin sign-in settings (Admin:UserName and Admin:PasswordHash). Set them with user secrets or environment variables.
 builder.Services.Configure<iTutor.Web.Models.AdminOptions>(builder.Configuration.GetSection(iTutor.Web.Models.AdminOptions.SectionName));
 
+// Behind Azure App Service, the caller's address arrives in X-Forwarded-For. Only the last entry is used
+// (the one Azure adds), so a caller cannot fake an approved address by sending their own header.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
 
 // Correlation ID: one ID per web request. Reuses the caller's X-Correlation-Id if sane, otherwise creates one.
@@ -186,6 +198,10 @@ app.UseStatusCodePagesWithReExecute("/error");
 
 // Public static site. Each site folder is mapped directly so its URLs match the static site
 // (/css/style.css, /js/main.js, /assets/..., /login/index.html).
+// Client address from X-Forwarded-For, then the admin IP allow-list (AdminAccess:AllowedIpRanges).
+app.UseForwardedHeaders();
+app.UseMiddleware<AdminIpRestrictionMiddleware>();
+
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = siteFiles });
 
 foreach (var folder in new[] { "css", "js", "assets", "login" })
