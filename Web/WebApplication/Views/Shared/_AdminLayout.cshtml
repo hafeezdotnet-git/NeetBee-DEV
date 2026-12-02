@@ -10,7 +10,7 @@
 <html lang="en">
 <head>
     <partial name="_Head" />
-    <link rel="stylesheet" href="/css/neetbee-admin.css?v=8">
+    <link rel="stylesheet" href="/css/neetbee-admin.css?v=9">
     <link rel="stylesheet" href="/css/neetbee-admin-shell.css?v=4">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
@@ -77,6 +77,10 @@ else
                         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
                         <span>Dashboard</span>
                     </a>
+                    @if (Can("messages") || Can("email"))
+                    {
+                        <p class="as-group-title">Helpdesk</p>
+                    }
                     @if (Can("messages"))
                     {
 <a class="@Cls("messages")" asp-controller="AdminMessages" asp-action="Index">
@@ -92,12 +96,48 @@ else
                         <em class="as-new">NEW</em>
                     </a>
                     }
+                    @if (Can("messages"))
+                    {
+<a class="@Cls("whatsapp")" asp-controller="AdminWhatsApp" asp-action="Inbox">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>WhatsApp</span>
+                    </a>
+                    }
+                    @if (isFull || Can("reset"))
+                    {
+                        <p class="as-group-title">User Management</p>
+                    }
+                    @if (isFull)
+                    {
+<a class="@Cls("subusers")" asp-controller="AdminSubUsers" asp-action="Index">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+                        <span>Staff Users</span>
+                    </a>
+                    }
+                    @if (isFull)
+                    {
+<a class="@Cls("usermgmt")" asp-controller="AdminUserManagement" asp-action="Index">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+                        <span>User Management</span>
+                    </a>
+                    }
                     @if (isFull)
                     {
 <a class="@Cls("links")" asp-controller="AdminUserLinks" asp-action="Index">
                         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
                         <span>Manage User Links</span>
                     </a>
+                    }
+                    @if (Can("reset"))
+                    {
+<a class="@Cls("reset")" asp-controller="Admin" asp-action="ResetPassword">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+                        <span>Reset Password</span>
+                    </a>
+                    }
+                    @if (isFull)
+                    {
+                        <p class="as-group-title">Settings</p>
                     }
                     @if (isFull)
                     {
@@ -114,41 +154,16 @@ else
                         <span>WhatsApp Provider</span>
                     </a>
                     }
-                    @if (Can("messages"))
-                    {
-<a class="@Cls("whatsapp")" asp-controller="AdminWhatsApp" asp-action="Inbox">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                        <span>WhatsApp</span>
-                    </a>
-                    }
-                    <span class="as-divider" aria-hidden="true"></span>
                     @if (isFull)
                     {
-<a class="@Cls("subusers")" asp-controller="AdminSubUsers" asp-action="Index">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
-                        <span>Staff Users</span>
+<a class="@Cls("settings")" asp-controller="Admin" asp-action="Settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
+                        <span>Settings</span>
                     </a>
                     }
                     @if (isFull)
                     {
-<a class="@Cls("usermgmt")" asp-controller="AdminUserManagement" asp-action="Index">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
-                        <span>User Management</span>
-                    </a>
-                    }
-                    @if (Can("reset"))
-                    {
-<a class="@Cls("reset")" asp-controller="Admin" asp-action="ResetPassword">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-                        <span>Reset Password</span>
-                    </a>
-                    }
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-<a class="@Cls("password")" asp-controller="AdminAccount" asp-action="ChangePassword">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
-                        <span>Change Password</span>
-                    </a>
+                        <p class="as-group-title">Reports</p>
                     }
                     @if (isFull)
                     {
@@ -157,11 +172,15 @@ else
                         <span>Reports &amp; Analytics</span>
                     </a>
                     }
-                    @if (isFull)
+                    @if (User.Identity?.IsAuthenticated == true)
                     {
-<a class="@Cls("settings")" asp-controller="Admin" asp-action="Settings">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
-                        <span>Settings</span>
+                        <p class="as-group-title">Account</p>
+                    }
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+<a class="@Cls("password")" asp-controller="AdminAccount" asp-action="ChangePassword">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
+                        <span>Change Password</span>
                     </a>
                     }
                 </nav>

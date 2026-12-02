@@ -139,3 +139,28 @@
     .al-page { zoom: 0.8; height: auto; min-height: calc(100vh / 0.8); }
     .ad-full, .ad-full .ad-full-main { height: auto; overflow: visible; }
 }
+
+/* Sidebar group headings */
+.as-group-title {
+    margin: 18px 0 6px;
+    padding: 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* Sidebar: the link list scrolls when it is taller than the screen; the art stays at the bottom */
+.as-side .as-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+.as-side .as-nav::-webkit-scrollbar { width: 6px; }
+.as-side .as-nav::-webkit-scrollbar-track { background: transparent; }
+.as-side .as-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 6px; }
