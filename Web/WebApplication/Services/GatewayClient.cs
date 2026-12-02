@@ -18,6 +18,9 @@ public sealed record CaptchaChallenge(string Id, string ImageData);
 
 public sealed record GatewayResult<T>(bool Ok, T? Value, string? Error);
 
+/// <summary>Whether a user name or email address is already registered.</summary>
+public sealed record AvailabilityResult(bool UserNameTaken, bool EmailTaken);
+
 /// <summary>Calls the API Gateway (and through it, the authentication service) from the server.</summary>
 public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
 {
@@ -38,6 +41,20 @@ public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
                 return new GatewayResult<CaptchaChallenge>(false, default, await ReadErrorAsync(response, ct));
             var captcha = await response.Content.ReadFromJsonAsync<CaptchaChallenge>(JsonOptions, ct);
             return captcha is null ? new(false, default, Unexpected) : new(true, captcha, null);
+        }
+        catch (HttpRequestException) { return new(false, default, Unreachable); }
+    }
+
+    /// <summary>Asks the authentication service whether a user name or email address is already registered.</summary>
+    public async Task<GatewayResult<AvailabilityResult>> CheckAvailabilityAsync(string userName, string email, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync("api/auth/availability", new { userName, email }, JsonOptions, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GatewayResult<AvailabilityResult>(false, default, await ReadErrorAsync(response, ct));
+            var result = await response.Content.ReadFromJsonAsync<AvailabilityResult>(JsonOptions, ct);
+            return result is null ? new(false, default, Unexpected) : new(true, result, null);
         }
         catch (HttpRequestException) { return new(false, default, Unreachable); }
     }

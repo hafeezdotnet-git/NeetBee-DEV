@@ -25,6 +25,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       NotificationApi__ApiKey: ${NOTIFICATION_API_KEY:?Set NOTIFICATION_API_KEY in .env}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
     networks:
       - neetbee-network
 

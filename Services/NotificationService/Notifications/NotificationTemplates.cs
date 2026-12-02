@@ -89,6 +89,24 @@ public static class NotificationTemplates
                     $"NEET BEE: {status}");
             }
 
+            case NotificationType.RegistrationSuccess:
+                return new RenderedNotification(
+                    "Welcome to NEET BEE",
+                    $"{greeting}\n\nYour NEET BEE account is ready.\n\nTeam NEET BEE",
+                    "Welcome to NEET BEE. Your account is ready.");
+
+            case NotificationType.LoginAlert:
+                return new RenderedNotification(
+                    "New sign-in to your NEET BEE account",
+                    $"{greeting}\n\nYour NEET BEE account was signed in. {data.Detail ?? ""}\nIf this was not you, change your password.",
+                    $"NEET BEE: new sign-in. {data.Detail ?? ""}");
+
+            case NotificationType.LogoutAlert:
+                return new RenderedNotification(
+                    "You signed out of NEET BEE",
+                    $"{greeting}\n\nYou signed out of NEET BEE. {data.Detail ?? ""}",
+                    $"NEET BEE: you signed out. {data.Detail ?? ""}");
+
             default:
                 throw new ArgumentOutOfRangeException(nameof(type), type, "No template for this notification type.");
         }

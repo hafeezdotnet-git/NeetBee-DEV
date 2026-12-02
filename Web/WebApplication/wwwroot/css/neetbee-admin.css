@@ -136,5 +136,6 @@
 
 /* Admin sign-in page on desktop: display scaled to 80% (20% smaller). The height is set so the page still fills the window. */
 @media (min-width: 1101px) {
-    .al-page { zoom: 0.8; height: calc(100vh / 0.8); }
+    .al-page { zoom: 0.8; height: auto; min-height: calc(100vh / 0.8); }
+    .ad-full, .ad-full .ad-full-main { height: auto; overflow: visible; }
 }

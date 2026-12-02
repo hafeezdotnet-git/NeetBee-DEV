@@ -1,0 +1,188 @@
+@model iTutor.Web.Models.EmailProviderSettings?
+@{
+    ViewData["Title"] = "Email Provider";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+<link rel="stylesheet" href="~/css/neetbee-providers.css" asp-append-version="true" />
+}
+
+<div class="ep-page">
+    <header class="ep-banner">
+        <div class="ep-banner-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+        </div>
+        <div class="ep-banner-text">
+            <h1>Email Provider</h1>
+            <p>Configure outgoing email settings for login, registration and other automated emails.</p>
+        </div>
+        <svg class="ep-banner-art" viewBox="0 0 340 124" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+            <path d="M40 124 C 70 90, 90 96, 120 124 Z" fill="#2dd4bf" opacity="0.5"/>
+            <path d="M210 124 C 230 100, 260 98, 282 124 Z" fill="#2dd4bf" opacity="0.45"/>
+            <rect x="110" y="34" width="110" height="90" rx="10" fill="#7c3aed" opacity="0.85"/>
+            <path d="M110 44 L165 84 L220 44" fill="none" stroke="#c4b5fd" stroke-width="3"/>
+            <rect x="128" y="8" width="74" height="54" rx="6" fill="#fff"/>
+            <text x="165" y="42" font-size="28" font-weight="800" text-anchor="middle" fill="#5b21b6" font-family="system-ui, sans-serif">@@</text>
+            <path d="M270 26 L334 4 L300 70 L290 46 Z" fill="#fff" opacity="0.9"/>
+            <path d="M290 46 L334 4" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+        </svg>
+    </header>
+
+    <div class="ep-body">
+        <aside class="ep-side">
+            <svg class="ep-side-art" viewBox="0 0 260 190" aria-hidden="true">
+                <path d="M30 150 C 40 120, 55 112, 70 118 C 60 130, 52 146, 48 160 Z" fill="#34d399"/>
+                <path d="M226 150 C 216 118, 200 110, 186 116 C 196 128, 204 144, 208 160 Z" fill="#34d399"/>
+                <rect x="72" y="62" width="120" height="86" rx="8" fill="#7c3aed"/>
+                <rect x="80" y="70" width="104" height="70" rx="4" fill="#ede9fe"/>
+                <path d="M80 70 L132 106 L184 70" fill="none" stroke="#7c3aed" stroke-width="3"/>
+                <rect x="60" y="150" width="144" height="10" rx="5" fill="#5b21b6"/>
+                <rect x="112" y="146" width="40" height="5" rx="2" fill="#5b21b6"/>
+                <rect x="98" y="54" width="36" height="26" fill="#fbbf24" transform="rotate(-6 116 67)"/>
+                <path d="M98 54 L116 68 L134 54" fill="none" stroke="#f59e0b" stroke-width="2" transform="rotate(-6 116 67)"/>
+                <path d="M160 40 L244 8 L212 72 L204 48 Z" fill="#7c3aed"/>
+                <path d="M204 48 L244 8" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+                <path d="M30 44 l8 -8 M28 58 l12 0 M186 30 l10 -6" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <h2>Email Configuration</h2>
+            <p>Set up SMTP to send transactional emails like login, registration, password reset and notifications.</p>
+            <ul class="ep-features">
+                <li>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+                    Secure (SSL/TLS) Connection
+                </li>
+                <li>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+                    Automated Email Delivery
+                </li>
+                <li>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+                    Custom From Name &amp; Address
+                </li>
+            </ul>
+        </aside>
+
+        <section class="ep-card">
+            @if (TempData["Notice"] is string notice)
+            {
+                <div class="ep-alert" role="status">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    @notice
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="ep-alert is-error" role="alert">@error</div>
+            }
+
+            @if (Model is null)
+            {
+                <p>No email settings are saved yet.</p>
+            }
+            else
+            {
+                <form method="post" asp-controller="AdminProviders" asp-action="SaveEmail">
+                    <div class="ep-grid">
+                        <div class="ep-field">
+                            <label class="ep-label" for="ep-host">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg></span>
+                                SMTP Host <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="ep-host" type="text" name="host" value="@Model.Host" maxlength="200" required />
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="ep-port">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg></span>
+                                Port <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="ep-port" type="number" name="port" value="@Model.Port" min="1" max="65535" required />
+                            </div>
+                        </div>
+
+                        <label class="ep-check">
+                            <input type="checkbox" name="useSsl" value="true" checked="@Model.UseSsl" />
+                            Use SSL / TLS (Recommended)
+                        </label>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="ep-user">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                                User Name <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="ep-user" type="text" name="userName" value="@Model.UserName" maxlength="256" autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="ep-password">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                                Password <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap has-eye">
+                                <input id="ep-password" type="password" name="password" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasPassword ? "Saved. Leave blank to keep it." : "Not saved yet")" />
+                                <button type="button" class="ep-eye" id="ep-eye" aria-label="Show password" aria-pressed="false">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                            <p class="ep-hint">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                The saved password is never shown. Type a new one only to change it.
+                            </p>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="ep-from">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
+                                From Address <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="ep-from" type="email" name="fromAddress" value="@Model.FromAddress" maxlength="256" required />
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="ep-fromname">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>
+                                From Name <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="ep-fromname" type="text" name="fromName" value="@Model.FromName" maxlength="200" required />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ep-footer">
+                        <button class="ep-save" type="submit">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                            Save Email Settings
+                        </button>
+                        <span class="ep-meta">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                            Last saved by @Model.ModifiedBy at @Model.ModifiedUtc.ToString("dd MMM yyyy HH:mm") UTC
+                        </span>
+                    </div>
+                </form>
+
+                <script>
+                    (function () {
+                        var input = document.getElementById('ep-password');
+                        var button = document.getElementById('ep-eye');
+                        if (!input || !button) return;
+                        button.addEventListener('click', function () {
+                            var showing = input.type === 'text';
+                            input.type = showing ? 'password' : 'text';
+                            button.setAttribute('aria-pressed', String(!showing));
+                            button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+                        });
+                    })();
+                </script>
+            }
+        </section>
+    </div>
+</div>

@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>iTutor.AuthenticationService</RootNamespace>
+      <UserSecretsId>8ed20775-edd5-4ecd-ac0a-c01b01927e03</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

@@ -16,6 +16,19 @@ public sealed class AuthController(IAuthService auth, CaptchaValidator captcha, 
 {
     private string? ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString();
 
+    /// <summary>Tells the sign-up page whether a user name or email address is already registered. Public.</summary>
+    [HttpPost("availability")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Availability([FromBody] AvailabilityRequest request, CancellationToken cancellationToken)
+    {
+        if (!options.Value.IsTokenBased)
+            return LegacyModeUnavailable();
+
+        var result = await auth.CheckAvailabilityAsync(request.UserName, request.Email, cancellationToken);
+        return Ok(new { userNameTaken = result.UserNameTaken, emailTaken = result.EmailTaken });
+    }
+
     /// <summary>Creates a user account.</summary>
     [HttpPost("register")]
     [AllowAnonymous]

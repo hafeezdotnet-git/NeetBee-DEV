@@ -18,22 +18,15 @@ builder.Services.Configure<MessagingOptions>(builder.Configuration.GetSection(Me
 
 // ---- Email (SMTP, "Email" section) -----------------------------------------------
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<EmailSettingsStore>();
 
-// ---- SMS / WhatsApp provider ("Messaging:Provider": Stub or Twilio) ----------------
-var messaging = builder.Configuration.GetSection(MessagingOptions.SectionName).Get<MessagingOptions>() ?? new MessagingOptions();
-if (messaging.IsTwilio)
-{
-    builder.Services.AddHttpClient<IMessagingProvider, TwilioMessagingProvider>(client =>
-    {
-        client.BaseAddress = new Uri(messaging.BaseUrl.TrimEnd('/') + "/");
-        client.Timeout = TimeSpan.FromSeconds(15);
-    });
-}
-else
-{
-    builder.Services.AddSingleton<IMessagingProvider, StubMessagingProvider>();
-}
+// ---- SMS / WhatsApp provider: settings come from Admin > WhatsApp Provider (Messaging section is the fallback) ----
+builder.Services.AddSingleton<MessagingSettingsStore>();
+builder.Services.AddSingleton<StubMessagingProvider>();
+builder.Services.AddHttpClient<TwilioMessagingProvider>(client => client.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddScoped<IMessagingProvider, ConfiguredMessagingProvider>();
 
+builder.Services.AddSingleton<iTutor.NotificationService.Notifications.EmailTemplateStore>();
 builder.Services.AddScoped<INotificationService, NotificationDispatcher>();
 
 // ---- Web / API ----------------------------------------------------------------

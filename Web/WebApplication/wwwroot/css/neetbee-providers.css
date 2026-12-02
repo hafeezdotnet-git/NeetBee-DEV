@@ -1,0 +1,213 @@
+/* Admin > Email Provider and WhatsApp Provider pages. Matches the approved design. */
+
+.ep-page { padding: 20px 24px 28px; box-sizing: border-box; }
+.ep-page *, .ep-page *::before, .ep-page *::after { box-sizing: border-box; }
+
+/* Banner */
+.ep-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-height: 124px;
+    padding: 22px 30px;
+    border-radius: 18px;
+    background: linear-gradient(100deg, #3a0ca8 0%, #4a1cbc 48%, #5f2fd8 100%);
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(76, 29, 149, 0.25);
+}
+.ep-banner-icon {
+    flex: 0 0 auto;
+    width: 80px;
+    height: 80px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    display: grid;
+    place-items: center;
+}
+.ep-banner-text h1 { margin: 0; font-size: 36px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.1; }
+.ep-banner-text p { margin: 6px 0 0; font-size: 16px; opacity: 0.94; }
+.ep-banner-art { position: absolute; right: 24px; bottom: 0; width: 340px; height: 100%; pointer-events: none; }
+
+/* Layout */
+.ep-body { display: grid; grid-template-columns: 330px 1fr; gap: 22px; margin-top: 22px; align-items: stretch; }
+
+/* Left panel */
+.ep-side {
+    background: linear-gradient(180deg, #f2edfd 0%, #e8e1fa 100%);
+    border-radius: 18px;
+    padding: 30px 26px 26px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+.ep-side-art { width: 100%; height: 190px; }
+.ep-side h2 { margin: 18px 0 12px; color: #1e1b4b; font-size: 27px; font-weight: 800; }
+.ep-side > p { margin: 0 0 22px; color: #4b5563; font-size: 16px; line-height: 1.55; }
+.ep-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; text-align: left; }
+.ep-features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px 16px;
+    color: #1f2937;
+    font-size: 15.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.ep-features svg { color: #16a34a; flex: 0 0 auto; }
+
+/* Form card */
+.ep-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px 30px 26px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+.ep-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #166534;
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 26px;
+}
+.ep-alert.is-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.ep-alert svg { flex: 0 0 auto; }
+
+.ep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 30px; }
+.ep-field { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.ep-label { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #111827; }
+.ep-label .ep-req { color: #e11d48; }
+.ep-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #f3f0ff;
+    color: #6d28d9;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+}
+.ep-input-wrap { position: relative; }
+.ep-input-wrap input {
+    width: 100%;
+    height: 52px;
+    border: 1.5px solid #c9bdf3;
+    border-radius: 12px;
+    padding: 0 16px;
+    font: 500 16px/1 inherit, system-ui, sans-serif;
+    font-family: inherit;
+    color: #111827;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ep-input-wrap input::placeholder { color: #9ca3af; }
+.ep-input-wrap input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+.ep-input-wrap.has-eye input { padding-right: 52px; }
+.ep-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: 0;
+    padding: 4px;
+    color: #4b5563;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+.ep-hint { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; line-height: 1.45; color: #6b7280; }
+.ep-hint svg { flex: 0 0 auto; margin-top: 2px; color: #6b7280; }
+
+.ep-check {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e1b4b;
+    cursor: pointer;
+}
+.ep-check input { width: 20px; height: 20px; accent-color: #2563eb; margin: 0; }
+
+.ep-footer {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.ep-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 30px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    color: #fff;
+    font: 700 18px inherit, system-ui, sans-serif;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+}
+.ep-save:hover { filter: brightness(1.05); }
+.ep-meta { display: flex; align-items: center; gap: 9px; font-size: 15px; color: #4b5563; }
+.ep-meta svg { color: #6b7280; flex: 0 0 auto; }
+
+/* Responsive */
+@media (max-width: 1040px) {
+    .ep-body { grid-template-columns: 1fr; }
+    .ep-side { text-align: center; }
+    .ep-features { max-width: 520px; margin: 0 auto; width: 100%; }
+}
+@media (max-width: 760px) {
+    .ep-page { padding: 14px 12px 20px; }
+    .ep-banner { padding: 18px; gap: 14px; }
+    .ep-banner-icon { width: 58px; height: 58px; }
+    .ep-banner-text h1 { font-size: 26px; }
+    .ep-banner-text p { font-size: 14px; }
+    .ep-banner-art { display: none; }
+    .ep-card { padding: 20px 16px; }
+    .ep-grid { grid-template-columns: 1fr; }
+    .ep-footer { flex-direction: column; align-items: stretch; }
+    .ep-save { justify-content: center; }
+}
+
+/* WhatsApp Provider additions */
+.ep-title-accent { color: #fbbf24; }
+.ep-banner-icon.is-wa { background: transparent; border: 0; }
+.ep-input-wrap select {
+    width: 100%;
+    height: 52px;
+    border: 1.5px solid #c9bdf3;
+    border-radius: 12px;
+    padding: 0 44px 0 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    color: #111827;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231e1b4b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+}
+.ep-input-wrap select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+.ep-side-art.is-wa { height: auto; max-width: 340px; margin: 0 auto; }

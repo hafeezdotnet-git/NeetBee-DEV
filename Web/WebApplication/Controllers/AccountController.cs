@@ -325,6 +325,19 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         return RedirectToAction(nameof(LoggedOut));
     }
 
+    /// <summary>Tells the sign-up page whether a user name or email address is already registered.</summary>
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CheckAvailability(string? userName, string? email, CancellationToken ct)
+    {
+        var result = await gateway.CheckAvailabilityAsync(userName ?? string.Empty, email ?? string.Empty, ct);
+        if (!result.Ok || result.Value is null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = result.Error ?? "Could not check right now." });
+        return Json(new { userNameTaken = result.Value.UserNameTaken, emailTaken = result.Value.EmailTaken });
+    }
+
+
     /// <summary>Gives the page a new security check. The refresh button on the sign-in pages calls this.</summary>
     [HttpGet]
     [AllowAnonymous]
@@ -341,14 +354,18 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
 
     private async Task<(string Id, string Image)?> NewCaptchaAsync(CancellationToken ct)
     {
-        var captcha = await gateway.GetCaptchaAsync(ct);
-        if (!captcha.Ok || captcha.Value is null)
+        // A failed call to the sign-in service is retried, so the page does not show without a security check.
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            logger.LogWarning("Security check could not be loaded: {Error}", captcha.Error);
-            return null;
+            var captcha = await gateway.GetCaptchaAsync(ct);
+            if (captcha.Ok && captcha.Value is not null)
+                return (captcha.Value.Id, captcha.Value.ImageData);
+
+            logger.LogWarning("Security check could not be loaded (attempt {Attempt} of 3): {Error}", attempt, captcha.Error);
+            if (attempt < 3) await Task.Delay(300, ct);
         }
 
-        return (captcha.Value.Id, captcha.Value.ImageData);
+        return null;
     }
 
     private async Task RefreshCaptchaAsync(LoginViewModel model, CancellationToken ct)

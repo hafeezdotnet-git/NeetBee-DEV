@@ -1,19 +1,17 @@
 using System.Net;
 using System.Net.Mail;
-using iTutor.NotificationService.Configuration;
-using Microsoft.Extensions.Options;
 
 namespace iTutor.NotificationService.Email;
 
-/// <summary>Sends email through the SMTP server configured in the "Email" section of appsettings.json.</summary>
+/// <summary>Sends email through the SMTP server saved on Admin > Email Provider (falls back to the Email configuration).</summary>
 public sealed class SmtpEmailSender(
-    IOptions<EmailOptions> options,
+    EmailSettingsStore settings,
     IHostEnvironment environment,
     ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     public async Task<bool> SendAsync(string to, string subject, string body, CancellationToken cancellationToken)
     {
-        var smtp = options.Value;
+        var smtp = await settings.GetAsync(cancellationToken);
 
         if (string.IsNullOrWhiteSpace(smtp.Host) || string.IsNullOrWhiteSpace(smtp.FromAddress))
         {
@@ -25,7 +23,7 @@ public sealed class SmtpEmailSender(
                 return true;
             }
 
-            logger.LogError("Email is not configured. Set Email:Host and Email:FromAddress.");
+            logger.LogError("Email is not configured. Set the host and from address on Admin > Email Provider.");
             return false;
         }
 
@@ -33,7 +31,8 @@ public sealed class SmtpEmailSender(
         {
             From = new MailAddress(smtp.FromAddress, smtp.FromName),
             Subject = subject,
-            Body = body
+            Body = body,
+            IsBodyHtml = true
         };
         message.To.Add(to);
 
@@ -51,7 +50,7 @@ public sealed class SmtpEmailSender(
         }
         catch (SmtpException ex)
         {
-            logger.LogError(ex, "Sending email to {To} failed.", to);
+            logger.LogError(ex, "Sending email to {To} failed. SMTP status: {Status}. Server reply: {Reply}", to, ex.StatusCode, ex.Message);
             return false;
         }
     }

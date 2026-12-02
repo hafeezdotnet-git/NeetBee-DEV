@@ -9,6 +9,7 @@ namespace iTutor.NotificationService.Notifications;
 public sealed partial class NotificationDispatcher(
     IEmailSender emailSender,
     IMessagingProvider messagingProvider,
+    EmailTemplateStore templates,
     ILogger<NotificationDispatcher> logger) : INotificationService
 {
     public Task<bool> SendAsync(NotificationChannel channel, string recipient, NotificationType type, NotificationData data, CancellationToken cancellationToken) =>
@@ -24,8 +25,16 @@ public sealed partial class NotificationDispatcher(
             return false;
         }
 
-        var message = NotificationTemplates.Render(type, data);
-        var sent = await emailSender.SendAsync(toEmail.Trim(), message.Subject, message.EmailBody, cancellationToken);
+        // Email wording comes from the Message Templates table, so it can be edited in the admin portal.
+        var name = EmailTemplateNames.For(type);
+        var template = await ResolveTemplateAsync(name, type, cancellationToken);
+        if (template is null)
+            return false;
+
+        var values = EmailTemplateNames.ValuesFor(data);
+        var subject = EmailTemplateNames.Fill(template.Value.Subject, values, encode: false);
+        var body = EmailTemplateNames.Fill(template.Value.Html, values, encode: true);
+        var sent = await emailSender.SendAsync(toEmail.Trim(), subject, body, cancellationToken);
 
         if (sent)
             logger.LogInformation("{Type} email sent to {To}", type, MaskEmail(toEmail));
@@ -56,6 +65,50 @@ public sealed partial class NotificationDispatcher(
             logger.LogWarning("{Type} {Channel} message to {To} could not be sent", type, channel, MaskPhone(phone));
 
         return sent;
+    }
+
+    /// <summary>
+    /// The template to send: the one in the database, or the built-in copy when the database cannot be read.
+    /// A missing template is added to the database. A switched-off template is not sent.
+    /// </summary>
+    private async Task<(string Subject, string Html)?> ResolveTemplateAsync(string name, NotificationType type, CancellationToken cancellationToken)
+    {
+        var fallback = EmailTemplateDefaults.Find(name);
+        try
+        {
+            var stored = await templates.FindAsync(name, cancellationToken);
+            if (stored is null)
+            {
+                if (fallback is null)
+                {
+                    logger.LogError("The \"{Name}\" email template is missing. {Type} email not sent.", name, type);
+                    return null;
+                }
+
+                await templates.InsertIfMissingAsync(name, fallback.Value.Subject, fallback.Value.Html, cancellationToken);
+                logger.LogWarning("The \"{Name}\" email template was missing and has been added to Message Templates.", name);
+                return fallback;
+            }
+
+            if (!stored.IsActive)
+            {
+                logger.LogWarning("The \"{Name}\" email template is switched off. {Type} email not sent.", name, type);
+                return null;
+            }
+
+            return (stored.Subject, stored.HtmlContent);
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException)
+        {
+            if (fallback is null)
+            {
+                logger.LogError(ex, "{Type} email not sent: the email templates could not be read", type);
+                return null;
+            }
+
+            logger.LogWarning(ex, "The email templates could not be read from the database. The built-in \"{Name}\" template is used.", name);
+            return fallback;
+        }
     }
 
     [GeneratedRegex(@"^\+[1-9]\d{7,14}$")]

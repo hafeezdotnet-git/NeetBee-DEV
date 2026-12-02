@@ -22,7 +22,16 @@ public enum NotificationType
     PasswordReset,
 
     /// <summary>A sign-up verification code. Needs <see cref="NotificationData.Code"/> and <see cref="NotificationData.ExpiresInMinutes"/>.</summary>
-    RegistrationCode
+    RegistrationCode,
+
+    /// <summary>The account was created after email verification. Uses <see cref="NotificationData.Name"/>.</summary>
+    RegistrationSuccess,
+
+    /// <summary>The account was signed in. Uses <see cref="NotificationData.Detail"/> for the time and IP address.</summary>
+    LoginAlert,
+
+    /// <summary>The account was signed out. Uses <see cref="NotificationData.Detail"/> for the time and IP address.</summary>
+    LogoutAlert
 }
 
 /// <summary>How a notification is delivered. Any <see cref="NotificationType"/> can go over any channel.</summary>
@@ -70,4 +79,7 @@ public sealed record NotificationData
 
     /// <summary>Learning status: the update text, e.g. "You completed 40 of 50 Physics questions this week."</summary>
     public string? LearningStatus { get; init; }
+
+    /// <summary>Account emails: a short extra line, such as the sign-in time and IP address.</summary>
+    public string? Detail { get; init; }
 }

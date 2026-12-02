@@ -5,6 +5,7 @@ namespace iTutor.AuthenticationService.Services;
 public interface IAuthService
 {
     Task<AuthOutcome> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
+    Task<AvailabilityResult> CheckAvailabilityAsync(string? userName, string? email, CancellationToken cancellationToken);
 
     Task<AuthOutcome> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken cancellationToken);
 

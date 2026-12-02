@@ -53,6 +53,20 @@ public sealed class AuthService(
     private readonly JwtOptions _jwt = options.Value.Jwt;
 
     /// <summary>
+    /// Checks whether a user name or email address is already registered. The names are compared the same way
+    /// registration compares them (trimmed and lower-cased).
+    /// </summary>
+    public async Task<AvailabilityResult> CheckAvailabilityAsync(string? userName, string? email, CancellationToken cancellationToken)
+    {
+        var name = (userName ?? string.Empty).Trim().ToLowerInvariant();
+        var address = (email ?? string.Empty).Trim().ToLowerInvariant();
+
+        var nameTaken = name.Length > 0 && await db.Users.AnyAsync(u => u.UserName == name, cancellationToken);
+        var emailTaken = address.Length > 0 && await db.Users.AnyAsync(u => u.Email == address, cancellationToken);
+        return new AvailabilityResult(nameTaken, emailTaken);
+    }
+
+    /// <summary>
     /// Creates a username and password account. Rejects invalid emails, weak passwords, and duplicate
     /// usernames or emails. Passwords are never logged.
     /// </summary>
@@ -151,6 +165,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Login succeeded for user {UserId}", user.Id);
+        await SendAccountEmailAsync(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress), cancellationToken);
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -240,11 +255,12 @@ public sealed class AuthService(
         logger.LogInformation("Logout requested from {IpAddress}", ipAddress);
         var hash = TokenHasher.Hash(refreshToken);
 
-        var familyId = await db.RefreshTokens
+        var owner = await db.RefreshTokens
             .AsNoTracking()
             .Where(r => r.TokenHash == hash)
-            .Select(r => (Guid?)r.FamilyId)
+            .Select(r => new { FamilyId = (Guid?)r.FamilyId, r.UserId })
             .FirstOrDefaultAsync(cancellationToken);
+        var familyId = owner?.FamilyId;
 
         // Unknown tokens are ignored so logout does not reveal which tokens exist.
         if (familyId is null)
@@ -255,6 +271,10 @@ public sealed class AuthService(
 
         await RevokeFamilyAsync(familyId.Value, ipAddress, DateTime.UtcNow, cancellationToken);
         logger.LogInformation("Logout revoked token family {FamilyId}", familyId.Value);
+
+        var account = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == owner!.UserId, cancellationToken);
+        if (account is not null)
+            await SendAccountEmailAsync(account, NotificationType.LogoutAlert, DescribeSignIn(ipAddress), cancellationToken);
     }
 
     /// <summary>
@@ -322,6 +342,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Google sign-in succeeded for user {UserId}", user.Id);
+        await SendAccountEmailAsync(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress), cancellationToken);
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -474,6 +495,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Email code sign-in succeeded for user {UserId}", user.Id);
+        await SendAccountEmailAsync(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress), cancellationToken);
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -737,6 +759,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Account created for UserId {UserId} after email verification", user.Id);
+        await SendAccountEmailAsync(user, NotificationType.RegistrationSuccess, null, cancellationToken);
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -744,6 +767,20 @@ public sealed class AuthService(
     /// Checks a one-time code for one purpose and marks it used. Returns null when the code is right; otherwise the
     /// failure to report. Wrong guesses count toward the attempt limit. The code itself is never logged.
     /// </summary>
+    /// <summary>
+    /// Sends an account email (sign-up, sign-in or sign-out) using its template in dbo.EmailTemplates.
+    /// A failed email is logged and does not change the result of the sign-in, sign-out or sign-up.
+    /// </summary>
+    private async Task SendAccountEmailAsync(User user, NotificationType type, string? detail, CancellationToken cancellationToken)
+    {
+        var data = new NotificationData { Name = user.UserName, Detail = detail };
+        if (!await notifications.SendAsync(NotificationChannel.Email, user.Email, type, data, cancellationToken))
+            logger.LogWarning("{Type} email not sent for UserId {UserId}", type, user.Id);
+    }
+
+    private static string DescribeSignIn(string? ipAddress) =>
+        $"Time: {DateTime.UtcNow:dd MMM yyyy HH:mm} UTC. IP address: {ipAddress ?? "unknown"}.";
+
     private async Task<AuthOutcome?> ConsumeOtpAsync(string email, string purpose, string code, DateTime now, CancellationToken cancellationToken)
     {
         var entry = await db.EmailOtpCodes

@@ -63,6 +63,7 @@ builder.Services.AddScoped<iTutor.Web.Services.UserCreatedEmailService>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailRecipientStore>();
 builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
+builder.Services.AddScoped<iTutor.Web.Services.ProviderSettingsStore>();
 builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
 builder.Services.AddScoped<iTutor.Web.Services.WhatsAppStore>();
 builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>

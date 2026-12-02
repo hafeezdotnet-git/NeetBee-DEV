@@ -10,7 +10,7 @@
 <html lang="en">
 <head>
     <partial name="_Head" />
-    <link rel="stylesheet" href="/css/neetbee-admin.css?v=7">
+    <link rel="stylesheet" href="/css/neetbee-admin.css?v=8">
     <link rel="stylesheet" href="/css/neetbee-admin-shell.css?v=4">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
@@ -104,6 +104,14 @@ else
 <a class="@Cls("templates")" asp-controller="Admin" asp-action="MessageTemplates">
                         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>
                         <span>Message Templates</span>
+                    </a>
+<a class="@Cls("email-provider")" asp-controller="AdminProviders" asp-action="Email">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                        <span>Email Provider</span>
+                    </a>
+<a class="@Cls("whatsapp-provider")" asp-controller="AdminProviders" asp-action="WhatsApp">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h6M9 13h4"/></svg>
+                        <span>WhatsApp Provider</span>
                     </a>
                     }
                     @if (Can("messages"))

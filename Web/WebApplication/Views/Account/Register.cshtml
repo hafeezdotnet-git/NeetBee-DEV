@@ -31,12 +31,14 @@
             <label asp-for="UserName"></label>
             <input asp-for="UserName" autocomplete="username" autofocus placeholder="Choose a user name" />
             <span asp-validation-for="UserName" class="field-error"></span>
+            <span class="field-error" id="UserName-availability" aria-live="polite"></span>
         </div>
 
         <div class="field">
             <label asp-for="Email"></label>
             <input asp-for="Email" type="email" autocomplete="email" placeholder="Enter your email address" />
             <span asp-validation-for="Email" class="field-error"></span>
+            <span class="field-error" id="Email-availability" aria-live="polite"></span>
         </div>
 
         <div class="field register-field">
@@ -73,7 +75,10 @@
         <div class="field captcha-field">
             <label asp-for="CaptchaAnswer">Security check</label>
             <div class="captcha-row">
-                <img class="captcha-image" src="@Model.CaptchaImage" alt="Security check" />
+                @if (!string.IsNullOrEmpty(Model.CaptchaImage))
+                {
+                    <img class="captcha-image" src="@Model.CaptchaImage" alt="Security check" />
+                }
                 <button type="button" class="captcha-refresh" id="captcha-refresh" aria-label="Get a new security check" title="Get a new security check">
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                 </button>
@@ -131,26 +136,6 @@
 </script>
 
 <script>
-    (function () {
-        var button = document.getElementById('captcha-refresh');
-        if (!button) return;
-        button.addEventListener('click', async function () {
-            var status = document.getElementById('captcha-status');
-            button.disabled = true;
-            status.textContent = 'Loading a new security check…';
-            try {
-                var response = await fetch('@Url.Action("NewCaptcha", "Account")', { headers: { 'Accept': 'application/json' } });
-                var challenge = await response.json();
-                if (!response.ok) throw new Error(challenge.error || 'Could not load a new security check. Try again.');
-                document.getElementById('CaptchaId').value = challenge.id;
-                document.querySelector('.captcha-image').src = challenge.image;
-                document.getElementById('CaptchaAnswer').value = '';
-                status.textContent = 'New security check loaded.';
-            } catch (error) {
-                status.textContent = error.message || 'Could not load a new security check. Try again.';
-            } finally {
-                button.disabled = false;
-            }
-        });
-    })();
+    
 </script>
+<script src="~/js/availability.js?v=1" asp-append-version="true"></script>

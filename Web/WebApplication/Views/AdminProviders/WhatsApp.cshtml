@@ -1,0 +1,193 @@
+@model iTutor.Web.Models.MessagingProviderSettings?
+@{
+    ViewData["Title"] = "WhatsApp Provider";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+<link rel="stylesheet" href="~/css/neetbee-providers.css" asp-append-version="true" />
+}
+
+<div class="ep-page">
+    <header class="ep-banner">
+        <div class="ep-banner-icon is-wa" aria-hidden="true">
+            <svg width="78" height="78" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#25D366" d="M24 4C13 4 4 12.9 4 23.9c0 3.5 1 6.9 2.7 9.9L4 44l10.4-2.7c2.9 1.6 6.1 2.4 9.6 2.4 11 0 20-8.9 20-20S35 4 24 4z"/>
+                <path fill="#fff" d="M34.5 29.3c-.5-.3-3-1.5-3.5-1.6-.5-.2-.8-.3-1.1.3-.3.5-1.3 1.6-1.6 1.9-.3.3-.6.3-1.1.1-.5-.3-2.2-.8-4.1-2.6-1.5-1.4-2.5-3-2.8-3.5-.3-.5 0-.8.2-1 .2-.2.5-.6.7-.9.2-.3.3-.5.5-.8.2-.3.1-.6 0-.9-.1-.3-1.1-2.7-1.5-3.6-.4-.9-.8-.8-1.1-.8h-.9c-.3 0-.9.1-1.3.6-.5.5-1.7 1.6-1.7 4s1.7 4.6 2 4.9c.2.3 3.4 5.2 8.2 7.3 4.8 2.1 4.8 1.4 5.7 1.3.9-.1 3-1.2 3.4-2.4.4-1.2.4-2.2.3-2.4-.1-.2-.5-.4-1-.6z"/>
+            </svg>
+        </div>
+        <div class="ep-banner-text">
+            <h1>WhatsApp <span class="ep-title-accent">Provider</span></h1>
+            <p>Configure your Twilio account (or other provider) for sending WhatsApp and SMS messages.</p>
+        </div>
+        <svg class="ep-banner-art" viewBox="0 0 340 124" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+            <path d="M10 124 C 40 84, 70 92, 100 124 Z" fill="#34d399" opacity="0.6"/>
+            <path d="M250 124 C 262 92, 296 84, 330 124 Z" fill="#34d399" opacity="0.55"/>
+            <rect x="262" y="6" width="58" height="118" rx="10" fill="#38bdf8"/>
+            <rect x="268" y="16" width="46" height="96" rx="4" fill="#e0f2fe"/>
+            <circle cx="291" cy="60" r="16" fill="#25D366"/>
+            <path d="M190 22 h54 a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h-30 l-12 10 l2 -10 h-14 a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10z" fill="#fff"/>
+            <circle cx="202" cy="42" r="3.5" fill="#5b21b6"/>
+            <circle cx="217" cy="42" r="3.5" fill="#5b21b6"/>
+            <circle cx="232" cy="42" r="3.5" fill="#5b21b6"/>
+        </svg>
+    </header>
+
+    <div class="ep-body">
+        <aside class="ep-side">
+            <svg class="ep-side-art is-wa" viewBox="0 0 340 227" aria-hidden="true">
+                <path d="M48 192 C 48 160, 68 146, 94 150 C 82 164, 68 180, 60 194 Z" fill="#34d399"/>
+                <path d="M292 192 C 292 160, 272 146, 246 150 C 258 164, 272 180, 280 194 Z" fill="#34d399"/>
+                <path d="M62 36 L68 48 M50 56 L62 58 M52 74 L66 74" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <path d="M200 52 L290 16 L252 88 L246 66 Z" fill="#7c3aed"/>
+                <path d="M246 66 L290 16" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+                <rect x="92" y="88" width="144" height="98" rx="10" fill="#6d28d9"/>
+                <rect x="102" y="98" width="124" height="78" rx="4" fill="#efeaff"/>
+                <rect x="80" y="186" width="168" height="12" rx="6" fill="#4c1d95"/>
+                <rect x="148" y="186" width="40" height="4" rx="2" fill="#7c3aed"/>
+                <circle cx="164" cy="138" r="27" fill="#22c55e"/>
+                <path d="M153 128 l5 0 l4 9 l-2.5 2.5 c1.5 3.5 4 6 7.5 7.5 l2.5 -2.5 l9 4 l0 5 c-1 3.5 -4 5 -7 4 c-8 -2.5 -14 -8.5 -16.5 -16.5 c-1 -3 0 -6 1 -8.5z" fill="#fff"/>
+            </svg>
+            <h2>WhatsApp Configuration</h2>
+            <p>Use your Twilio (or other provider) account to send WhatsApp messages and SMS notifications.</p>
+            <ul class="ep-features">
+                <li>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+                    WhatsApp &amp; SMS Messaging
+                </li>
+                <li>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+                    Twilio (or other) Integration
+                </li>
+                <li>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+                    Instant Notifications
+                </li>
+            </ul>
+        </aside>
+
+        <section class="ep-card">
+            @if (TempData["Notice"] is string notice)
+            {
+                <div class="ep-alert" role="status">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    @notice
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="ep-alert is-error" role="alert">@error</div>
+            }
+
+            @if (Model is null)
+            {
+                <p>No WhatsApp settings are saved yet.</p>
+            }
+            else
+            {
+                <form method="post" asp-controller="AdminProviders" asp-action="SaveWhatsApp">
+                    <div class="ep-grid">
+                        <div class="ep-field">
+                            <label class="ep-label" for="wa-provider">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg></span>
+                                Provider <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <select id="wa-provider" name="provider">
+                                    <option value="Stub" selected="@(Model.Provider == "Stub")">Stub [nothing is sent]</option>
+                                    <option value="Twilio" selected="@(Model.Provider == "Twilio")">Twilio</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="wa-baseurl">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+                                Base URL <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="wa-baseurl" type="url" name="baseUrl" value="@Model.BaseUrl" maxlength="200" required />
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="wa-sid">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.5-1.5 1.8-2 3-2s2.5.5 3 2"/><path d="M14 10h4M14 14h4"/></svg></span>
+                                Account SID <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="wa-sid" type="text" name="accountSid" value="@Model.AccountSid" maxlength="100" placeholder="AC..." />
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="wa-token">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                                Auth Token <span class="ep-req">*</span>
+                            </label>
+                            <div class="ep-input-wrap has-eye">
+                                <input id="wa-token" type="password" name="authToken" maxlength="100" autocomplete="new-password" placeholder="@(Model.HasAuthToken ? "Saved. Leave blank to keep it." : "Not saved yet")" />
+                                <button type="button" class="ep-eye" id="wa-eye" aria-label="Show auth token" aria-pressed="false">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                            <p class="ep-hint">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                The saved token is never shown. Type a new one only to change it.
+                            </p>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="wa-sms">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+                                SMS Sender Number
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="wa-sms" type="text" name="smsFrom" value="@Model.SmsFrom" maxlength="20" placeholder="+15005550006" />
+                            </div>
+                        </div>
+
+                        <div class="ep-field">
+                            <label class="ep-label" for="wa-from">
+                                <span class="ep-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.9A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+                                WhatsApp Sender Number
+                            </label>
+                            <div class="ep-input-wrap">
+                                <input id="wa-from" type="text" name="whatsAppFrom" value="@Model.WhatsAppFrom" maxlength="20" placeholder="+14155238886" />
+                            </div>
+                            <p class="ep-hint">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                Must be enabled for WhatsApp at Twilio.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ep-footer">
+                        <button class="ep-save" type="submit">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                            Save WhatsApp Settings
+                        </button>
+                        <span class="ep-meta">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                            Last saved by @Model.ModifiedBy at @Model.ModifiedUtc.ToString("dd MMM yyyy HH:mm") UTC
+                        </span>
+                    </div>
+                </form>
+
+                <script>
+                    (function () {
+                        var input = document.getElementById('wa-token');
+                        var button = document.getElementById('wa-eye');
+                        if (!input || !button) return;
+                        button.addEventListener('click', function () {
+                            var showing = input.type === 'text';
+                            input.type = showing ? 'password' : 'text';
+                            button.setAttribute('aria-pressed', String(!showing));
+                            button.setAttribute('aria-label', showing ? 'Show auth token' : 'Hide auth token');
+                        });
+                    })();
+                </script>
+            }
+        </section>
+    </div>
+</div>
