@@ -10,7 +10,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-email-templates.css?v=4" />
+    <link rel="stylesheet" href="/css/neetbee-email-templates.css?v=7" />
 }
 
 <section class="et-banner">
@@ -112,7 +112,7 @@
                         var stamp = t.ModifiedUtc ?? t.CreatedUtc;
                         var kind = t.ModifiedUtc is null ? "created" : "edited";
                         var isSystem = string.Equals(t.CreatedBy, "system", StringComparison.OrdinalIgnoreCase);
-                        var search = (t.Name + " " + t.Subject + " " + t.HtmlContent).ToLowerInvariant();
+                        var search = (t.Name + " " + t.Subject + " " + t.HtmlContent + " " + t.SmsText).ToLowerInvariant();
                         <tr data-kind="@kind" data-system="@(isSystem ? "1" : "0")" data-status="@(t.IsActive ? "active" : "inactive")" data-search="@search">
                             <td class="et-check"><input type="checkbox" class="et-select-row" aria-label="Select @t.Name" /></td>
                             <td class="et-num" data-label="#"></td>
@@ -179,29 +179,95 @@
 
 <dialog id="et-view" class="et-dialog" aria-labelledby="et-title">
     <form method="post" id="et-form" asp-controller="AdminEmailTemplates" asp-action="Save">
-        <div class="et-dialog-head">
-            <h2 id="et-title">Email template</h2>
-            <button type="button" class="et-x" id="et-close" aria-label="Close">&times;</button>
+        <header class="et-hero">
+            <img src="/img/neetbee-logo.png" alt="NEETBee" class="et-logo" />
+            <span class="et-hero-divider" aria-hidden="true"></span>
+            <div class="et-hero-title">
+                <span class="et-hero-icon"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span>
+                <div>
+                    <h2 id="et-title">Email template</h2>
+                    <p>Manage email content and message formats</p>
+                </div>
+            </div>
+            <div class="et-hero-art"><svg viewBox="0 0 150 110" aria-hidden="true"><rect x="22" y="38" width="104" height="62" rx="8" fill="#c4b5fd"/><path d="M22 46l52 36 52-36" fill="none" stroke="#fff" stroke-width="4"/><rect x="48" y="14" width="56" height="44" rx="5" fill="#fff" opacity=".95"/><line x1="60" y1="28" x2="92" y2="28" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="38" x2="84" y2="38" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="84" r="16" fill="#22c55e"/><path d="M108 84l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <button type="button" class="et-x" id="et-close" aria-label="Close"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </header>
+
+        <div class="et-body">
+            <input type="hidden" name="id" id="et-id" value="0" />
+            <div class="et-fields">
+                <label class="et-field">
+                    <span class="et-label"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Name <em>*</em></span>
+                    <input type="text" name="name" id="et-name" maxlength="100" required />
+                </label>
+                <label class="et-field">
+                    <span class="et-label"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>Subject <em>*</em></span>
+                    <input type="text" name="subject" id="et-subject" maxlength="200" required />
+                </label>
+            </div>
+
+            <div class="et-tabs" role="tablist">
+                <button type="button" role="tab" class="et-tab is-active" data-tab="code" aria-selected="true"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+                <button type="button" role="tab" class="et-tab" data-tab="viewer" aria-selected="false"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>HTML Viewer</button>
+                <button type="button" role="tab" class="et-tab" data-tab="sms" aria-selected="false"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>SMS</button>
+            </div>
+
+            <div id="et-code-panel" class="et-code-panel">
+                <div class="et-code-card">
+                    <div class="et-code-head">
+                        <span class="et-html-badge">5</span>
+                        <div class="et-code-title">
+                            <strong>HTML Source Code</strong>
+                            <span>Edit your HTML email template (Base64 images and dynamic placeholders supported).</span>
+                        </div>
+                        <details class="et-ph">
+                            <summary>Insert Placeholder <svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+                            <div class="et-ph-menu">
+                            <button type="button" data-ph="UserName">{{UserName}}</button>
+                            <button type="button" data-ph="Name">{{Name}}</button>
+                            <button type="button" data-ph="Code">{{Code}}</button>
+                            <button type="button" data-ph="ExpiresInMinutes">{{ExpiresInMinutes}}</button>
+                            <button type="button" data-ph="CourseName">{{CourseName}}</button>
+                            <button type="button" data-ph="Amount">{{Amount}}</button>
+                            <button type="button" data-ph="Currency">{{Currency}}</button>
+                            <button type="button" data-ph="Reference">{{Reference}}</button>
+                            <button type="button" data-ph="Reason">{{Reason}}</button>
+                            <button type="button" data-ph="LearningStatus">{{LearningStatus}}</button>
+                            <button type="button" data-ph="Detail">{{Detail}}</button>
+                            <button type="button" data-ph="WebsiteUrl">{{WebsiteUrl}}</button>
+                            <button type="button" data-ph="TermsUrl">{{TermsUrl}}</button>
+                            <button type="button" data-ph="PrivacyUrl">{{PrivacyUrl}}</button>
+                            <button type="button" data-ph="SupportEmail">{{SupportEmail}}</button>
+                            <button type="button" data-ph="Year">{{Year}}</button>
+                            </div>
+                        </details>
+                        <button type="button" class="et-expand" id="et-expand" aria-label="Expand editor" title="Expand"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+                    </div>
+                    <textarea id="et-code" name="htmlContent" class="et-code" spellcheck="false" required></textarea>
+                </div>
+                <p class="et-hint"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Use placeholders like {{UserName}}, {{WebsiteUrl}} and {{Code}} in your template.</span></p>
+            </div>
+
+            <iframe id="et-viewer" class="et-viewer" sandbox="" title="HTML preview" hidden></iframe>
+
+            <div id="et-sms-panel" class="et-sms-card" hidden>
+                <div class="et-sms-head">
+                    <span class="et-sms-icon"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+                    <div>
+                        <strong>SMS Message</strong>
+                        <span>Plain text message for SMS and WhatsApp. Use placeholders such as {{Code}} or {{LearningStatus}}.</span>
+                    </div>
+                    <span class="et-sms-count" id="et-sms-count">0 / 320</span>
+                </div>
+                <textarea id="et-sms" name="smsText" class="et-sms-input" rows="5" maxlength="320"></textarea>
+            </div>
         </div>
-        <input type="hidden" name="id" id="et-id" value="0" />
-        <label class="et-field">
-            <span>Name</span>
-            <input type="text" name="name" id="et-name" maxlength="100" required />
-        </label>
-        <label class="et-field">
-            <span>Subject</span>
-            <input type="text" name="subject" id="et-subject" maxlength="200" required />
-        </label>
-        <div class="et-tabs" role="tablist">
-            <button type="button" role="tab" class="et-tab is-active" data-tab="code" aria-selected="true">Code</button>
-            <button type="button" role="tab" class="et-tab" data-tab="viewer" aria-selected="false">HTML viewer</button>
-        </div>
-        <textarea id="et-code" name="htmlContent" class="et-code" spellcheck="false" required></textarea>
-        <iframe id="et-viewer" class="et-viewer" sandbox="" title="HTML preview" hidden></iframe>
-        <div class="et-dialog-actions">
-            <button type="button" class="et-btn et-btn-cancel" id="et-cancel">Cancel</button>
-            <button type="submit" class="et-btn et-btn-save">Save</button>
-        </div>
+
+        <footer class="et-dialog-actions">
+            <button type="button" class="et-btn et-btn-cancel" id="et-cancel"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Cancel</button>
+            <button type="button" class="et-btn et-btn-preview" id="et-preview"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+            <button type="submit" class="et-btn et-btn-save"><svg class="et-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save Template</button>
+        </footer>
     </form>
 </dialog>
 
@@ -270,9 +336,15 @@
                     t.classList.toggle('is-active', on);
                     t.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
-                code.hidden = name !== 'code';
+                document.getElementById('et-code-panel').hidden = name !== 'code';
                 viewer.hidden = name !== 'viewer';
-                if (name === 'viewer') viewer.srcdoc = code.value;
+                document.getElementById('et-sms-panel').hidden = name !== 'sms';
+                if (name === 'viewer') {
+                    // A fresh blob URL on every open, so the preview always shows the current HTML.
+                    if (viewer.dataset.url) URL.revokeObjectURL(viewer.dataset.url);
+                    viewer.dataset.url = URL.createObjectURL(new Blob([code.value], { type: 'text/html' }));
+                    viewer.src = viewer.dataset.url;
+                }
             }
 
             function openDialog(heading) {
@@ -286,11 +358,18 @@
                 t.addEventListener('click', function () { showTab(t.dataset.tab); });
             });
 
+            var sms = document.getElementById('et-sms');
+            var smsCount = document.getElementById('et-sms-count');
+            function updateSmsCount() { smsCount.textContent = sms.value.length + ' / 320'; }
+            sms.addEventListener('input', updateSmsCount);
+
             document.getElementById('et-new').addEventListener('click', function () {
                 document.getElementById('et-id').value = '0';
                 document.getElementById('et-name').value = '';
                 document.getElementById('et-subject').value = '';
                 code.value = '';
+                sms.value = '';
+                updateSmsCount();
                 openDialog('New email template');
             });
 
@@ -303,10 +382,24 @@
                     document.getElementById('et-name').value = t.name;
                     document.getElementById('et-subject').value = t.subject;
                     code.value = t.html;
+                    sms.value = t.sms || '';
+                    updateSmsCount();
                     openDialog(btn.classList.contains('et-btn-edit') ? 'Edit email template' : 'Email template');
                 });
             });
 
+            document.getElementById('et-preview').addEventListener('click', function () { showTab('viewer'); });
+            document.getElementById('et-expand').addEventListener('click', function () { dlg.classList.toggle('is-expanded'); });
+            dlg.querySelectorAll('[data-ph]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var tag = '{{' + b.dataset.ph + '}}';
+                    var a = code.selectionStart, z = code.selectionEnd;
+                    code.value = code.value.slice(0, a) + tag + code.value.slice(z);
+                    code.selectionStart = code.selectionEnd = a + tag.length;
+                    code.focus();
+                    b.closest('details').open = false;
+                });
+            });
             document.getElementById('et-cancel').addEventListener('click', function () { dlg.close(); });
             document.getElementById('et-close').addEventListener('click', function () { dlg.close(); });
             document.getElementById('et-refresh').addEventListener('click', function () { location.reload(); });

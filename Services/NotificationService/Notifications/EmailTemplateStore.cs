@@ -3,8 +3,8 @@ using System.Data;
 
 namespace iTutor.NotificationService.Notifications;
 
-/// <summary>An email template from dbo.EmailTemplates (Admin > Message Templates).</summary>
-public sealed record StoredEmailTemplate(string Subject, string HtmlContent, bool IsActive);
+/// <summary>A template from dbo.EmailTemplates (Admin > Message Templates): email subject and HTML, and the SMS/WhatsApp text.</summary>
+public sealed record StoredEmailTemplate(string Subject, string HtmlContent, bool IsActive, string? SmsText);
 
 /// <summary>Reads and adds email templates in the NEET_BEE database ("ConnectionStrings:NeetBee").</summary>
 public sealed class EmailTemplateStore(IConfiguration configuration)
@@ -21,12 +21,16 @@ public sealed class EmailTemplateStore(IConfiguration configuration)
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = new SqlCommand(
-            "SELECT Subject, HtmlContent, IsActive FROM dbo.EmailTemplates WHERE Name = @Name;", connection);
+            "SELECT Subject, HtmlContent, IsActive, SmsText FROM dbo.EmailTemplates WHERE Name = @Name;", connection);
         command.Parameters.Add("@Name", SqlDbType.NVarChar, 100).Value = name;
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        return await reader.ReadAsync(cancellationToken)
-            ? new StoredEmailTemplate(reader.GetString(0), reader.GetString(1), reader.GetBoolean(2))
-            : null;
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+
+        return new StoredEmailTemplate(
+            reader.GetString(0),
+            reader.GetString(1),
+            reader.GetBoolean(2),
+            reader.IsDBNull(3) ? null : reader.GetString(3));
     }
 
     /// <summary>Adds a template unless one with the same name already exists.</summary>

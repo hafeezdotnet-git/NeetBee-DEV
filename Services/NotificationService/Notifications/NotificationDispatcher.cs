@@ -56,8 +56,10 @@ public sealed partial class NotificationDispatcher(
             return false;
         }
 
-        var message = NotificationTemplates.Render(type, data);
-        var sent = await messagingProvider.SendAsync(phone, channel, message.ShortText, cancellationToken);
+        // SMS/WhatsApp wording comes from the SmsText column of Message Templates when it is filled in.
+        var text = await ResolveSmsTextAsync(type, data, cancellationToken)
+            ?? NotificationTemplates.Render(type, data).ShortText;
+        var sent = await messagingProvider.SendAsync(phone, channel, text, cancellationToken);
 
         if (sent)
             logger.LogInformation("{Type} {Channel} message sent to {To}", type, channel, MaskPhone(phone));
@@ -108,6 +110,28 @@ public sealed partial class NotificationDispatcher(
 
             logger.LogWarning(ex, "The email templates could not be read from the database. The built-in \"{Name}\" template is used.", name);
             return fallback;
+        }
+    }
+
+    /// <summary>
+    /// The SMS text from Message Templates, with the values filled in. Null when the template has no SMS text
+    /// or the database cannot be read, so the built-in wording is used instead.
+    /// </summary>
+    private async Task<string?> ResolveSmsTextAsync(NotificationType type, NotificationData data, CancellationToken cancellationToken)
+    {
+        var name = EmailTemplateNames.For(type);
+        try
+        {
+            var stored = await templates.FindAsync(name, cancellationToken);
+            if (stored is null || string.IsNullOrWhiteSpace(stored.SmsText))
+                return null;
+
+            return EmailTemplateNames.Fill(stored.SmsText, EmailTemplateNames.ValuesFor(data), encode: false).Trim();
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "The SMS text for \"{Name}\" could not be read. The built-in text is used.", name);
+            return null;
         }
     }
 

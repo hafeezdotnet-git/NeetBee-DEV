@@ -31,29 +31,32 @@ public sealed class AdminEmailTemplatesController(
     {
         var template = await templates.GetAsync(id, ct);
         if (template is null) return NotFound();
-        return Json(new { id = template.Id, name = template.Name, subject = template.Subject, html = template.HtmlContent });
+        return Json(new { id = template.Id, name = template.Name, subject = template.Subject, html = template.HtmlContent, sms = template.SmsText });
     }
 
     [HttpPost("Save")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save(int id, string? name, string? subject, string? htmlContent, CancellationToken ct)
+    public async Task<IActionResult> Save(int id, string? name, string? subject, string? htmlContent, string? smsText, CancellationToken ct)
     {
         name = (name ?? string.Empty).Trim();
         subject = (subject ?? string.Empty).Trim();
         htmlContent ??= string.Empty;
+        smsText = (smsText ?? string.Empty).Trim();
 
         if (name.Length is < 1 or > 100) return Fail("Name must be 1 to 100 characters.");
         if (subject.Length is < 1 or > 200) return Fail("Subject must be 1 to 200 characters.");
         if (htmlContent.Trim().Length == 0 || htmlContent.Length > 500_000) return Fail("HTML content is required and must be under 500,000 characters.");
+        if (smsText.Length > 320) return Fail("SMS text must be 320 characters or fewer.");
+        string? sms = smsText.Length == 0 ? null : smsText;
 
         try
         {
             if (id == 0)
             {
-                await templates.InsertAsync(name, subject, htmlContent, Actor, ct);
+                await templates.InsertAsync(name, subject, htmlContent, sms, Actor, ct);
                 TempData["Notice"] = "Template created.";
             }
-            else if (await templates.UpdateAsync(id, name, subject, htmlContent, Actor, ct))
+            else if (await templates.UpdateAsync(id, name, subject, htmlContent, sms, Actor, ct))
             {
                 TempData["Notice"] = "Template saved.";
             }

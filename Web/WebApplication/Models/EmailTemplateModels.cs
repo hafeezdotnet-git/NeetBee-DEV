@@ -10,7 +10,8 @@ public sealed record EmailTemplateRow(
     string CreatedBy,
     DateTime CreatedUtc,
     string? ModifiedBy,
-    DateTime? ModifiedUtc);
+    DateTime? ModifiedUtc,
+    string? SmsText);
 
 /// <summary>A full template, loaded for the View popup.</summary>
-public sealed record EmailTemplateDetail(int Id, string Name, string Subject, string HtmlContent);
+public sealed record EmailTemplateDetail(int Id, string Name, string Subject, string HtmlContent, string? SmsText);

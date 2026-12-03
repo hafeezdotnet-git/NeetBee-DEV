@@ -44,6 +44,7 @@ public static partial class EmailTemplateNames
         Add("Reason", data.Reason);
         Add("LearningStatus", data.LearningStatus);
         Add("Detail", data.Detail);
+        EmailLayout.AddSiteValues(values, data.Name);
         return values;
     }
 
