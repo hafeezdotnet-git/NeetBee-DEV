@@ -31,6 +31,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.HasIndex(u => u.Email).IsUnique();
             e.Property(u => u.MobileNumber).HasMaxLength(20).IsRequired(false);
             e.HasIndex(u => u.MobileNumber);
+            e.Property(u => u.FirstName).HasMaxLength(100).IsRequired(false);
+            e.Property(u => u.LastName).HasMaxLength(100).IsRequired(false);
+            e.Property(u => u.Gender).HasMaxLength(20).IsRequired(false);
+            e.Property(u => u.Address).HasMaxLength(300).IsRequired(false);
+            e.Property(u => u.City).HasMaxLength(100).IsRequired(false);
+            e.Property(u => u.State).HasMaxLength(100).IsRequired(false);
+            e.Property(u => u.Pin).HasMaxLength(10).IsRequired(false);
             e.Property(u => u.MustChangePassword).HasDefaultValue(false);
         });
 

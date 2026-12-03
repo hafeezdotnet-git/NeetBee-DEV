@@ -200,3 +200,38 @@ body.neetbee-theme .nb-stats .nb-stat-deco { opacity: 1; filter: saturate(1.35) 
 body.neetbee-theme .mt-hero-art { justify-self: end; width: 100%; }
 body.neetbee-theme .mt-hero-art svg { width: auto; max-width: 100%; height: 240px; margin-left: auto; margin-right: -12px; }
 @media (max-width: 1000px) { body.neetbee-theme .mt-hero-art svg { margin-right: 0; } }
+
+/* Scale the dashboard sidebar and content to 80% (20% smaller) on tablet and desktop widths. */
+@media (min-width: 761px) {
+    .nb-layout { zoom: 0.8; }
+}
+
+/* Courses and Previous Year pages: the shared page text is hard-coded dark navy, so use light text on the dark theme. */
+body.neetbee-theme.dark .crs-page,
+body.neetbee-theme.dark .pyq-page { color: #e6ecff; }
+body.neetbee-theme.dark .crs-title h2,
+body.neetbee-theme.dark .pyq-title h2 { color: #f5f7ff; }
+body.neetbee-theme.dark .crs-title h2 span,
+body.neetbee-theme.dark .pyq-title h2 span { color: #a78bfa; }
+
+/* Previous Year Papers in dark theme: lighter text for the year labels, arrows and card descriptions so they stand out on the dark cards. */
+body.neetbee-theme.dark .pyq-card > p { color: #9eb5d8; }
+body.neetbee-theme.dark .pyq-blue .pyq-year,
+body.neetbee-theme.dark .pyq-blue .pyq-arrow { color: #93c5fd; }
+body.neetbee-theme.dark .pyq-purple .pyq-year,
+body.neetbee-theme.dark .pyq-purple .pyq-arrow { color: #c4b5fd; }
+body.neetbee-theme.dark .pyq-pink .pyq-year,
+body.neetbee-theme.dark .pyq-pink .pyq-arrow { color: #f9a8d4; }
+body.neetbee-theme.dark .pyq-green .pyq-year,
+body.neetbee-theme.dark .pyq-green .pyq-arrow { color: #86efac; }
+body.neetbee-theme.dark .pyq-orange .pyq-year,
+body.neetbee-theme.dark .pyq-orange .pyq-arrow { color: #fdba74; }
+body.neetbee-theme.dark .pyq-card .pyq-year b { color: #f5f7ff; }
+
+/* Course cards in dark theme: the shared dark card rule turns the card navy, so the card body text needs light colours. */
+body.neetbee-theme.dark .crs-card { background: #10294f; border: 1px solid rgba(116, 169, 235, .28); box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+body.neetbee-theme.dark .crs-card-body h3 { color: #f3f7ff; }
+body.neetbee-theme.dark .crs-card-body p { color: #9eb5d8; }
+body.neetbee-theme.dark .crs-card-body .crs-tag-green { background: #134e3a; color: #86efac; }
+body.neetbee-theme.dark .crs-card-body .crs-tag-blue { background: #1e3a6b; color: #93c5fd; }
+body.neetbee-theme.dark .crs-card-body .crs-tag-purple { background: #3b2a6b; color: #c4b5fd; }

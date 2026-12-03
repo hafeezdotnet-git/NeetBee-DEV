@@ -51,7 +51,8 @@ public sealed record TokenResponse(
     string RefreshToken,
     string TokenType,
     int ExpiresIn,
-    bool MustChangePassword = false);
+    bool MustChangePassword = false,
+    bool ProfileRequired = false);
 
 public sealed record ChangePasswordRequest(
     [Required, StringLength(128, MinimumLength = 1)] string CurrentPassword,
@@ -96,3 +97,6 @@ public sealed record AdminCreateUserRequest(
     [Required, StringLength(254)] string Email,
     [StringLength(20)] string? MobileNumber,
     [Required, StringLength(128, MinimumLength = 8)] string Password);
+
+/// <summary>The details the signed-in user saves. Every field is required.</summary>
+public sealed record ProfileRequest(string? MobileNumber, string? FirstName, string? LastName, string? Gender, string? Address, string? City, string? State, string? Pin);

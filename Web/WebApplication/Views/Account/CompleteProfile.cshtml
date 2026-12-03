@@ -1,0 +1,191 @@
+@model iTutor.Web.Models.CompleteProfileViewModel
+@{
+    ViewData["Title"] = "Update your profile";
+    var states = new[]
+    {
+        "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh",
+        "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+        "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep",
+        "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry",
+        "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"
+    };
+}
+<link rel="stylesheet" href="/css/neetbee-complete-profile.css?v=3" />
+
+<section class="cp-page">
+    <div class="cp-card">
+        <header class="cp-head">
+            <div class="cp-art" aria-hidden="true">
+                <svg viewBox="0 0 300 170">
+                    <path d="M28 150 C 36 118, 60 108, 80 114 C 68 128, 60 140, 56 156 Z" fill="#c4b5fd" opacity="0.7"/>
+                    <path d="M272 150 C 264 118, 240 108, 220 114 C 232 128, 240 140, 244 156 Z" fill="#c4b5fd" opacity="0.7"/>
+                    <path d="M46 150 C 60 110, 96 96, 126 110 C 110 126, 96 142, 90 156 Z" fill="#ddd6fe" opacity="0.85"/>
+                    <path d="M254 150 C 240 110, 204 96, 174 110 C 190 126, 204 142, 210 156 Z" fill="#ddd6fe" opacity="0.85"/>
+                    <circle cx="150" cy="82" r="66" fill="#f1edff" opacity="0.9"/>
+                    <rect x="82" y="36" width="150" height="104" rx="14" fill="#a855f7" transform="rotate(-4 157 88)"/>
+                    <rect x="92" y="46" width="130" height="84" rx="8" fill="#faf8ff" transform="rotate(-4 157 88)"/>
+                    <circle cx="124" cy="84" r="12" fill="#a855f7" transform="rotate(-4 157 88)"/>
+                    <path d="M104 116 c4 -12 36 -12 40 0 z" fill="#a855f7" transform="rotate(-4 157 88)"/>
+                    <rect x="150" y="72" width="54" height="5" rx="2.5" fill="#c4b5fd" transform="rotate(-4 157 88)"/>
+                    <rect x="150" y="84" width="46" height="5" rx="2.5" fill="#c4b5fd" transform="rotate(-4 157 88)"/>
+                    <rect x="150" y="96" width="36" height="5" rx="2.5" fill="#c4b5fd" transform="rotate(-4 157 88)"/>
+                    <circle cx="220" cy="122" r="18" fill="#7c3aed" stroke="#fff" stroke-width="4"/>
+                    <path d="M213 129 l4 -4 l10 -10 l2 2 l-10 10 l-4 1 z" fill="#fff"/>
+                    <path d="M236 42 l8 -8 M246 58 l12 0 M226 28 l-2 -10" stroke="#a855f7" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="cp-head-text">
+                <h1 class="cp-title">Update Your <span>Profile</span></h1>
+                <p class="cp-sub">Keep your details up to date to get a personalized learning experience on NEET BEE.</p>
+            </div>
+        </header>
+
+        @if (ViewData["Error"] is string error)
+        {
+            <div class="cp-alert" role="alert">@error</div>
+        }
+
+        <form asp-action="CompleteProfile" method="post" id="cp-form" novalidate>
+            <section class="cp-section" aria-labelledby="cp-personal">
+                <h2 class="cp-section-head" id="cp-personal">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></svg>
+                    Personal Information
+                </h2>
+                <div class="cp-section-body">
+                    <div class="cp-grid">
+                        <div class="cp-field">
+                            <label class="cp-label" for="FirstName">First Name <span class="cp-req">*</span></label>
+                            <div class="cp-input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></svg>
+                                <input id="FirstName" asp-for="FirstName" placeholder="Enter first name" autocomplete="given-name" maxlength="100" required />
+                            </div>
+                        </div>
+                        <div class="cp-field">
+                            <label class="cp-label" for="LastName">Last Name <span class="cp-req">*</span></label>
+                            <div class="cp-input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></svg>
+                                <input id="LastName" asp-for="LastName" placeholder="Enter last name" autocomplete="family-name" maxlength="100" required />
+                            </div>
+                        </div>
+                        <div class="cp-field cp-full" role="radiogroup" aria-labelledby="cp-gender-label">
+                            <span class="cp-label" id="cp-gender-label">Gender <span class="cp-req">*</span></span>
+                            <div class="cp-radios">
+                                <label class="cp-radio">
+                                    <input type="radio" name="Gender" value="Male" checked="@(Model.Gender == "Male")" required />
+                                    <span class="cp-radio-card"><span class="cp-radio-dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></svg>Male</span>
+                                </label>
+                                <label class="cp-radio">
+                                    <input type="radio" name="Gender" value="Female" checked="@(Model.Gender == "Female")" />
+                                    <span class="cp-radio-card"><span class="cp-radio-dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></svg>Female</span>
+                                </label>
+                                <label class="cp-radio">
+                                    <input type="radio" name="Gender" value="Other" checked="@(Model.Gender == "Other")" />
+                                    <span class="cp-radio-card"><span class="cp-radio-dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></svg>Other</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cp-section" aria-labelledby="cp-address">
+                <h2 class="cp-section-head" id="cp-address">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                    Address Information
+                </h2>
+                <div class="cp-section-body">
+                    <div class="cp-grid">
+                        <div class="cp-field cp-full">
+                            <label class="cp-label" for="Address">Address <span class="cp-req">*</span></label>
+                            <div class="cp-input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+                                <textarea id="Address" asp-for="Address" rows="2" placeholder="Enter your full address" autocomplete="street-address" maxlength="300" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cp-grid-3">
+                        <div class="cp-field">
+                            <label class="cp-label" for="City">City <span class="cp-req">*</span></label>
+                            <div class="cp-input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>
+                                <input id="City" asp-for="City" placeholder="Enter city" autocomplete="address-level2" maxlength="100" required />
+                            </div>
+                        </div>
+                        <div class="cp-field">
+                            <label class="cp-label" for="State">State <span class="cp-req">*</span></label>
+                            <div class="cp-input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+                                <select id="State" asp-for="State" required>
+                                    <option value="">Select state</option>
+                                    @foreach (var state in states)
+                                    {
+                                        <option value="@state">@state</option>
+                                    }
+                                </select>
+                                <svg class="cp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="cp-field">
+                            <label class="cp-label" for="Pin">PIN Code <span class="cp-req">*</span></label>
+                            <div class="cp-input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                                <input id="Pin" asp-for="Pin" inputmode="numeric" placeholder="Enter PIN code" autocomplete="postal-code" maxlength="6" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cp-section" aria-labelledby="cp-mobile">
+                <h2 class="cp-section-head" id="cp-mobile">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+                    Mobile Number
+                </h2>
+                <div class="cp-section-body">
+                    <div class="cp-mobile-row">
+                        <div class="cp-phone">
+                            <span class="cp-code">
+                                <svg class="cp-flag" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="8" fill="#ff9933"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#138808"/><circle cx="18" cy="12" r="3" fill="none" stroke="#000080" stroke-width="1"/></svg>
+                                +91
+                                <svg class="cp-chev-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                            </span>
+                            <span class="cp-divider" aria-hidden="true"></span>
+                            <label class="sr-only" for="MobileNumber">Mobile number</label>
+                            <input id="MobileNumber" asp-for="MobileNumber" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" required />
+                        </div>
+                        <button type="button" class="cp-change" id="cp-change">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                            Change Number
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <p class="cp-hint">Each mobile number can be used by one account only.</p>
+
+            <div class="cp-actions">
+                <button type="submit" class="cp-save">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
+                    Save Changes
+                </button>
+                <button type="reset" class="cp-reset">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+                    Reset
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    (function () {
+        var change = document.getElementById('cp-change');
+        var mobile = document.getElementById('MobileNumber');
+        if (change && mobile) {
+            change.addEventListener('click', function () {
+                mobile.focus();
+                mobile.select();
+            });
+        }
+    })();
+</script>

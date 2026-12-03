@@ -264,3 +264,9 @@ body.neetbee-theme.dark .qb-tag-subject.qb-sub-physics { color: #7fb1ff; }
     .qb-filters .qb-toggle { width: 100%; justify-content: flex-start; }
     .qb-filters .qb-apply { width: 100%; justify-content: center; }
 }
+
+/* Dark theme: the styled dropdown buttons show the selected value, so use the light text colour instead of the navy one. */
+body.neetbee-theme.dark .qb-select .cs-button { color: #f3f7ff; }
+body.neetbee-theme.dark .qb-select .cs-button .cs-label { color: #f3f7ff; }
+body.neetbee-theme.dark .qb-pg-rows .cs-button { color: #f3f7ff; background: #0b1f40; border-color: #2a4a7a; }
+body.neetbee-theme.dark .qb-pg-rows .cs-option { color: #f3f7ff; }

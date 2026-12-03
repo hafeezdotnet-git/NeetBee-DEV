@@ -318,6 +318,29 @@ public sealed class AuthController(IAuthService auth, CaptchaValidator captcha, 
             : Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Password not changed");
     }
 
+    /// <summary>Saves the signed-in user's details. Rejected when a field is invalid or the mobile number belongs to another account.</summary>
+    [HttpPut("me/profile")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateProfile([FromBody] ProfileRequest request, CancellationToken cancellationToken)
+    {
+        var id = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (!int.TryParse(id, out var userId))
+            return Unauthorized();
+
+        var outcome = await auth.UpdateProfileAsync(userId, request, cancellationToken);
+        logger.LogInformation("PUT api/auth/me/profile for UserId {UserId} finished with status {Status}", userId, outcome.Status);
+
+        return outcome.Status switch
+        {
+            AuthStatus.Ok => NoContent(),
+            AuthStatus.Conflict => Problem(detail: outcome.Message, statusCode: StatusCodes.Status409Conflict, title: "Mobile number in use"),
+            _ => Problem(detail: outcome.Message, statusCode: StatusCodes.Status400BadRequest, title: "Profile not saved")
+        };
+    }
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]

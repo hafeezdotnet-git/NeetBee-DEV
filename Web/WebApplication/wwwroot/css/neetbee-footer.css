@@ -260,3 +260,782 @@
 .nb-footer .nb-footer-admin:hover, .nb-footer .nb-footer-admin:focus-visible { color: #24B8F0; border-color: #24B8F0; }
 .nb-footer .nb-footer-admin .nb-admin-ico { display: block; width: 18px; height: 18px; flex: 0 0 auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nb-footer .nb-footer-admin .nb-admin-ico circle[fill] { fill: currentColor; stroke: none; }
+
+/* Mobile: hide the footer link lists (Quick Links, Support & Information, legal links) and the admin icon. */
+@media (max-width: 760px) {
+    .nb-footer nav.nb-footer-col,
+    .nb-footer .nb-footer-legal,
+    .nb-footer .nb-footer-admin { display: none !important; }
+}
+
+/* ---- Footer layout v2: brand with chips, icon link lists with dividers, app card, bottom bar with social icons ---- */
+.nb-footer { padding: 44px 32px 0; background: #071A3D; }
+.nb-footer-main { grid-template-columns: 1.55fr 1fr 1.05fr auto; gap: 0; max-width: 1180px; align-items: start; }
+.nb-footer-main > .nb-footer-col { padding: 4px 0; }
+.nb-footer-main > nav.nb-footer-col { border-left: 1px solid #29446D; padding-left: 44px; margin-left: 0; }
+.nb-footer-main > .nb-footer-brand { padding-right: 44px; }
+.nb-footer-main > .nb-footer-app { padding-left: 44px; }
+.nb-footer-logo { width: 300px; }
+.nb-footer-logo-link { margin-bottom: 12px; }
+.nb-footer-tagline { font-size: 22px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+.nb-footer-desc { font-size: 17px; color: #C9D8F2; margin-bottom: 22px; }
+.nb-footer-chips { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.nb-footer-chips li { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, .07); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+.nb-chip-ico { display: inline-grid; place-items: center; color: #B9A3FF; line-height: 0; }
+.nb-chip-ico svg { width: 18px; height: 18px; }
+.nb-footer h3 { position: relative; font-size: 22px; font-weight: 800; margin-bottom: 22px; padding-bottom: 14px; }
+.nb-footer h3::after { content: ""; position: absolute; left: 0; bottom: 0; width: 52px; height: 4px; border-radius: 4px; background: #7C3AED; }
+.nb-footer ul { gap: 15px; }
+.nb-footer-main nav ul a { display: inline-flex; align-items: center; gap: 16px; font-size: 17px; font-weight: 600; color: #E3ECFF; }
+.nb-footer-main nav ul a svg { width: 23px; height: 23px; flex: 0 0 auto; color: #D6E5FF; }
+.nb-footer-main nav ul a:hover, .nb-footer-main nav ul a:focus-visible { color: #24B8F0; }
+.nb-footer-main nav ul a:hover svg, .nb-footer-main nav ul a:focus-visible svg { color: #24B8F0; }
+.nb-footer-app-card { width: 230px; border-radius: 22px; }
+
+.nb-footer-bottom { display: flex; align-items: center; gap: 24px; max-width: 1180px; margin-top: 34px; padding: 20px 0 24px; border-top: 1px solid #29446D; }
+.nb-footer-copy { font-size: 15px; color: #E3ECFF; margin-right: auto; }
+.nb-footer-legal { gap: 0; }
+.nb-footer-legal a { position: relative; padding: 0 22px; font-size: 16px; font-weight: 600; color: #FFFFFF; }
+.nb-footer-legal a + a::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; transform: translateY(-50%); background: #3E5A85; }
+.nb-footer-legal a:first-child { padding-left: 0; }
+.nb-footer-follow { display: inline-flex; align-items: center; gap: 12px; }
+.nb-follow-label { margin-right: 6px; font-size: 16px; font-weight: 700; color: #FFFFFF; }
+.nb-social { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #FFFFFF; transition: transform .18s ease; }
+.nb-social svg { width: 22px; height: 22px; }
+.nb-social:hover, .nb-social:focus-visible { transform: translateY(-2px); }
+.nb-social-yt { background: #FF0000; }
+.nb-social-ig { background: linear-gradient(135deg, #feda75 0%, #d62976 45%, #962fbf 100%); }
+.nb-social-tg { background: #229ED9; }
+.nb-social-wa { background: #25D366; }
+.nb-footer .nb-footer-admin { margin-left: 8px; }
+
+@media (max-width: 1024px) {
+    .nb-footer-main { grid-template-columns: 1fr 1fr; gap: 28px 0; }
+    .nb-footer-main > .nb-footer-brand { grid-column: 1 / -1; padding-right: 0; }
+    .nb-footer-main > nav.nb-footer-col { border-left: 0; padding-left: 0; }
+    .nb-footer-main > nav.nb-footer-col:nth-of-type(2) { padding-right: 24px; }
+    .nb-footer-main > .nb-footer-app { padding-left: 0; grid-column: 1 / -1; }
+    .nb-footer-bottom { flex-wrap: wrap; }
+    .nb-footer-copy { margin-right: 0; width: 100%; }
+}
+
+/* Phone layout for footer v2 (kept last so it overrides the desktop grid above). */
+@media (max-width: 640px) {
+    .nb-footer { padding: 28px 18px 0; }
+    .nb-footer-main { grid-template-columns: 1fr; gap: 26px; }
+    .nb-footer-main > .nb-footer-brand { padding-right: 0; }
+    .nb-footer-main > nav.nb-footer-col { border-left: 0; padding-left: 0; }
+    .nb-footer-main > .nb-footer-app { display: none; }
+    .nb-footer-logo { width: 216px; }
+    .nb-footer-tagline { font-size: 19px; }
+    .nb-footer-bottom { flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 26px; padding: 16px 0 20px; }
+    .nb-footer-copy { margin-right: 0; }
+}
+
+/* ---- Footer v3: coloured section pills, chip tiles, light bottom band (logo unchanged at its original size) ---- */
+.nb-footer-logo { width: 259px; }
+.nb-footer-main { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1fr) auto; max-width: 1200px; }
+.nb-footer-main > .nb-footer-brand { padding-right: 36px; }
+.nb-footer-main > nav.nb-footer-col { padding-left: 36px; padding-right: 12px; }
+.nb-footer-main > .nb-footer-app { padding-left: 36px; }
+.nb-footer-tagline { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.nb-footer-desc { font-size: 16px; margin-bottom: 20px; }
+.nb-footer-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nb-footer-chips li { flex-direction: column; justify-content: center; gap: 8px; min-height: 96px; padding: 12px 6px; border: 1px solid rgba(167, 139, 250, .55); border-radius: 16px; background: rgba(124, 58, 237, .22); text-align: center; font-size: 14px; line-height: 1.25; font-weight: 700; }
+.nb-chip-ico svg { width: 26px; height: 26px; color: #d8b4fe; }
+.nb-footer-pill { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px; padding: 10px 22px 10px 16px; border-radius: 999px; color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1; }
+.nb-footer-pill::after { display: none; }
+.nb-footer-pill svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.nb-pill-study { background: linear-gradient(90deg, #9333ea 0%, #7c3aed 100%); box-shadow: 0 8px 20px rgba(124, 58, 237, .35); }
+.nb-pill-explore { background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 8px 20px rgba(37, 99, 235, .35); }
+.nb-pill-support { background: linear-gradient(90deg, #0f9d94 0%, #14b8a6 100%); box-shadow: 0 8px 20px rgba(20, 184, 166, .3); }
+.nb-footer ul { gap: 14px; }
+.nb-footer-main nav ul a { font-size: 16px; }
+.nb-footer-main nav ul a svg { width: 22px; height: 22px; }
+.nb-footer-app-card { width: 240px; }
+
+.nb-footer-bottom { margin: 34px -32px 0; padding: 22px 32px; max-width: none; border-top: 0; background: #EFEAFD; color: #1e1b4b; flex-wrap: wrap; }
+.nb-footer-copy { color: #1e1b4b; font-size: 15px; font-weight: 600; }
+.nb-footer-trust { display: inline-flex; align-items: center; gap: 12px; margin: 0; color: #6d28d9; font-size: 16px; font-weight: 800; line-height: 1.25; }
+.nb-footer-trust svg { width: 30px; height: 30px; flex: 0 0 auto; }
+.nb-footer-made { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: #1e1b4b; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.nb-footer-made svg { width: 28px; height: 28px; flex: 0 0 auto; color: #e11d48; }
+.nb-footer-bottom .nb-footer-legal a { color: #1e1b4b; }
+.nb-footer-legal a + a::before { background: #b9b0dd; }
+.nb-follow-label { color: #1e1b4b; font-size: 16px; font-weight: 800; }
+.nb-social { width: 46px; height: 46px; border-radius: 12px; }
+.nb-footer .nb-footer-admin { color: #4c1d95; border-color: rgba(76, 29, 149, .3); background: rgba(255, 255, 255, .6); }
+.nb-footer .nb-footer-admin:hover, .nb-footer .nb-footer-admin:focus-visible { color: #7c3aed; border-color: #7c3aed; }
+.nb-footer-version { color: #5b5b7a; }
+.nb-footer-version .nb-ver-app, .nb-footer-version .nb-ver-value { color: #1e1b4b; }
+
+@media (max-width: 1024px) {
+    .nb-footer-bottom { margin-left: 0; margin-right: 0; }
+}
+@media (max-width: 640px) {
+    .nb-footer-bottom { margin-left: -18px; margin-right: -18px; padding: 18px; gap: 14px; }
+    .nb-footer-chips li { min-height: 84px; font-size: 13px; }
+    .nb-footer-pill { font-size: 17px; }
+}
+
+/* ---- Footer v4: app download card and bottom band matched to the approved design ---- */
+.nb-footer-main > .nb-footer-app { justify-content: flex-start; }
+.nb-app-card { width: 100%; max-width: 330px; padding: 18px 18px 20px; border: 3px solid #c9b6fb; border-radius: 24px; background: linear-gradient(180deg, #ffffff 0%, #f3eeff 100%); box-shadow: 0 14px 30px rgba(10, 6, 40, .35); }
+.nb-app-head { display: flex; align-items: center; gap: 12px; }
+.nb-app-icon { display: inline-grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #a855f7, #6d28d9); color: #fff; }
+.nb-app-icon svg { width: 24px; height: 24px; }
+.nb-app-head h4 { margin: 0; color: #2b14a6; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.nb-app-head p { margin: 3px 0 0; color: #2b2a7a; font-size: 14px; line-height: 1.3; }
+.nb-app-body { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.nb-app-qr { position: relative; flex: 0 0 150px; width: 150px; height: 150px; display: grid; place-items: center; background: #fff; border-radius: 4px; }
+.nb-app-qr::before { content: ""; position: absolute; inset: -8px; pointer-events: none;
+    background:
+        linear-gradient(#7c3aed, #7c3aed) top left / 26px 4px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) top left / 4px 26px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) top right / 26px 4px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) top right / 4px 26px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) bottom left / 26px 4px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) bottom left / 4px 26px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) bottom right / 26px 4px no-repeat,
+        linear-gradient(#7c3aed, #7c3aed) bottom right / 4px 26px no-repeat; }
+.nb-app-qr img { display: block; width: 124px; height: 124px; }
+.nb-app-stores { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-width: 0; }
+.nb-footer .nb-store { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 8px 12px; border: 1px solid #3b3b3b; border-radius: 12px; background: #000; color: #FFFFFF; text-decoration: none; transform: none; }
+.nb-footer .nb-store:hover, .nb-footer .nb-store:focus-visible { color: #FFFFFF; background: #111; transform: none; }
+.nb-store svg { width: 24px; height: 24px; flex: 0 0 auto; }
+.nb-store span { display: flex; flex-direction: column; line-height: 1.05; }
+.nb-store small { font-size: 9px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+.nb-store b { font-size: 17px; font-weight: 700; letter-spacing: .1px; white-space: nowrap; }
+.nb-store-apple svg { width: 22px; height: 22px; }
+.nb-footer .nb-store-apple b { font-size: 19px; }
+
+.nb-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 34px -32px 0; padding: 22px 32px; max-width: none; border-top: 0; background: linear-gradient(90deg, #f7f3ff 0%, #fdfcff 42%, #efe7ff 100%); color: #1e1b4b; }
+.nb-vdiv { flex: 0 0 1px; width: 1px; height: 46px; background: #b9a6f0; }
+.nb-footer-copy { margin: 0; color: #1e1b4b; font-size: 16px; font-weight: 500; white-space: nowrap; }
+.nb-footer-trust { display: inline-flex; align-items: center; gap: 12px; margin: 0; color: #7e22ce; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.nb-footer-trust svg { width: 32px; height: 32px; flex: 0 0 auto; }
+.nb-footer-follow { display: inline-flex; align-items: center; gap: 12px; }
+.nb-follow-label { color: #1e1b4b; font-size: 17px; font-weight: 800; margin-right: 4px; }
+.nb-social { width: 48px; height: 48px; border-radius: 10px; }
+.nb-social svg { width: 26px; height: 26px; }
+.nb-footer-made { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: #1e1b4b; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.nb-footer-made svg { width: 36px; height: 36px; flex: 0 0 auto; color: #e11d48; }
+.nb-footer-version { color: #5b5b7a; }
+.nb-footer .nb-footer-admin { color: #4c1d95; border-color: rgba(76, 29, 149, .3); background: rgba(255, 255, 255, .6); }
+
+@media (max-width: 1280px) {
+    .nb-footer-bottom { flex-wrap: wrap; justify-content: center; }
+    .nb-footer-copy { width: 100%; text-align: center; white-space: normal; }
+    .nb-vdiv { display: none; }
+}
+@media (max-width: 1024px) {
+    .nb-footer-bottom { margin-left: 0; margin-right: 0; }
+    .nb-footer-main > .nb-footer-app { grid-column: 1 / -1; }
+    .nb-app-card { max-width: 360px; }
+}
+@media (max-width: 640px) {
+    .nb-footer-bottom { flex-direction: column; align-items: flex-start; margin-left: -18px; margin-right: -18px; padding: 18px; gap: 16px; }
+    .nb-footer-copy { text-align: left; white-space: normal; }
+    .nb-footer-main > .nb-footer-app { display: none; }
+}
+
+/* ---- Footer v5: chip tiles, app card sizes and store badges matched to the approved screenshots ---- */
+.nb-footer-chips li { min-height: 124px; padding: 16px 8px; gap: 10px; border: 1px solid rgba(150, 130, 255, .45); border-radius: 16px; background: linear-gradient(180deg, #1f2060 0%, #1b1d56 100%); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); color: #FFFFFF; font-size: 16px; font-weight: 800; line-height: 1.2; }
+.nb-chip-ico svg { width: 30px; height: 30px; color: #c9b8ff; }
+
+.nb-app-card { max-width: 420px; padding: 20px 22px 22px; border: 3px solid #d6c8ff; border-radius: 26px; background: linear-gradient(180deg, #ffffff 0%, #f4efff 100%); }
+.nb-app-icon { flex: 0 0 56px; width: 56px; height: 56px; background: radial-gradient(circle at 30% 25%, #b86bff 0%, #7c2ef0 100%); }
+.nb-app-icon svg { width: 26px; height: 26px; }
+.nb-app-head h4 { font-size: 24px; color: #2c0f9e; }
+.nb-app-head p { font-size: 16px; color: #2a2a86; }
+.nb-app-body { gap: 14px; margin-top: 18px; }
+.nb-app-qr { flex: 0 0 176px; width: 176px; height: 176px; }
+.nb-app-qr::before { inset: -10px; background:
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 34px 6px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 6px 34px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 34px 6px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 6px 34px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 34px 6px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 6px 34px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 34px 6px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 6px 34px no-repeat; }
+.nb-app-qr img { width: 168px; height: 168px; }
+.nb-app-stores { flex: 0 0 180px; width: 180px; gap: 14px; }
+.nb-footer .nb-store { width: 100%; box-sizing: border-box; min-height: 66px; padding: 10px 14px; border-radius: 14px; gap: 8px; }
+.nb-store svg { width: 28px; height: 28px; }
+.nb-store-apple svg { width: 26px; height: 26px; }
+.nb-store small { font-size: 10px; }
+.nb-store b { font-size: 18px; }
+.nb-footer .nb-store-apple b { font-size: 19px; }
+.nb-store span { min-width: 0; overflow: hidden; }
+
+/* Final desktop proportions: let the footer use the available width like the reference. */
+.nb-footer {
+    padding: 44px clamp(32px, 4.2vw, 90px) 0;
+    border-top: 0;
+    font-family: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+}
+.nb-footer-main {
+    width: 100%;
+    max-width: 1980px;
+    grid-template-columns: minmax(270px, 1.25fr) repeat(3, minmax(165px, .78fr)) minmax(380px, 1.5fr);
+    align-items: start;
+}
+.nb-footer-main > .nb-footer-brand { padding-right: clamp(24px, 2.2vw, 46px); }
+.nb-footer-main > nav.nb-footer-col { padding-left: clamp(22px, 2vw, 42px); padding-right: 12px; }
+.nb-footer-main > .nb-footer-app { padding-left: clamp(24px, 2vw, 42px); }
+.nb-footer-logo { width: clamp(300px, 17vw, 350px); }
+.nb-footer-tagline { font-size: clamp(21px, 1.2vw, 26px); }
+.nb-footer-desc { font-size: 17px; }
+.nb-footer-main nav ul a { font-size: 18px; }
+.nb-footer ul { gap: 16px; }
+.nb-footer-pill { font-size: 20px; }
+.nb-footer-chips li { min-height: 132px; }
+.nb-footer-chips { gap: 10px; }
+.nb-footer-chips li { min-width: 0; }
+.nb-footer-pill { white-space: nowrap; }
+.nb-app-card { box-sizing: border-box; width: 100%; max-width: 520px; }
+.nb-footer-bottom { width: auto; }
+
+@media (max-width: 1399px) {
+    .nb-footer { padding-left: 32px; padding-right: 32px; }
+    .nb-footer-main { grid-template-columns: minmax(240px, 1.15fr) repeat(3, minmax(145px, .8fr)) minmax(340px, 1.5fr); }
+    .nb-footer-main > nav.nb-footer-col { padding-left: 20px; padding-right: 8px; }
+    .nb-footer-main > .nb-footer-app { padding-left: 20px; }
+    .nb-app-card { padding: 18px; }
+    .nb-app-qr { flex-basis: 150px; width: 150px; height: 150px; }
+    .nb-app-qr img { width: 142px; height: 142px; }
+    .nb-app-stores { flex-basis: 150px; width: 150px; }
+}
+
+@media (max-width: 1179px) {
+    .nb-footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; }
+    .nb-footer-main > .nb-footer-brand { grid-column: 1 / -1; padding-right: 0; }
+    .nb-footer-main > nav.nb-footer-col { border-left: 0; padding: 0; }
+    .nb-footer-main > .nb-footer-app { grid-column: 1 / -1; padding: 0; }
+    .nb-footer-bottom { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; }
+}
+
+@media (max-width: 760px) {
+    .nb-footer-main { grid-template-columns: 1fr; gap: 24px; }
+    .nb-footer-main > .nb-footer-brand,
+    .nb-footer-main > .nb-footer-app { grid-column: auto; }
+    .nb-footer-main > .nb-footer-brand { padding: 0; }
+    .nb-footer-main > .nb-footer-app { display: flex; }
+    .nb-app-card { max-width: 460px; }
+    .nb-footer-bottom { margin-left: -18px; margin-right: -18px; padding: 18px; }
+    .nb-footer-follow { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+    .nb-footer { padding: 28px 18px 0; }
+    .nb-footer-main > .nb-footer-app { display: none; }
+    .nb-footer-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .nb-footer-chips li { min-height: 84px; padding: 10px 4px; font-size: 12px; }
+    .nb-app-body { gap: 12px; }
+    .nb-app-qr { flex-basis: 130px; width: 130px; height: 130px; }
+    .nb-app-qr img { width: 122px; height: 122px; }
+    .nb-app-stores { flex-basis: 0; }
+    .nb-store b { font-size: 14px; }
+    .nb-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Keep the light footer band full-bleed and contain the app badges within their card. */
+.nb-footer-bottom {
+    margin-left: calc(-1 * clamp(32px, 4.2vw, 90px));
+    margin-right: calc(-1 * clamp(32px, 4.2vw, 90px));
+}
+.nb-app-card,
+.nb-app-body,
+.nb-app-stores { min-width: 0; }
+.nb-app-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 14px;
+}
+.nb-app-qr {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    flex: initial;
+}
+.nb-app-qr img { width: calc(100% - 8px); height: auto; aspect-ratio: 1; }
+.nb-app-stores { width: auto; flex: initial; }
+
+@media (max-width: 1399px) {
+    .nb-footer-bottom { margin-left: -32px; margin-right: -32px; }
+}
+@media (max-width: 1179px) {
+    .nb-footer-bottom { margin-left: -32px; margin-right: -32px; }
+}
+@media (max-width: 760px) {
+    .nb-footer-bottom { margin-left: -32px; margin-right: -32px; }
+}
+@media (max-width: 640px) {
+    .nb-footer-bottom { margin-left: -32px; margin-right: -32px; }
+}
+@media (max-width: 480px) {
+    .nb-app-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+}
+
+/* Display the complete app download card at 80% of its previous size. */
+.nb-app-card {
+    width: 115%;
+    max-width: 600px;
+    transform: scale(.95);
+    transform-origin: top left;
+}
+
+/* Match the reference footer's shorter brand block and more balanced app card. */
+.nb-footer { position: relative; padding-top: 32px; }
+.nb-footer::before {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 244, 190, .7) 12%, #fff2b0 50%, rgba(255, 244, 190, .7) 88%, transparent);
+    box-shadow: 0 0 7px 1px rgba(255, 225, 120, .38);
+}
+.nb-footer-logo { width: clamp(280px, 15vw, 320px); }
+.nb-footer-logo-link { margin-bottom: 8px; }
+.nb-footer-chips li {
+    box-sizing: border-box;
+    min-height: 122px;
+    padding: 12px 6px;
+}
+
+/* Footer at 80% size on tablet and desktop widths. The main columns and the bottom bar's items are scaled;
+   the bottom band keeps its full-width background. */
+@media (min-width: 761px) {
+    .nb-footer-main { zoom: 0.8; width: calc(100% / 0.8); max-width: none; margin: 0; }
+    .nb-footer-bottom > * { zoom: 0.8; }
+}
+
+/* Fix for the 80% footer: no fixed width on the columns (it pushed the app card past the right edge). */
+@media (min-width: 761px) {
+    .nb-footer-main { width: auto; max-width: none; margin: 0; }
+}
+
+/* Social icon backgrounds: the generic footer link rule was clearing them, so set them with a more specific selector. */
+.nb-footer .nb-social { color: #FFFFFF; background: none; }
+.nb-footer .nb-social-yt { background: #FF0000; }
+.nb-footer .nb-social-ig { background: linear-gradient(135deg, #feda75 0%, #d62976 45%, #962fbf 100%); }
+.nb-footer .nb-social-tg { background: #229ED9; }
+.nb-footer .nb-social-wa { background: #25D366; }
+
+/* QR code at 40% of its previous size (176px box, 168px code, 34px corner brackets). */
+.nb-app-qr { flex: 0 0 70px; width: 70px; height: 70px; }
+.nb-app-qr img { width: 67px; height: 67px; }
+.nb-app-qr::before { inset: -4px; background:
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 14px 3px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 3px 14px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 14px 3px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 3px 14px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 14px 3px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 3px 14px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 14px 3px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 3px 14px no-repeat; }
+
+/* QR code 50% larger than the 70px size set above: 105px box, 100px code, corner brackets scaled to match. */
+.nb-app-qr { flex: 0 0 105px; width: 105px; height: 105px; }
+.nb-app-qr img { width: 100px; height: 100px; }
+.nb-app-qr::before { inset: -6px; background:
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 21px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 4px 21px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 21px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 4px 21px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 21px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 4px 21px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 21px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 4px 21px no-repeat; }
+
+/* Remove the empty space between the QR code and the store badges: the card now sizes to its content. */
+.nb-app-card { width: fit-content; max-width: 100%; }
+.nb-app-body { justify-content: flex-start; }
+
+/* Store badges: wide enough for "Google Play" and "App Store" on one line, with no clipped text. */
+.nb-app-stores { flex: 0 0 214px; width: 214px; }
+.nb-footer .nb-store { padding: 10px 12px; }
+.nb-store span { overflow: visible; }
+.nb-store small { white-space: nowrap; }
+.nb-store b { font-size: 17px; white-space: nowrap; }
+.nb-footer .nb-store-apple b { font-size: 18px; }
+
+/* Social icons as designed: YouTube is a red play button; Instagram, Telegram and WhatsApp are coloured tiles with white glyphs. */
+.nb-footer .nb-social { width: 48px; height: 48px; border-radius: 12px; color: #FFFFFF; background: none; }
+.nb-footer .nb-social svg { width: 28px; height: 28px; }
+.nb-footer .nb-social-yt { background: none; color: #FF0000; border-radius: 0; }
+.nb-footer .nb-social-yt svg { width: 48px; height: 48px; }
+.nb-footer .nb-social-ig { background: linear-gradient(135deg, #feda75 0%, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5 100%); }
+.nb-footer .nb-social-tg { background: #229ED9; }
+.nb-footer .nb-social-wa { background: #25D366; }
+
+/* Remove the extra space after the QR code: the QR, gap and badges now take only their own widths. */
+.nb-app-card { width: max-content; max-width: 100%; }
+.nb-app-body { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 12px; }
+.nb-app-qr { flex: 0 0 105px; width: 105px; height: 105px; margin: 0; }
+.nb-app-stores { flex: 0 0 auto; width: 214px; }
+.nb-footer .nb-store { width: 214px; }
+
+/* A little space between the QR code and the store badges. */
+.nb-app-body { gap: 20px; }
+
+/* QR code 10% larger (105px to about 115px), and more space before the store badges (20px to 30px). */
+.nb-app-body { gap: 30px; }
+.nb-app-qr { flex: 0 0 116px; width: 116px; height: 116px; }
+.nb-app-qr img { width: 110px; height: 110px; }
+.nb-app-qr::before { inset: -6px; background:
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 23px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top left / 4px 23px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 23px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) top right / 4px 23px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 23px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom left / 4px 23px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 23px 4px no-repeat,
+        linear-gradient(#8a3ffc, #8a3ffc) bottom right / 4px 23px no-repeat; }
+
+/* Social icons: all four are the same 48px rounded tile with a white glyph. */
+.nb-footer .nb-social { width: 48px; height: 48px; border-radius: 12px; }
+.nb-footer .nb-social svg { width: 26px; height: 26px; }
+.nb-footer .nb-social-yt { background: #FF0000; color: #FFFFFF; }
+.nb-footer .nb-social-yt svg { width: 26px; height: 26px; }
+.nb-footer .nb-social-ig svg { width: 26px; height: 26px; }
+
+/* Terms & Conditions link in the bottom band, after the copyright text. */
+.nb-footer .nb-footer-terms { color: #1e1b4b; font-size: 16px; font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.nb-footer .nb-footer-terms:hover, .nb-footer .nb-footer-terms:focus-visible { color: #7e22ce; }
+
+/* Terms and Conditions popup: styled headings, readable body text and a highlighted introduction. */
+.nb-terms .nb-terms-dialog { background: linear-gradient(180deg, #0f2456 0%, #0a1a40 100%); border: 1px solid rgba(150, 130, 255, .4); border-radius: 20px; }
+.nb-terms .nb-terms-head { padding: 20px 26px; border-bottom: 1px solid rgba(150, 130, 255, .3); }
+.nb-terms .nb-terms-head h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; }
+.nb-terms .nb-terms-head h2::before { content: ""; width: 5px; height: 26px; border-radius: 4px; background: linear-gradient(180deg, #a855f7, #7c3aed); }
+.nb-terms .nb-terms-close { width: 38px; height: 38px; border-color: rgba(150, 130, 255, .5); }
+.nb-terms .nb-terms-body { padding: 24px 30px 28px; color: #d6e0f5; font-size: 15px; line-height: 1.75; }
+.nb-terms .nb-terms-body > p:first-of-type { margin: 0 0 6px; padding: 14px 18px; border-radius: 14px; background: rgba(124, 58, 237, .16); border: 1px solid rgba(167, 139, 250, .35); color: #ffffff; }
+.nb-terms .nb-terms-body h3 { display: flex; align-items: center; gap: 10px; margin: 26px 0 8px; padding-left: 12px; border-left: 3px solid #a855f7; color: #e9d5ff; font-size: 17px; font-weight: 800; letter-spacing: .2px; }
+.nb-terms .nb-terms-body h3:first-child { margin-top: 0; }
+.nb-terms .nb-terms-body p { margin: 0 0 4px; padding-left: 15px; }
+.nb-terms .nb-terms-body h3 + p { border-left: 1px solid rgba(150, 130, 255, .25); margin-left: 1px; }
+.nb-terms .nb-terms-body { scrollbar-width: thin; scrollbar-color: #7c3aed #0a1a40; }
+@media (max-width: 640px) {
+    .nb-terms .nb-terms-body { padding: 18px 18px 22px; font-size: 14.5px; }
+    .nb-terms .nb-terms-head { padding: 16px 18px; }
+    .nb-terms .nb-terms-head h2 { font-size: 18px; }
+    .nb-terms .nb-terms-body h3 { font-size: 16px; }
+}
+
+/* Footer bottom strip matched to the reference: legal links, decorated trust mark, version and admin. */
+.nb-footer-bottom {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.45fr) minmax(290px, 1.5fr) minmax(200px, 1.1fr) minmax(250px, 1.45fr) 64px;
+    align-items: center;
+    gap: clamp(12px, 1.2vw, 26px);
+    box-sizing: border-box;
+    min-height: clamp(112px, 6.1vw, 132px);
+    margin: 34px calc(-1 * clamp(32px, 4.2vw, 90px)) 0;
+    padding: 12px clamp(28px, 2.5vw, 56px);
+    overflow: hidden;
+    border: 1px solid rgba(180, 177, 255, .34);
+    border-radius: 20px;
+    background: linear-gradient(108deg, #112476 0%, #211576 42%, #7617ad 100%);
+    color: #fff;
+    box-shadow: 0 18px 38px rgba(43, 29, 126, .22);
+}
+.nb-footer-bottom::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 42%;
+    background: linear-gradient(105deg, rgba(92, 76, 247, .95), rgba(139, 31, 205, .92));
+    clip-path: polygon(0 37%, 8% 25%, 17% 71%, 25% 70%, 34% 40%, 42% 38%, 51% 78%, 60% 83%, 69% 75%, 77% 80%, 85% 25%, 91% 12%, 100% 39%, 100% 100%, 0 100%);
+}
+.nb-footer-bottom::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 244, 190, .7) 12%, #fff2b0 50%, rgba(255, 244, 190, .7) 88%, transparent);
+    box-shadow: 0 0 7px 1px rgba(255, 225, 120, .38);
+}
+.nb-footer-bottom > * { position: relative; z-index: 1; zoom: 1; min-width: 0; }
+.nb-footer-copy,
+.nb-footer-legal-links,
+.nb-footer-trust,
+.nb-footer-made,
+.nb-footer-version { border-right: 1px solid rgba(223, 224, 255, .72); padding-right: clamp(12px, 1.2vw, 26px); }
+.nb-footer-copy { margin: 0; color: #fff; font-size: clamp(14px, .9vw, 19px); font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.nb-footer .nb-footer-legal-links { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 1.5vw, 30px); }
+.nb-footer-legal-links a { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-size: clamp(13px, .8vw, 17px); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.nb-footer-legal-links a svg { width: 28px; height: 28px; flex: 0 0 auto; }
+.nb-footer-legal-links a:hover, .nb-footer-legal-links a:focus-visible { color: #e9ddff; }
+.nb-footer-trust { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; padding-bottom: 6px; color: #fff; font-size: clamp(16px, 1.02vw, 22px); font-weight: 900; line-height: 1.2; text-align: left; white-space: nowrap; }
+.nb-footer-trust::after { content: ""; position: absolute; width: 106px; height: 14px; bottom: -7px; left: 50%; transform: translateX(-50%) rotate(-3deg); border-bottom: 5px solid #ffd21b; border-radius: 50%; }
+.nb-footer-trust .nb-trust-laurel { width: 30px; height: 64px; flex: 0 0 30px; color: #ffd21b; }
+.nb-footer-trust .nb-trust-laurel-right { transform: scaleX(-1); }
+.nb-trust-seal { display: grid; place-items: center; width: 70px; height: 70px; flex: 0 0 70px; border: 1px solid rgba(220, 206, 255, .45); border-radius: 50%; background: radial-gradient(circle at 35% 25%, #9c62fa, #6122cf 72%); box-shadow: 0 5px 20px rgba(26, 10, 95, .35); }
+.nb-footer-trust .nb-trust-seal svg { width: 48px; height: 48px; }
+.nb-trust-copy { display: inline-block; }
+.nb-footer-made { display: inline-flex; align-items: center; justify-content: center; gap: 12px; margin: 0; color: #fff; font-size: clamp(15px, .95vw, 20px); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.nb-footer-made svg { width: 52px; height: 52px; flex: 0 0 auto; color: #ff2786; }
+.nb-footer-version { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; color: #fff; font-size: clamp(13px, .82vw, 17px); white-space: nowrap; }
+.nb-footer-version .nb-ver-app, .nb-footer-version .nb-ver-value { color: #fff; }
+.nb-footer-version .nb-ver-sep { color: rgba(255,255,255,.78); }
+.nb-footer-version .nb-ver-env { color: #16e0f1; border: 2px solid currentColor; border-radius: 999px; padding: 2px 12px; font-size: 15px; font-weight: 900; }
+.nb-footer .nb-footer-admin { width: 64px; height: 68px; margin: 0; border: 2px solid rgba(226, 194, 255, .58); border-radius: 18px; background: rgba(255,255,255,.04); color: #fff; }
+.nb-footer .nb-footer-admin .nb-admin-ico { width: 32px; height: 32px; }
+
+/* Give the legal links their own full-width group so they never collide with copyright text. */
+@media (min-width: 1200px) {
+    .nb-footer-bottom {
+        grid-template-columns: minmax(250px, 1.05fr) minmax(370px, 1.6fr) minmax(330px, 1.45fr) minmax(220px, 1fr) minmax(290px, 1.3fr) 64px;
+        gap: clamp(8px, .7vw, 16px);
+        padding-left: clamp(28px, 2.2vw, 48px);
+        padding-right: clamp(28px, 2.2vw, 48px);
+    }
+}
+.nb-footer .nb-footer-legal-links a,
+.nb-footer .nb-footer-legal-links a:visited { color: #fff; }
+.nb-footer-trust .nb-trust-seal { width: 64px; height: 64px; flex-basis: 64px; }
+.nb-footer-trust .nb-trust-seal svg { width: 44px; height: 44px; }
+
+/* Terms dialog recreation: sidebar navigation, pale content cards and consent footer. */
+.nb-terms { padding: 4vh 4vw; backdrop-filter: blur(6px); }
+.nb-terms-backdrop { background: rgba(8, 15, 39, .66); }
+.nb-terms-dialog {
+    width: min(92vw, 1500px);
+    height: min(84vh, 920px);
+    display: grid;
+    grid-template-columns: minmax(210px, 22%) minmax(0, 1fr);
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 20px;
+    background: #f8f8ff;
+    color: #10194d;
+    box-shadow: 0 30px 90px rgba(3, 9, 31, .48);
+}
+.nb-terms-sidebar { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 18px 14px 68px; border-radius: 19px 0 0 19px; background: linear-gradient(165deg, #17205e 0%, #29226e 58%, #47217f 100%); color: #f7f4ff; }
+.nb-terms-sidebar::after { content: ""; position: absolute; inset: auto 0 0; height: 80px; background: linear-gradient(110deg,rgba(91,69,222,.9),rgba(139,44,207,.8)); clip-path: polygon(0 42%, 22% 25%, 48% 72%, 75% 34%, 100% 58%, 100% 100%, 0 100%); pointer-events: none; }
+.nb-terms-brand { display: grid; place-items: center; min-height: 82px; margin: 0 6px 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(214,205,255,.3); }
+.nb-terms-brand img { display: block; width: min(175px, 100%); height: auto; }
+.nb-terms-sidebar nav { display: grid; gap: 4px; overflow-y: auto; }
+.nb-terms-sidebar nav a { display: flex; align-items: center; gap: 11px; min-height: 39px; padding: 7px 10px; border-radius: 11px; color: #f1eaff; font-size: 13px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.nb-terms-sidebar nav a:hover, .nb-terms-sidebar nav a.active { background: linear-gradient(100deg, #8d36e9, #6330ca); color: #fff; }
+.nb-terms-nav-ico { display: inline-grid; place-items: center; width: 24px; flex: 0 0 24px; font-size: 23px; line-height: 1; }
+.nb-terms-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: hidden; border-radius: 0 19px 19px 0; background: linear-gradient(135deg, #fff 0%, #f8f7ff 56%, #f3efff 100%); }
+.nb-terms .nb-terms-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 104px; padding: 18px 72px 18px 30px; border-bottom: 1px solid #e1ddf1; background: linear-gradient(105deg, #fff 0%, #f2f0ff 70%, #eae2ff 100%); }
+.nb-terms .nb-terms-head h2 { margin: 0 0 4px; color: #131e68; font-size: clamp(23px, 2vw, 31px); font-weight: 900; line-height: 1.15; }
+.nb-terms .nb-terms-head h2::before { content: ""; display: inline-block; width: 5px; height: 48px; margin: 0 16px 0 0; border-radius: 5px; background: linear-gradient(#a949ff,#6d20ec); vertical-align: middle; }
+.nb-terms-heading p { margin: 0; color: #29304e; font-size: 14px; line-height: 1.4; }
+.nb-terms .nb-terms-close { position: absolute; top: 14px; right: 15px; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.82); color: #51478a; font-size: 26px; box-shadow: 0 3px 12px rgba(50,35,110,.14); cursor: pointer; }
+.nb-terms-hero-art { width: 190px; height: 104px; flex: 0 0 190px; margin-right: 10px; }
+.nb-terms .nb-terms-body { display: grid; align-content: start; gap: 9px; min-height: 0; overflow: auto; padding: 15px 28px 18px 20px; color: #151b3d; font-size: 14px; line-height: 1.4; scrollbar-width: thin; scrollbar-color: #7e2cf0 #e7e4f2; }
+.nb-term-card { display: grid; grid-template-columns: 52px minmax(0,1fr); align-items: center; gap: 13px; min-height: 76px; padding: 10px 13px; border: 1px solid #e3e2ee; border-radius: 13px; background: linear-gradient(110deg,#fff,#faf9ff); box-shadow: 0 2px 4px rgba(18, 28, 72, .07); scroll-margin-top: 12px; }
+.nb-term-card:target { border-color: #bc8aff; background: linear-gradient(110deg,#f6edff,#fff); }
+.nb-term-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #eee4ff; color: #7022e7; font-size: 29px; font-weight: 700; line-height: 1; }
+.nb-term-blue .nb-term-icon { background: #e0edff; color: #0875ed; }
+.nb-term-green .nb-term-icon { background: #e0f7e9; color: #16a34a; }
+.nb-term-orange .nb-term-icon { background: #fff0df; color: #f28a00; }
+.nb-term-card h3 { margin: 0 0 3px; color: #111b52; font-size: 16px; font-weight: 900; line-height: 1.2; }
+.nb-term-card p { margin: 0; color: #242944; font-size: 13.5px; line-height: 1.38; }
+.nb-terms-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; padding: 10px 20px; border-top: 1px solid #e1d9f4; background: linear-gradient(100deg,#f6f0ff,#fff 62%,#f2eaff); }
+.nb-terms-consent { display: flex; align-items: center; gap: 9px; color: #171a39; font-size: 13.5px; line-height: 1.35; cursor: pointer; }
+.nb-terms-consent input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.nb-terms-checkmark { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 5px; background: #7024ed; color: #fff; font-size: 16px; font-weight: 900; }
+.nb-terms-consent input:not(:checked) + .nb-terms-checkmark { border: 2px solid #8a48ee; background: #fff; color: transparent; }
+.nb-terms-consent a { color: #7024ed; font-weight: 800; text-decoration: underline; }
+.nb-terms-buttons { display: flex; align-items: center; gap: 12px; }
+.nb-terms-buttons button { min-width: 98px; height: 40px; padding: 0 18px; border-radius: 14px; font: inherit; font-weight: 800; cursor: pointer; }
+.nb-terms-cancel { border: 1px solid #782ef0; background: transparent; color: #6521d7; }
+.nb-terms-accept { border: 1px solid #6b20dc; background: linear-gradient(100deg,#982deb,#6616d4); color: #fff; box-shadow: 0 5px 12px rgba(91, 30, 196, .24); }
+.nb-terms-accept span { margin-right: 8px; font-size: 18px; }
+.nb-terms-accept:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (max-width: 1199px) {
+    .nb-footer-bottom { grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.35fr) minmax(0,1fr); }
+    .nb-footer-made { border-right: 1px solid rgba(223,224,255,.72); }
+    .nb-footer-version { border-right: 0; }
+}
+@media (max-width: 760px) {
+    .nb-footer-bottom { grid-template-columns: repeat(2,minmax(0,1fr)); min-height: 0; padding: 22px; border-radius: 16px; }
+    .nb-footer-bottom .nb-footer-trust,
+    .nb-footer-bottom .nb-footer-made { display: none !important; }
+    .nb-footer-copy, .nb-footer-legal-links, .nb-footer-trust, .nb-footer-made, .nb-footer-version { justify-content: flex-start; border-right: 0; padding-right: 0; }
+    .nb-footer-copy { white-space: normal; }
+    .nb-footer .nb-footer-legal-links { justify-content: flex-start; flex-wrap: wrap; }
+    .nb-footer-trust { justify-content: flex-start; white-space: normal; }
+    .nb-footer-trust .nb-trust-laurel { display: none; }
+    .nb-footer-trust .nb-trust-seal { width: 48px; height: 48px; flex-basis: 48px; }
+    .nb-footer-trust .nb-trust-seal svg { width: 32px; height: 32px; }
+    .nb-footer .nb-footer-admin { display: none !important; }
+    .nb-terms { padding: 3vh 3vw; }
+    .nb-terms-dialog { width: 94vw; height: 90vh; grid-template-columns: 1fr; }
+    .nb-terms-sidebar { padding: 8px 10px; border-radius: 19px 19px 0 0; }
+    .nb-terms-brand { display: none; }
+    .nb-terms-sidebar nav { display: flex; gap: 5px; overflow-x: auto; }
+    .nb-terms-sidebar nav a { flex: 0 0 auto; min-height: 34px; font-size: 11px; }
+    .nb-terms-nav-ico { display: none; }
+    .nb-terms-panel { border-radius: 0 0 19px 19px; }
+    .nb-terms .nb-terms-head { min-height: 88px; padding: 14px 54px 14px 18px; }
+    .nb-terms-hero-art { display: none; }
+    .nb-terms .nb-terms-body { padding: 12px; }
+    .nb-term-card { grid-template-columns: 42px minmax(0,1fr); gap: 10px; padding: 9px; }
+    .nb-term-icon { width: 40px; height: 40px; }
+    .nb-terms-actions { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 480px) {
+    .nb-footer-bottom { grid-template-columns: 1fr; }
+    .nb-footer .nb-footer-made { justify-content: flex-start; }
+    .nb-terms-buttons { width: 100%; justify-content: flex-end; }
+    .nb-terms-consent { align-items: flex-start; }
+    .nb-term-card h3 { font-size: 14px; }
+    .nb-term-card p { font-size: 12.5px; }
+}
+
+/* Raise contrast for the terms section headings and explanatory text. */
+.nb-terms .nb-terms-body .nb-term-card h3 {
+    margin: 0 0 3px;
+    padding: 0;
+    border: 0;
+    color: #11183f;
+}
+.nb-terms .nb-terms-body .nb-term-card p { color: #171b2f; }
+
+/* Phone footer: brand centred, feature tiles in a row, and the bottom band stacked with horizontal dividers. */
+@media (max-width: 760px) {
+    .nb-footer { padding: 28px 18px 0; }
+    .nb-footer-main { display: block; }
+    .nb-footer-main > .nb-footer-brand { padding: 0; text-align: center; }
+    .nb-footer-logo-link { display: block; margin: 0 auto 12px; }
+    .nb-footer-logo { width: 200px; margin: 0 auto; }
+    .nb-footer-tagline { font-size: 18px; margin-bottom: 6px; }
+    .nb-footer-desc { font-size: 14px; margin: 0 0 20px; }
+    .nb-footer-chips { display: none; }
+    .nb-footer-chips li { min-height: 92px; padding: 12px 6px; font-size: 13px; }
+    .nb-chip-ico svg { width: 24px; height: 24px; }
+
+    .nb-footer-bottom { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; margin: 26px -18px 0; padding: 22px 18px 24px; }
+    .nb-footer-bottom .nb-vdiv { display: block; width: 60%; height: 1px; flex: none; background: #b9a6f0; }
+    .nb-footer-copy { font-size: 14px; white-space: normal; text-align: center; }
+    .nb-footer-terms { font-size: 15px; }
+    .nb-footer-trust { font-size: 15px; justify-content: center; }
+    .nb-footer-trust svg { width: 26px; height: 26px; }
+    .nb-footer-made { font-size: 14px; justify-content: center; }
+    .nb-footer-made svg { width: 28px; height: 28px; }
+    .nb-footer-version { font-size: 12px; justify-content: center; }
+    .nb-footer-admin { display: none !important; }
+}
+
+/* Compact tablet widths keep the footer navigation visible and the app card contained. */
+@media (min-width: 481px) and (max-width: 760px) {
+    .nb-footer-main { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px 14px; }
+    .nb-footer-main > .nb-footer-brand { grid-column: 1 / -1; }
+    .nb-footer-main > nav.nb-footer-col { display: block !important; border: 0; padding: 0 5px; }
+    .nb-footer-main nav ul a { align-items: flex-start; gap: 7px; font-size: 13px; }
+    .nb-footer-main nav ul a svg { width: 18px; height: 18px; }
+    .nb-footer-pill { gap: 6px; padding: 8px 10px; font-size: 14px; }
+    .nb-footer-main > .nb-footer-app { display: flex; grid-column: 1 / -1; justify-content: center; padding: 0; }
+    .nb-app-card { width: max-content; max-width: 100%; transform: none; }
+}
+@media (max-width: 480px) {
+    .nb-footer-main > nav.nb-footer-col { display: none !important; }
+    .nb-footer-main > .nb-footer-app { display: none !important; }
+}
+
+/* Small-screen terms dialog: dedicate the full panel to readable terms and consent actions. */
+@media (max-width: 760px) {
+    .nb-terms { padding: 2vh 2vw; }
+    .nb-terms-dialog {
+        display: block;
+        width: 96vw;
+        height: 92vh;
+        height: 92dvh;
+        max-height: 920px;
+        overflow: hidden;
+        border-radius: 18px;
+    }
+    .nb-terms-sidebar { display: none; }
+    .nb-terms-panel { display: grid; grid-template-rows: auto minmax(0,1fr) auto; width: 100%; height: 100%; border-radius: 18px; }
+    .nb-terms .nb-terms-head { min-height: 84px; padding: 13px 52px 13px 16px; }
+    .nb-terms .nb-terms-head h2 { font-size: 20px; }
+    .nb-terms-heading p { font-size: 12.5px; }
+    .nb-terms-hero-art { display: none; }
+    .nb-terms .nb-terms-body { min-height: 0; gap: 8px; padding: 10px; overscroll-behavior: contain; }
+    .nb-term-card { min-height: 0; grid-template-columns: 38px minmax(0,1fr); gap: 9px; padding: 9px; }
+    .nb-term-icon { width: 36px; height: 36px; border-radius: 9px; font-size: 22px; }
+    .nb-term-card h3 { font-size: 14px; }
+    .nb-term-card p { font-size: 12px; }
+    .nb-terms-actions { min-height: 0; align-items: stretch; flex-direction: column; gap: 10px; padding: 10px 12px 12px; }
+    .nb-terms-consent { font-size: 12px; }
+    .nb-terms-buttons { justify-content: flex-end; gap: 9px; }
+    .nb-terms-buttons button { min-width: 90px; height: 38px; }
+}
+@media (max-width: 380px) {
+    .nb-terms .nb-terms-head h2 { font-size: 18px; }
+    .nb-terms .nb-terms-head h2::before { height: 36px; margin-right: 9px; }
+    .nb-term-card h3 { font-size: 13px; }
+    .nb-term-card p { font-size: 11.5px; }
+    .nb-terms-consent { font-size: 11px; }
+}
+
+/* Let mobile term cards grow to fit their copy instead of compressing into equal grid rows. */
+@media (max-width: 760px) {
+    .nb-terms .nb-terms-body {
+        display: flex;
+        flex-direction: column;
+        align-content: initial;
+        overflow-y: auto;
+    }
+    .nb-terms .nb-term-card {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 76px;
+        height: auto;
+        flex: 0 0 auto;
+        align-items: flex-start;
+    }
+    .nb-terms .nb-term-card > div { min-width: 0; }
+    .nb-terms .nb-terms-actions,
+    .nb-terms .nb-terms-buttons { box-sizing: border-box; max-width: 100%; }
+    .nb-terms .nb-terms-buttons { width: 100%; }
+}
+
+/* Final mobile terms sizing: cards expand to their text and the list scrolls independently. */
+@media (max-width: 760px) {
+    .nb-terms .nb-terms-body { display: flex; flex-direction: column; overflow-y: auto; align-content: initial; }
+    .nb-terms .nb-term-card { box-sizing: border-box; width: 100%; min-height: 76px; height: auto; flex: 0 0 auto; align-items: flex-start; }
+    .nb-terms .nb-term-card > div { min-width: 0; }
+    .nb-terms .nb-terms-actions, .nb-terms .nb-terms-buttons { box-sizing: border-box; max-width: 100%; }
+    .nb-terms .nb-terms-buttons { width: 100%; }
+}
+
+/* Keep the mobile consent area balanced, readable and inset from the dialog edge. */
+@media (max-width: 760px) {
+    .nb-footer .nb-footer-chips { display: none !important; }
+    .nb-terms .nb-terms-actions {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px 14px;
+    }
+    .nb-terms .nb-terms-consent { align-items: flex-start; font-size: 12.5px; line-height: 1.4; }
+    .nb-terms .nb-terms-buttons {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,120px));
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+    }
+    .nb-terms .nb-terms-buttons button { box-sizing: border-box; width: 100%; min-width: 0; padding: 0 10px; }
+}

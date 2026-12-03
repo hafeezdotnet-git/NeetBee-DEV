@@ -930,7 +930,67 @@ public sealed class AuthService(
                 .SetProperty(r => r.RevokedByIp, ipAddress), cancellationToken);
     }
 
-    /// <summary>The signed-in user changes their own password. Old sessions end and a new token pair is returned.</summary>
+    /// <summary>
+    /// Saves the signed-in user's details. Every field is required. A mobile number another account already uses is rejected.
+    /// </summary>
+    public async Task<AuthOutcome> UpdateProfileAsync(int userId, ProfileRequest request, CancellationToken cancellationToken)
+    {
+        var mobile = ProfileDigits(request.MobileNumber);
+        var pin = ProfileDigits(request.Pin);
+        var firstName = ProfileText(request.FirstName);
+        var lastName = ProfileText(request.LastName);
+        var gender = ProfileText(request.Gender);
+        var address = ProfileText(request.Address);
+        var city = ProfileText(request.City);
+        var state = ProfileText(request.State);
+
+        if (mobile.Length != 10) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter a valid 10-digit mobile number.");
+        if (firstName.Length is < 1 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your first name.");
+        if (lastName.Length is < 1 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your last name.");
+        if (gender is not ("Male" or "Female" or "Other")) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Select your gender.");
+        if (address.Length is < 5 or > 300) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your address (5 to 300 characters).");
+        if (city.Length is < 2 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your city.");
+        if (state.Length is < 2 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your state.");
+        if (pin.Length != 6) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter a valid 6-digit PIN code.");
+
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null || !user.IsActive)
+            return new AuthOutcome(AuthStatus.Invalid, Message: "Account not found.");
+
+        if (await db.Users.AnyAsync(u => u.MobileNumber == mobile && u.Id != userId, cancellationToken))
+        {
+            logger.LogWarning("Profile update rejected for UserId {UserId}: the mobile number belongs to another account", userId);
+            return new AuthOutcome(AuthStatus.Conflict, Message: "This mobile number is already registered to another account.");
+        }
+
+        user.MobileNumber = mobile;
+        user.FirstName = firstName;
+        user.LastName = lastName;
+        user.Gender = gender;
+        user.Address = address;
+        user.City = city;
+        user.State = state;
+        user.Pin = pin;
+        await db.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Profile saved for UserId {UserId}", userId);
+        return new AuthOutcome(AuthStatus.Ok);
+    }
+
+    private static string ProfileDigits(string? value) => new string((value ?? string.Empty).Where(char.IsDigit).ToArray());
+
+    private static string ProfileText(string? value) => (value ?? string.Empty).Trim();
+
+    /// <summary>True when any detail the app needs is still missing, so the user must complete the profile first.</summary>
+    private static bool IsProfileIncomplete(User user) =>
+        string.IsNullOrWhiteSpace(user.MobileNumber)
+        || string.IsNullOrWhiteSpace(user.FirstName)
+        || string.IsNullOrWhiteSpace(user.LastName)
+        || string.IsNullOrWhiteSpace(user.Gender)
+        || string.IsNullOrWhiteSpace(user.Address)
+        || string.IsNullOrWhiteSpace(user.City)
+        || string.IsNullOrWhiteSpace(user.State)
+        || string.IsNullOrWhiteSpace(user.Pin);
+
     public async Task<AuthOutcome> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
@@ -1000,7 +1060,7 @@ public sealed class AuthService(
     private TokenResponse BuildTokenResponse(User user, string refreshToken)
     {
         logger.LogDebug("Issuing access and refresh tokens for user {UserId}", user.Id);
-        return new(tokens.CreateAccessToken(user), refreshToken, "Bearer", _jwt.AccessTokenExpiryMinutes * 60, user.MustChangePassword);
+        return new(tokens.CreateAccessToken(user), refreshToken, "Bearer", _jwt.AccessTokenExpiryMinutes * 60, user.MustChangePassword, IsProfileIncomplete(user));
     }
 
     private static AuthOutcome InvalidCredentials() =>

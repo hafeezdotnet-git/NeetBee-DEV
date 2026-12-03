@@ -21,6 +21,22 @@ public sealed class User
     /// <summary>Digits only, e.g. 9876543210. Optional. Used by admin search.</summary>
     public string? MobileNumber { get; set; }
 
+    public string? FirstName { get; set; }
+
+    public string? LastName { get; set; }
+
+    /// <summary>Male, Female or Other.</summary>
+    public string? Gender { get; set; }
+
+    public string? Address { get; set; }
+
+    public string? City { get; set; }
+
+    public string? State { get; set; }
+
+    /// <summary>Six-digit PIN code.</summary>
+    public string? Pin { get; set; }
+
     /// <summary>When true, the user must choose a new password before using the app.</summary>
     public bool MustChangePassword { get; set; }
 

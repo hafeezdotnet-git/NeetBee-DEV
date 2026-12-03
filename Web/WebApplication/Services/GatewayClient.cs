@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace iTutor.Web.Services;
 
-public sealed record TokenResponse(string AccessToken, string RefreshToken, string TokenType, int ExpiresIn, bool MustChangePassword = false);
+public sealed record TokenResponse(string AccessToken, string RefreshToken, string TokenType, int ExpiresIn, bool MustChangePassword = false, bool ProfileRequired = false);
 
 /// <summary>A user found by the admin search.</summary>
 public sealed record AdminUserMatch(int Id, string UserName, string Email, string? MobileNumber, bool IsActive, bool MustChangePassword);
@@ -20,6 +20,9 @@ public sealed record GatewayResult<T>(bool Ok, T? Value, string? Error);
 
 /// <summary>Whether a user name or email address is already registered.</summary>
 public sealed record AvailabilityResult(bool UserNameTaken, bool EmailTaken);
+
+/// <summary>The details a member saves on the complete-profile page.</summary>
+public sealed record ProfileInput(string MobileNumber, string FirstName, string LastName, string Gender, string Address, string City, string State, string Pin);
 
 /// <summary>Calls the API Gateway (and through it, the authentication service) from the server.</summary>
 public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
@@ -57,6 +60,24 @@ public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
             return result is null ? new(false, default, Unexpected) : new(true, result, null);
         }
         catch (HttpRequestException) { return new(false, default, Unreachable); }
+    }
+
+    /// <summary>Saves the signed-in user's details. The authentication service checks every field and the mobile number.</summary>
+    public async Task<GatewayResult<bool>> UpdateProfileAsync(string accessToken, ProfileInput input, CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Put, "api/auth/me/profile")
+            {
+                Content = JsonContent.Create(input, options: JsonOptions)
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            using var response = await http.SendAsync(request, ct);
+            return response.IsSuccessStatusCode
+                ? new GatewayResult<bool>(true, true, null)
+                : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
+        }
+        catch (HttpRequestException) { return new(false, false, Unreachable); }
     }
 
     public async Task<GatewayResult<TokenResponse>> LoginAsync(string username, string password, string captchaId, string captchaAnswer, CancellationToken ct)

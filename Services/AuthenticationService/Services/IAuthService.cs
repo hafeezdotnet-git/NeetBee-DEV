@@ -8,6 +8,7 @@ public interface IAuthService
     Task<AvailabilityResult> CheckAvailabilityAsync(string? userName, string? email, CancellationToken cancellationToken);
 
     Task<AuthOutcome> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken cancellationToken);
+    Task<AuthOutcome> UpdateProfileAsync(int userId, ProfileRequest request, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string query, CancellationToken cancellationToken);
 

@@ -40,7 +40,11 @@ var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
 var googleEnabled = !string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret);
 
-builder.Services.AddControllersWithViews(options => options.Filters.Add<iTutor.Web.Filters.ForcePasswordChangeFilter>());
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<iTutor.Web.Filters.ForcePasswordChangeFilter>();
+    options.Filters.Add<iTutor.Web.Filters.ForceProfileFilter>();
+});
 
 // Lets the gateway handler below read the current request's correlation ID.
 builder.Services.AddHttpContextAccessor();

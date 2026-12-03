@@ -551,6 +551,56 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         return RedirectToAction("Index", "Dashboard");
     }
 
+    /// <summary>Asks a signed-in user to complete the details the app needs before using it.</summary>
+    [HttpGet]
+    [Authorize]
+    public IActionResult CompleteProfile()
+    {
+        ViewData["Title"] = "Update your profile";
+        return View(new CompleteProfileViewModel());
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CompleteProfile(CompleteProfileViewModel model, CancellationToken ct)
+    {
+        ViewData["Title"] = "Update your profile";
+        var accessToken = await HttpContext.GetTokenAsync("access_token");
+        if (string.IsNullOrEmpty(accessToken))
+        {
+            ViewData["Error"] = "Your session has expired. Please sign in again.";
+            return View(model);
+        }
+
+        var input = new ProfileInput(
+            model.MobileNumber, model.FirstName, model.LastName, model.Gender,
+            model.Address, model.City, model.State, model.Pin);
+        var saved = await gateway.UpdateProfileAsync(accessToken, input, ct);
+        if (!saved.Ok)
+        {
+            ViewData["Error"] = saved.Error ?? "Your details were not saved. Please try again.";
+            return View(model);
+        }
+
+        // Refresh the session so the profile requirement is removed from the cookie.
+        var refreshToken = await HttpContext.GetTokenAsync("refresh_token");
+        var refreshed = string.IsNullOrEmpty(refreshToken) ? null : await gateway.RefreshAsync(refreshToken, ct);
+        if (refreshed is null || !refreshed.Ok || refreshed.Value is null)
+        {
+            TempData["Toast"] = "Your details were saved. Please sign in again.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var userName = User.Identity?.Name ?? string.Empty;
+        await SignInAsync(new CurrentUser(userId, userName), refreshed.Value);
+        logger.LogInformation("Profile completed by user {UserName}", userName);
+
+        TempData["Toast"] = "Your details have been saved.";
+        return RedirectToAction("Index", "Dashboard");
+    }
+
     /// <summary>Shown after an admin reset. The user picks a new password before using the app.</summary>
     [HttpGet]
     [Authorize]
@@ -603,6 +653,8 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         };
         if (tokens.MustChangePassword)
             claims.Add(new Claim(iTutor.Web.Filters.ForcePasswordChangeFilter.ClaimType, "true"));
+        if (tokens.ProfileRequired)
+            claims.Add(new Claim(iTutor.Web.Filters.ForceProfileFilter.ClaimType, "true"));
 
         var identity = new ClaimsIdentity(
             claims,

@@ -10,15 +10,17 @@
     <partial name="_Head" />
     <link rel="stylesheet" href="/css/neetbee-dashboard.css?v=3">
     <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=28">
-    <link rel="stylesheet" href="/css/neetbee-dashboard-redesign.css?v=18">
+    <link rel="stylesheet" href="/css/neetbee-dashboard-redesign.css?v=22">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     <link rel="stylesheet" href="/css/neetbee-ad-bar.css?v=3">
     <link rel="stylesheet" href="/css/neetbee-interstitial.css?v=2">
     <link id="nb-light-css" rel="stylesheet" href="/css/neetbee-dashboard-light.css?v=6" disabled>
     <link rel="stylesheet" href="/css/neetbee-ai-assistant.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-nav-progress.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="dashboard-body neetbee-theme">
+    <div class="nb-progress" id="nb-progress" aria-hidden="true"><div class="nb-progress-bar"></div></div>
     @* Apply a hidden sidebar before the first paint, so it does not flash open and then close. *@
     <script>try { if (localStorage.getItem("neetbee-sidebar") === "collapsed") document.body.classList.add("nb-sidebar-collapsed"); } catch (e) { }</script>
     <a class="skip-link" href="#dashboard-content">Skip to main content</a>
@@ -73,6 +75,7 @@
     <script src="/js/sidebar-toggle.js?v=3"></script>
     <script src="/js/go-premium.js?v=2"></script>
     <script src="/js/ai-assistant.js?v=1"></script>
+    <script src="/js/nav-progress.js?v=1"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

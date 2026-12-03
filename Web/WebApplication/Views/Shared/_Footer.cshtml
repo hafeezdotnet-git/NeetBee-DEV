@@ -3,50 +3,88 @@
     <div class="nb-footer-main">
         <div class="nb-footer-col nb-footer-brand">
             <a href="/" class="nb-footer-logo-link"><img class="nb-footer-logo" src="/img/neetbee-logo.png" alt="NEET BEE" width="259" height="132"></a>
-            <p class="nb-footer-tagline">Learn smarter. Practise better. Crack NEET.</p>
+            <p class="nb-footer-tagline">Learn smarter, practice better, crack NEET.</p>
             <p class="nb-footer-desc">Your trusted companion for NEET preparation.</p>
+            <ul class="nb-footer-chips">
+                <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span>Expert<br>Content</span></li>
+                <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span>Practice<br>&amp; MCQs</span></li>
+                <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg></span><span>Track<br>Progress</span></li>
+            </ul>
         </div>
 
-        <nav class="nb-footer-col" aria-labelledby="nb-footer-quick">
-            <h3 id="nb-footer-quick">Quick Links</h3>
+        <nav class="nb-footer-col" aria-labelledby="nb-footer-study">
+            <h3 id="nb-footer-study" class="nb-footer-pill nb-pill-study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Study</h3>
             <ul>
-                <li><a href="/">Home</a></li>
-                <li><a asp-controller="Study" asp-action="Courses">Courses</a></li>
-                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="biology">Biology</a></li>
-                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="chemistry">Chemistry</a></li>
-                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="physics">Physics</a></li>
-                <li><a asp-controller="Study" asp-action="PreviousYearPapers">Previous Year Papers</a></li>
-                <li><a asp-controller="Study" asp-action="McqPractice">MCQ Practice</a></li>
-                <li><a asp-controller="Study" asp-action="MockTests">Mock Tests</a></li>
-                <li><a asp-controller="Study" asp-action="Pricing">Plans &amp; Pricing</a></li>
+                <li><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a></li>
+                <li><a asp-controller="Study" asp-action="Courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Courses</a></li>
+                <li><a asp-controller="Study" asp-action="PreviousYearPapers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Previous Year Papers</a></li>
+                <li><a asp-controller="Study" asp-action="McqPractice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>MCQ Practice</a></li>
+                <li><a asp-controller="Study" asp-action="MockTests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>Mock Tests</a></li>
+            </ul>
+        </nav>
+
+        <nav class="nb-footer-col" aria-labelledby="nb-footer-explore">
+            <h3 id="nb-footer-explore" class="nb-footer-pill nb-pill-explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Explore</h3>
+            <ul>
+                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="biology"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16z"/><path d="M3 21l8-8"/></svg>Biology</a></li>
+                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="chemistry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Chemistry</a></li>
+                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="physics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/></svg>Physics</a></li>
+                <li><a asp-controller="Study" asp-action="Pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Plans &amp; Pricing</a></li>
             </ul>
         </nav>
 
         <nav class="nb-footer-col" aria-labelledby="nb-footer-support">
-            <h3 id="nb-footer-support">Support &amp; Information</h3>
+            <h3 id="nb-footer-support" class="nb-footer-pill nb-pill-support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>Support</h3>
             <ul>
-                <li><a href="/about.html">About Us</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport">Contact Us</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport">Help &amp; Support</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="faqs">FAQs</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy">Privacy Policy</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms>Terms &amp; Conditions</a></li>
+                <li><a href="/about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About Us</a></li>
+                <li><a asp-controller="Study" asp-action="HelpSupport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Contact Us</a></li>
+                <li><a asp-controller="Study" asp-action="HelpSupport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></svg>Help &amp; Support</a></li>
+                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="faqs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>FAQs</a></li>
+                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Privacy Policy</a></li>
+                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6"/></svg>Terms &amp; Conditions</a></li>
             </ul>
         </nav>
 
         <div class="nb-footer-col nb-footer-app">
-            <img class="nb-footer-app-card" src="/img/app-download-card.png" alt="Download the app: scan the QR code or get it on Google Play or the App Store" width="201" height="295">
+            <div class="nb-app-card">
+                <div class="nb-app-head">
+                    <span class="nb-app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+                    <div>
+                        <h4>Get the NEETBee App</h4>
+                        <p>Study anytime, anywhere!</p>
+                    </div>
+                </div>
+                <div class="nb-app-body">
+                    <div class="nb-app-qr"><img src="/img/app-qr-code.png" alt="QR code to download the NEET BEE app" width="124" height="124"></div>
+                    <div class="nb-app-stores">
+                        <a class="nb-store" href="#" aria-label="Get it on Google Play">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.4 13.4 12 3.6 21.6c-.3-.2-.5-.6-.5-1.1V3.5c0-.5.2-.9.5-1.1z" fill="#00d7fe"/><path d="M16.8 8.6 13.4 12l3.4 3.4 3.9-2.2c.9-.5.9-1.9 0-2.4z" fill="#ffce00"/><path d="M3.6 2.4c.3-.2.7-.2 1.1 0l12.1 6.2-3.4 3.4z" fill="#00f076"/><path d="M3.6 21.6l9.8-9.6 3.4 3.4-12.1 6.2c-.4.2-.8.2-1.1 0z" fill="#ff3a44"/></svg>
+                            <span><small>GET IT ON</small><b>Google Play</b></span>
+                        </a>
+                        <a class="nb-store nb-store-apple" href="#" aria-label="Download on the App Store">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2.1-3.6-1.1-1.6-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14.1 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>
+                            <span><small>Download on the</small><b>App Store</b></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="nb-footer-bottom">
         <p class="nb-footer-copy">© @DateTime.UtcNow.Year NEET BEE. All rights reserved.</p>
-        @* Deployed version, filled from /version.json by js/app-version.js. Stays hidden if that file is missing. *@
-        <p class="nb-footer-version" id="appVersion" hidden></p>
-        <nav class="nb-footer-legal" aria-label="Legal">
-            <a asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms>Terms &amp; Conditions</a>
-            <a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy">Privacy Policy</a>
+        <nav class="nb-footer-legal-links" aria-label="Legal links">
+            <a class="nb-footer-terms" asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Terms &amp; Conditions</span></a>
+            <a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy Policy</span></a>
         </nav>
+        <p class="nb-footer-trust">
+            <svg class="nb-trust-laurel" viewBox="0 0 40 80" fill="none" aria-hidden="true"><path d="M34 74C19 58 11 39 9 7" stroke="currentColor" stroke-width="2.5"/><path d="M22 61c-8 0-14-4-17-11 8-1 14 3 17 11Zm-7-13C7 47 3 42 2 35c7 1 12 5 13 13Zm-4-14C4 32 1 26 2 19c7 3 10 8 9 15Zm-1-14C5 18 4 12 7 6c5 4 7 9 3 14Z" fill="currentColor"/></svg>
+            <span class="nb-trust-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="nb-trust-copy">Verified &amp; Trusted<br>by NEET Aspirants</span>
+            <svg class="nb-trust-laurel nb-trust-laurel-right" viewBox="0 0 40 80" fill="none" aria-hidden="true"><path d="M34 74C19 58 11 39 9 7" stroke="currentColor" stroke-width="2.5"/><path d="M22 61c-8 0-14-4-17-11 8-1 14 3 17 11Zm-7-13C7 47 3 42 2 35c7 1 12 5 13 13Zm-4-14C4 32 1 26 2 19c7 3 10 8 9 15Zm-1-14C5 18 4 12 7 6c5 4 7 9 3 14Z" fill="currentColor"/></svg>
+        </p>
+        <p class="nb-footer-made"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.5 8.4 3.6 5 7 5c2.1 0 3.5 1.2 5 3 1.5-1.8 2.9-3 5-3 3.4 0 5.5 3.4 4.3 6.3-1.8 4.8-9.3 9.2-9.3 9.2z"/><path d="M2 12h4l1.5-2.5 2.5 5 2-3.5 1.5 1h6.5" stroke="#7c3aed"/></svg><span>Made for<br>NEET Aspirants</span></p>
+        <p class="nb-footer-version" id="appVersion" hidden></p>
         <a class="nb-footer-admin" asp-controller="AdminAccount" asp-action="Login" target="_blank" rel="noopener" aria-label="Admin login" title="Admin login"><svg class="nb-admin-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 21c.6-4 3.2-6 6.5-6 1.6 0 3 .4 4 1.2"/><circle cx="18" cy="16.5" r="2.6"/><circle cx="18" cy="16.5" r=".9" fill="currentColor"/></svg></a>
     </div>
 </footer>
@@ -56,27 +94,59 @@
 <div class="nb-terms" id="nb-terms" hidden role="dialog" aria-modal="true" aria-labelledby="nb-terms-title">
     <div class="nb-terms-backdrop" data-nb-terms-close></div>
     <div class="nb-terms-dialog">
-        <div class="nb-terms-head">
-            <h2 id="nb-terms-title">NEET Bee - Terms and conditions</h2>
-            <button type="button" class="nb-terms-close" data-nb-terms-close aria-label="Close">&times;</button>
-        </div>
-        <div class="nb-terms-body">
-            <h3>1. Acceptance of terms</h3>
-            <p>By accessing or using NEET Bee, you agree to be bound by these terms and conditions. If you do not agree, please do not use the platform.</p>
-            <h3>2. Account responsibility</h3>
-            <p>You are responsible for keeping your login details confidential and for all activity that happens under your account. Please notify us promptly of any unauthorised use.</p>
-            <h3>3. Use of content</h3>
-            <p>Study material, questions, mock tests and notes provided on NEET Bee are for your personal, non-commercial learning. Copying, redistributing or reselling content without permission is not allowed.</p>
-            <h3>4. Subscriptions and payments</h3>
-            <p>Paid plans give access to premium features for the period selected at purchase. Fees, renewal dates and refund conditions will be shown before you confirm any payment.</p>
-            <h3>5. Acceptable conduct</h3>
-            <p>You agree not to misuse the platform, attempt to disrupt its services, or share content that is abusive, misleading or harmful to other learners.</p>
-            <h3>6. Accuracy of information</h3>
-            <p>We work to keep study material accurate and up to date, but we do not guarantee that every item is error-free or suited to every exam pattern. Please verify important details against official sources.</p>
-            <h3>7. Limitation of liability</h3>
-            <p>NEET Bee is provided on an as-is basis. To the extent permitted by law, we are not liable for indirect or consequential losses arising from the use of the platform.</p>
-            <h3>8. Changes to these terms</h3>
-            <p>We may update these terms from time to time. Continued use of the platform after changes are posted means you accept the revised terms.</p>
+        <aside class="nb-terms-sidebar">
+            <a href="/" class="nb-terms-brand" aria-label="NEET BEE home"><img src="/img/neetbee-logo.png" alt="NEET BEE" width="259" height="132"></a>
+            <nav aria-label="Terms sections">
+                <a class="active" href="#terms-accept" data-terms-section><span class="nb-terms-nav-ico">▤</span>1. Acceptance of Terms</a>
+                <a href="#terms-account" data-terms-section><span class="nb-terms-nav-ico">♙</span>2. Account Responsibility</a>
+                <a href="#terms-content" data-terms-section><span class="nb-terms-nav-ico">▱</span>3. Use of Content</a>
+                <a href="#terms-payments" data-terms-section><span class="nb-terms-nav-ico">▣</span>4. Subscriptions &amp; Payments</a>
+                <a href="#terms-refunds" data-terms-section><span class="nb-terms-nav-ico">⟳</span>5. Refund Policy</a>
+                <a href="#terms-prohibited" data-terms-section><span class="nb-terms-nav-ico">⊘</span>6. Prohibited Activities</a>
+                <a href="#terms-privacy" data-terms-section><span class="nb-terms-nav-ico">♢</span>7. Privacy</a>
+                <a href="#terms-changes" data-terms-section><span class="nb-terms-nav-ico">⟳</span>8. Changes to Terms</a>
+                <a href="#terms-contact" data-terms-section><span class="nb-terms-nav-ico">✉</span>9. Contact Us</a>
+            </nav>
+        </aside>
+        <section class="nb-terms-panel">
+            <header class="nb-terms-head">
+                <div class="nb-terms-heading">
+                    <h2 id="nb-terms-title">Terms and Conditions</h2>
+                    <p>Please read the following terms and conditions carefully before using NEET Bee.</p>
+                </div>
+                <svg class="nb-terms-hero-art" viewBox="0 0 220 120" aria-hidden="true">
+                    <path d="M21 103h74M30 93h72M39 83h66" stroke="#6541d9" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M33 83c-15-8-18-22-12-36 12 6 17 19 12 36Zm15-7c-2-17 7-29 21-33 2 15-6 28-21 33Zm-21-8C12 57 9 44 16 32c11 8 15 21 11 36Zm25-13c2-17 14-26 29-26 0 15-12 26-29 26Z" fill="#74d28c"/>
+                    <rect x="91" y="17" width="76" height="92" rx="10" fill="#b58cff"/>
+                    <rect x="99" y="25" width="60" height="80" rx="7" fill="#fff"/>
+                    <path d="M111 45h35M111 62h35M111 79h27" stroke="#d9d7ee" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="114" y="10" width="31" height="16" rx="6" fill="#7628e8"/>
+                    <path d="m108 43 4 4 7-8m-11 24 4 4 7-8m-11 24 4 4 7-8" fill="none" stroke="#32c56a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="m170 61 24 9v20c0 15-11 24-24 31-13-7-24-16-24-31V70z" fill="#7139ea"/>
+                    <path d="m159 89 8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M184 78c12-9 18-22 15-36-13 5-20 17-15 36Zm-1-8c10 0 19-7 22-18-11-2-20 5-22 18Z" fill="#6ac987"/>
+                </svg>
+                <button type="button" class="nb-terms-close" data-nb-terms-close aria-label="Close">&times;</button>
+            </header>
+            <div class="nb-terms-body" id="nbTermsBody" tabindex="0">
+                <article class="nb-term-card nb-term-purple" id="terms-accept"><span class="nb-term-icon">▤</span><div><h3>1. Acceptance of Terms</h3><p>By accessing or using NEET Bee, you agree to be bound by these terms and conditions. If you do not agree, please do not use the platform.</p></div></article>
+                <article class="nb-term-card nb-term-blue" id="terms-account"><span class="nb-term-icon">♙</span><div><h3>2. Account Responsibility</h3><p>You are responsible for keeping your login details confidential and for all activity that happens under your account. Please notify us promptly of any unauthorised use.</p></div></article>
+                <article class="nb-term-card nb-term-green" id="terms-content"><span class="nb-term-icon">▱</span><div><h3>3. Use of Content</h3><p>Study material, questions, mock tests and notes provided on NEET Bee are for your personal, non-commercial learning. Copying, redistributing or reselling content without permission is not allowed.</p></div></article>
+                <article class="nb-term-card nb-term-orange" id="terms-payments"><span class="nb-term-icon">▣</span><div><h3>4. Subscriptions and Payments</h3><p>Paid plans give access to premium features for the period selected at purchase. Fees, renewal dates and refund conditions will be shown before you confirm any payment.</p></div></article>
+                <article class="nb-term-card nb-term-purple" id="terms-refunds"><span class="nb-term-icon">⟳</span><div><h3>5. Refund Policy</h3><p>Refund eligibility and applicable conditions are shown with the selected plan before purchase. Please review them before confirming payment.</p></div></article>
+                <article class="nb-term-card nb-term-blue" id="terms-prohibited"><span class="nb-term-icon">⊘</span><div><h3>6. Prohibited Activities</h3><p>You agree not to misuse the platform, attempt to disrupt its services, or share content that is abusive, misleading or harmful to other learners.</p></div></article>
+                <article class="nb-term-card nb-term-green" id="terms-privacy"><span class="nb-term-icon">♢</span><div><h3>7. Privacy</h3><p>Keep your account credentials private and secure. Please review the NEET Bee Privacy Policy for information about privacy and personal data.</p></div></article>
+                <article class="nb-term-card nb-term-orange" id="terms-changes"><span class="nb-term-icon">⟳</span><div><h3>8. Changes to Terms</h3><p>We may update these terms from time to time. Continued use of the platform after changes are posted means you accept the revised terms.</p></div></article>
+                <article class="nb-term-card nb-term-purple" id="terms-contact"><span class="nb-term-icon">✉</span><div><h3>9. Contact Us</h3><p>If you have questions about these terms, please contact the NEET Bee support team through Help &amp; Support.</p></div></article>
+                <article class="nb-term-card nb-term-blue"><span class="nb-term-icon">i</span><div><h3>Additional Information</h3><p>We work to keep study material accurate and up to date, but do not guarantee every item is error-free or suited to every exam pattern. NEET Bee is provided on an as-is basis. To the extent permitted by law, we are not liable for indirect or consequential losses arising from platform use. Please verify important details against official sources.</p></div></article>
+            </div>
+            <footer class="nb-terms-actions">
+                <label class="nb-terms-consent"><input type="checkbox" id="nbTermsConsent" checked><span class="nb-terms-checkmark" aria-hidden="true">✓</span><span>I have read and agree to the <a href="#terms-accept" data-terms-section>Terms and Conditions.</a></span></label>
+                <div class="nb-terms-buttons">
+                    <button type="button" class="nb-terms-cancel" data-nb-terms-close>Cancel</button>
+                    <button type="button" class="nb-terms-accept" data-nb-terms-accept><span>✓</span> Accept</button>
+                </div>
+            </footer>
         </div>
     </div>
 </div>
@@ -86,12 +156,25 @@
         var modal = document.getElementById('nb-terms');
         if (!modal) return;
         var lastFocus = null;
+        var termsBody = modal.querySelector('#nbTermsBody');
+        var sectionLinks = modal.querySelectorAll('[data-terms-section]');
+        var consent = modal.querySelector('#nbTermsConsent');
+        var acceptButton = modal.querySelector('[data-nb-terms-accept]');
+
+        function updateAcceptState() {
+            if (acceptButton && consent) acceptButton.disabled = !consent.checked;
+        }
 
         function openTerms(e) {
             if (e) e.preventDefault();
             lastFocus = document.activeElement;
             modal.hidden = false;
             document.body.classList.add('nb-terms-open');
+            if (termsBody) termsBody.scrollTop = 0;
+            sectionLinks.forEach(function (link, index) {
+                if (link.closest('.nb-terms-sidebar nav')) link.classList.toggle('active', index === 0);
+            });
+            updateAcceptState();
             var closeBtn = modal.querySelector('.nb-terms-close');
             if (closeBtn) closeBtn.focus();
         }
@@ -107,6 +190,21 @@
         });
         modal.querySelectorAll('[data-nb-terms-close]').forEach(function (el) {
             el.addEventListener('click', closeTerms);
+        });
+        sectionLinks.forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                var target = modal.querySelector(link.getAttribute('href'));
+                if (!target || !termsBody) return;
+                e.preventDefault();
+                termsBody.scrollTo({ top: target.offsetTop - termsBody.offsetTop, behavior: 'smooth' });
+                modal.querySelectorAll('.nb-terms-sidebar nav a').forEach(function (navLink) {
+                    navLink.classList.toggle('active', navLink === link);
+                });
+            });
+        });
+        if (consent) consent.addEventListener('change', updateAcceptState);
+        if (acceptButton) acceptButton.addEventListener('click', function () {
+            if (consent && consent.checked) closeTerms();
         });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !modal.hidden) closeTerms();
