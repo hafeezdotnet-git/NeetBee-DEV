@@ -11,7 +11,7 @@
 <head>
     <partial name="_Head" />
     <link rel="stylesheet" href="/css/neetbee-admin.css?v=9">
-    <link rel="stylesheet" href="/css/neetbee-admin-shell.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-admin-shell.css?v=10">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -72,6 +72,13 @@ else
 
         <div class="as-body">
             <aside class="as-side">
+                <div class="as-side-head">
+                    <span class="as-side-title">Admin Panel</span>
+                    <button type="button" class="as-side-toggle" id="as-side-toggle" aria-expanded="true" aria-label="Hide menu" title="Hide menu">
+                        <svg class="as-ico-hide" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                        <svg class="as-ico-show" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
                 <nav class="as-nav" aria-label="Admin navigation">
                     <a class="@Cls("dashboard")" asp-controller="Admin" asp-action="Dashboard">
                         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
@@ -79,8 +86,9 @@ else
                     </a>
                     @if (Can("messages") || Can("email"))
                     {
-                        <p class="as-group-title">Helpdesk</p>
-                    }
+                        <section class="as-group">
+                            <p class="as-group-title">Helpdesk</p>
+                            <div class="as-group-items">
                     @if (Can("messages"))
                     {
 <a class="@Cls("messages")" asp-controller="AdminMessages" asp-action="Index">
@@ -103,10 +111,14 @@ else
                         <span>WhatsApp</span>
                     </a>
                     }
+                            </div>
+                        </section>
+                    }
                     @if (isFull || Can("reset"))
                     {
-                        <p class="as-group-title">User Management</p>
-                    }
+                        <section class="as-group">
+                            <p class="as-group-title">User Management</p>
+                            <div class="as-group-items">
                     @if (isFull)
                     {
 <a class="@Cls("subusers")" asp-controller="AdminSubUsers" asp-action="Index">
@@ -135,10 +147,14 @@ else
                         <span>Reset Password</span>
                     </a>
                     }
+                            </div>
+                        </section>
+                    }
                     @if (isFull)
                     {
-                        <p class="as-group-title">Settings</p>
-                    }
+                        <section class="as-group">
+                            <p class="as-group-title">Settings</p>
+                            <div class="as-group-items">
                     @if (isFull)
                     {
 <a class="@Cls("templates")" asp-controller="Admin" asp-action="MessageTemplates">
@@ -161,10 +177,14 @@ else
                         <span>Settings</span>
                     </a>
                     }
+                            </div>
+                        </section>
+                    }
                     @if (isFull)
                     {
-                        <p class="as-group-title">Reports</p>
-                    }
+                        <section class="as-group">
+                            <p class="as-group-title">Reports</p>
+                            <div class="as-group-items">
                     @if (isFull)
                     {
 <a class="@Cls("reports")" asp-controller="Admin" asp-action="Reports">
@@ -172,16 +192,23 @@ else
                         <span>Reports &amp; Analytics</span>
                     </a>
                     }
+                            </div>
+                        </section>
+                    }
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <p class="as-group-title">Account</p>
-                    }
+                        <section class="as-group">
+                            <p class="as-group-title">Account</p>
+                            <div class="as-group-items">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
 <a class="@Cls("password")" asp-controller="AdminAccount" asp-action="ChangePassword">
                         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
                         <span>Change Password</span>
                     </a>
+                    }
+                            </div>
+                        </section>
                     }
                 </nav>
                 <div class="as-side-art" aria-hidden="true">
@@ -198,6 +225,27 @@ else
 }
 @await RenderSectionAsync("Scripts", required: false)
 <script src="/js/admin-shell.js?v=1"></script>
+<script>
+(function () {
+    var body = document.querySelector('.as-body');
+    var btn = document.getElementById('as-side-toggle');
+    if (!body || !btn) return;
+    function apply(collapsed) {
+        body.classList.toggle('is-side-collapsed', collapsed);
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', collapsed ? 'Show menu' : 'Hide menu');
+        btn.title = collapsed ? 'Show menu' : 'Hide menu';
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('adminSideCollapsed'); } catch (e) { }
+    apply(saved === '1');
+    btn.addEventListener('click', function () {
+        var next = !body.classList.contains('is-side-collapsed');
+        apply(next);
+        try { localStorage.setItem('adminSideCollapsed', next ? '1' : '0'); } catch (e) { }
+    });
+})();
+</script>
 <script src="/js/confirm-dialog.js?v=1"></script>
 </body>
 </html>

@@ -242,3 +242,16 @@
 .wai-banner-logo svg { color: #22c55e; --wa-phone: #ffffff; }
 .wai-banner-logo svg path[fill="currentColor"] { fill: #22c55e; }
 .wai-banner-logo svg { width: 84px; height: 84px; }
+
+/* Banner height and text sized to match the other admin pages */
+.wai-banner { min-height: 110px; padding: 22px 28px; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 220px); }
+.wai-banner h1 { font-size: 30px; }
+.wai-banner p { font-size: 14px; }
+.wai-banner-logo svg { width: 64px; height: 64px; }
+
+/* Shorter banner with a smaller right-side illustration */
+.wai-banner { min-height: 0; padding: 16px 26px; grid-template-columns: auto minmax(0, 1fr) minmax(110px, 150px); }
+.wai-banner h1 { font-size: 26px; margin-bottom: 4px; }
+.wai-banner p { font-size: 13px; }
+.wai-banner-logo svg { width: 56px; height: 56px; }
+.wai-banner-art { width: 150px; }
