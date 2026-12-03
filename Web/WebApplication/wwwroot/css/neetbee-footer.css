@@ -1039,3 +1039,13 @@
     }
     .nb-terms .nb-terms-buttons button { box-sizing: border-box; width: 100%; min-width: 0; padding: 0 10px; }
 }
+
+/* Admin login icon in the public header: shown on the sign-in page only, web view only (hidden on phones). */
+.admin-login-link { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px; border: 1px solid #8398bb; border-radius: 50%; background: transparent; color: #fff; text-decoration: none; transition: transform .18s ease, border-color .18s ease; }
+.admin-login-link svg { display: block; width: 20px; height: 20px; }
+.admin-login-link:hover, .admin-login-link:focus-visible { transform: scale(1.06); border-color: #d4e5ff; outline: none; }
+body.neetbee-theme:not(.dark) .admin-login-link { color: #1d3560; border-color: #9fb3d1; }
+@media (max-width: 760px) { .admin-login-link { display: none !important; } }
+
+/* Hide the install (download) icon in the header on phones. */
+@media (max-width: 760px) { .install-app-button { display: none !important; } }
