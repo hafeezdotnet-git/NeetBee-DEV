@@ -103,7 +103,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=19">
+    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=21">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
@@ -205,6 +205,15 @@
                             </select>
                         </span>
                     </label>
+                    <div class="vqa-field vqa-qa-field">
+                        <span>Speak only</span>
+                        <span class="vqa-qa-row">
+                            <button type="button" class="vqa-qa-switch" id="vqa-qa-only" role="switch" aria-checked="false" aria-label="Speak only question and answer">
+                                <span></span>
+                            </button>
+                            <small>Question and answer. No options or other text.</small>
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -495,6 +504,6 @@
 
 @section Scripts {
     <script src="/js/saved-questions.js?v=1"></script>
-    <script src="/js/voice-qa.js?v=14"></script>
+    <script src="/js/voice-qa.js?v=16"></script>
     <script src="/js/styled-select.js?v=2"></script>
 }

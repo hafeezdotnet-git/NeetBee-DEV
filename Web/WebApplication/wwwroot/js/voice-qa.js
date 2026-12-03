@@ -79,6 +79,15 @@
         return [q, ...options, answer];
     }
 
+    // Text to speak for a segment. In "qa" mode the answer must not say option letters (A, B, C...).
+    function speechText(seg) {
+        let text = seg.dataset.say || "";
+        if (els.mode && els.mode.value === "qa") {
+            text = text.replace(/\boption\s+[A-Ea-e]\b[,.:;]?\s*/g, "");
+        }
+        return text;
+    }
+
     // How many times each question (as set by the "Read" option) is read before moving on.
     function repeatCount() {
         const n = Number(els.repeat ? els.repeat.value : 1);
@@ -175,12 +184,12 @@
     async function speakAzure(seg, id) {
         const voice = els.voice.value;
         const rate = els.rate.value;
-        const url = await fetchAudio(seg.dataset.say, voice, rate);
+        const url = await fetchAudio(speechText(seg), voice, rate);
         if (id !== session) return;
 
         // Fetch the next piece while this one plays, so there is no gap.
         const nextSeg = queue[index + 1];
-        if (nextSeg) fetchAudio(nextSeg.dataset.say, voice, rate).catch(() => { });
+        if (nextSeg) fetchAudio(speechText(nextSeg), voice, rate).catch(() => { });
 
         await new Promise((resolve, reject) => {
             audio = sharedAudio;
@@ -260,7 +269,7 @@
         return new Promise((resolve, reject) => {
             if (!synth) { reject(new Error("Speech is not supported in this browser")); return; }
             const voice = pickBrowserVoice();
-            const pieces = chunkText(seg.dataset.say);
+            const pieces = chunkText(speechText(seg));
             let next = 0;
             finishCurrent = resolve;
             const speakNext = () => {
@@ -771,6 +780,26 @@
 
     // ---------- Start-up ----------
     loadSettings();
+
+    // "Speak only" switch: on = question and answer only (the "qa" reading mode), off = the full reading.
+    const qaSwitch = $("vqa-qa-only");
+    function syncQaSwitch() {
+        if (!qaSwitch || !els.mode) return;
+        const on = els.mode.value === "qa";
+        qaSwitch.classList.toggle("is-on", on);
+        qaSwitch.setAttribute("aria-checked", on ? "true" : "false");
+        root.classList.toggle("is-qa-only", on);
+    }
+    if (qaSwitch && els.mode) {
+        qaSwitch.addEventListener("click", () => {
+            els.mode.value = els.mode.value === "qa" ? "full" : "qa";
+            if (window.refreshStyledSelect) window.refreshStyledSelect(els.mode);
+            syncQaSwitch();
+            saveSettings();
+        });
+        els.mode.addEventListener("change", syncQaSwitch);
+        syncQaSwitch();
+    }
     applyBookmarks();
     setState("idle");
     if (!cards().length) els.play.disabled = true;

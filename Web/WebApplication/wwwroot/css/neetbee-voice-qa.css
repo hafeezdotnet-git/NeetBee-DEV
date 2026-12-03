@@ -1072,3 +1072,17 @@ body.neetbee-theme.dark .vqa-assistant-card p, body.neetbee-theme.dark .vqa-moti
 .vqa-expand-opt.is-on { border-color: var(--vqa-accent-2); background: var(--vqa-accent-soft); color: var(--vqa-accent-text); }
 .vqa-expand-opt:focus-visible { outline: 3px solid var(--vqa-accent-2); outline-offset: 2px; }
 @media (max-width: 760px) { .vqa-expand-opt { flex: 1 1 auto; text-align: center; } }
+
+
+/* "Speak only" switch: question and answer only */
+.vqa-qa-field { display: grid; gap: 6px; }
+.vqa-qa-row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.vqa-qa-row small { font-size: 12.5px; color: #5b5a7a; }
+.vqa-qa-switch { position: relative; flex: 0 0 auto; width: 50px; height: 28px; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; padding: 0; transition: background .2s; }
+.vqa-qa-switch span { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: transform .2s; }
+.vqa-qa-switch.is-on { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+.vqa-qa-switch.is-on span { transform: translateX(22px); }
+.vqa-qa-switch:focus-visible { outline: 3px solid rgba(124, 58, 237, .4); outline-offset: 2px; }
+
+/* Speak only (qa mode): hide the answer options, keep the question and the answer. */
+#vqa.is-qa-only .vqa-options { display: none !important; }

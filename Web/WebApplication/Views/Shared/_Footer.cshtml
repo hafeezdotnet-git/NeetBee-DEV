@@ -1,50 +1,66 @@
 @* NEET BEE site footer, shared by the public and dashboard layouts. Styles: css/neetbee-footer.css *@
 <footer class="nb-footer">
-    <div class="nb-footer-main">
+    <div class="nb-footer-main@(ViewData["HideFooterLinks"] is true ? " is-compact" : "")">
         <div class="nb-footer-col nb-footer-brand">
             <a href="/" class="nb-footer-logo-link"><img class="nb-footer-logo" src="/img/neetbee-logo.png" alt="NEET BEE" width="259" height="132"></a>
             <p class="nb-footer-tagline">Learn smarter, practice better, crack NEET.</p>
             <p class="nb-footer-desc">Your trusted companion for NEET preparation.</p>
-            <ul class="nb-footer-chips">
-                <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span>Expert<br>Content</span></li>
-                <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span>Practice<br>&amp; MCQs</span></li>
-                <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg></span><span>Track<br>Progress</span></li>
-            </ul>
+            @if (ViewData["HideFooterLinks"] is not true)
+            {
+                <ul class="nb-footer-chips">
+                    <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span>Expert<br>Content</span></li>
+                    <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span>Practice<br>&amp; MCQs</span></li>
+                    <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg></span><span>Track<br>Progress</span></li>
+                </ul>
+            }
         </div>
 
-        <nav class="nb-footer-col" aria-labelledby="nb-footer-study">
-            <h3 id="nb-footer-study" class="nb-footer-pill nb-pill-study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Study</h3>
-            <ul>
-                <li><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a></li>
-                <li><a asp-controller="Study" asp-action="Courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Courses</a></li>
-                <li><a asp-controller="Study" asp-action="PreviousYearPapers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Previous Year Papers</a></li>
-                <li><a asp-controller="Study" asp-action="McqPractice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>MCQ Practice</a></li>
-                <li><a asp-controller="Study" asp-action="MockTests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>Mock Tests</a></li>
-            </ul>
-        </nav>
+        @if (ViewData["HideFooterLinks"] is not true)
+        {
+            <nav class="nb-footer-col" aria-labelledby="nb-footer-study">
+                <h3 id="nb-footer-study" class="nb-footer-pill nb-pill-study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Study</h3>
+                <ul>
+                    <li><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a></li>
+                    <li><a asp-controller="Study" asp-action="Courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Courses</a></li>
+                    <li><a asp-controller="Study" asp-action="PreviousYearPapers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Previous Year Papers</a></li>
+                    <li><a asp-controller="Study" asp-action="McqPractice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>MCQ Practice</a></li>
+                    <li><a asp-controller="Study" asp-action="MockTests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>Mock Tests</a></li>
+                </ul>
+            </nav>
 
-        <nav class="nb-footer-col" aria-labelledby="nb-footer-explore">
-            <h3 id="nb-footer-explore" class="nb-footer-pill nb-pill-explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Explore</h3>
-            <ul>
-                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="biology"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16z"/><path d="M3 21l8-8"/></svg>Biology</a></li>
-                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="chemistry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Chemistry</a></li>
-                <li><a asp-controller="Study" asp-action="Courses" asp-fragment="physics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/></svg>Physics</a></li>
-                <li><a asp-controller="Study" asp-action="Pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Plans &amp; Pricing</a></li>
-            </ul>
-        </nav>
+            <nav class="nb-footer-col" aria-labelledby="nb-footer-explore">
+                <h3 id="nb-footer-explore" class="nb-footer-pill nb-pill-explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Explore</h3>
+                <ul>
+                    <li><a asp-controller="Study" asp-action="Courses" asp-fragment="biology"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16z"/><path d="M3 21l8-8"/></svg>Biology</a></li>
+                    <li><a asp-controller="Study" asp-action="Courses" asp-fragment="chemistry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Chemistry</a></li>
+                    <li><a asp-controller="Study" asp-action="Courses" asp-fragment="physics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/></svg>Physics</a></li>
+                    <li><a asp-controller="Study" asp-action="Pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Plans &amp; Pricing</a></li>
+                </ul>
+            </nav>
 
-        <nav class="nb-footer-col" aria-labelledby="nb-footer-support">
-            <h3 id="nb-footer-support" class="nb-footer-pill nb-pill-support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>Support</h3>
-            <ul>
-                <li><a href="/about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About Us</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Contact Us</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></svg>Help &amp; Support</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="faqs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>FAQs</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Privacy Policy</a></li>
-                <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6"/></svg>Terms &amp; Conditions</a></li>
-            </ul>
-        </nav>
+            <nav class="nb-footer-col" aria-labelledby="nb-footer-support">
+                <h3 id="nb-footer-support" class="nb-footer-pill nb-pill-support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>Support</h3>
+                <ul>
+                    <li><a href="/about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About Us</a></li>
+                    <li><a asp-controller="Study" asp-action="HelpSupport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Contact Us</a></li>
+                    <li><a asp-controller="Study" asp-action="HelpSupport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></svg>Help &amp; Support</a></li>
+                    <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="faqs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>FAQs</a></li>
+                    <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Privacy Policy</a></li>
+                    <li><a asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6"/></svg>Terms &amp; Conditions</a></li>
+                </ul>
+            </nav>
+        }
 
+        @if (ViewData["HideFooterLinks"] is true)
+        {
+            <div class="nb-footer-col nb-footer-tiles">
+                <ul class="nb-footer-chips">
+                    <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span>Expert<br>Content</span></li>
+                    <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span>Practice<br>&amp; MCQs</span></li>
+                    <li><span class="nb-chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg></span><span>Track<br>Progress</span></li>
+                </ul>
+            </div>
+        }
         <div class="nb-footer-col nb-footer-app">
             <div class="nb-app-card">
                 <div class="nb-app-head">
@@ -73,10 +89,13 @@
 
     <div class="nb-footer-bottom">
         <p class="nb-footer-copy">© @DateTime.UtcNow.Year NEET BEE. All rights reserved.</p>
-        <nav class="nb-footer-legal-links" aria-label="Legal links">
-            <a class="nb-footer-terms" asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Terms &amp; Conditions</span></a>
-            <a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy Policy</span></a>
-        </nav>
+        @if (ViewData["HideFooterLinks"] is not true)
+        {
+            <nav class="nb-footer-legal-links" aria-label="Legal links">
+                <a class="nb-footer-terms" asp-controller="Study" asp-action="HelpSupport" asp-fragment="terms" data-nb-terms><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Terms &amp; Conditions</span></a>
+                <a asp-controller="Study" asp-action="HelpSupport" asp-fragment="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy Policy</span></a>
+            </nav>
+        }
         <p class="nb-footer-trust">
             <svg class="nb-trust-laurel" viewBox="0 0 40 80" fill="none" aria-hidden="true"><path d="M34 74C19 58 11 39 9 7" stroke="currentColor" stroke-width="2.5"/><path d="M22 61c-8 0-14-4-17-11 8-1 14 3 17 11Zm-7-13C7 47 3 42 2 35c7 1 12 5 13 13Zm-4-14C4 32 1 26 2 19c7 3 10 8 9 15Zm-1-14C5 18 4 12 7 6c5 4 7 9 3 14Z" fill="currentColor"/></svg>
             <span class="nb-trust-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>

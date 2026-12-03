@@ -120,7 +120,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-question-bank.css?v=11">
+    <link rel="stylesheet" href="/css/neetbee-question-bank.css?v=12">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
@@ -231,7 +231,6 @@
                     @if (Model.AnswersOnly)
                     {
                         <p class="qb-answer">
-                            <span class="qb-letter">@q.CorrectLetter</span>
                             <span class="qb-answer-text">@q.CorrectText</span>
                             <span class="qb-tag-correct">@Html.Raw(Svg(IconCheck, 16))Correct answer</span>
                         </p>

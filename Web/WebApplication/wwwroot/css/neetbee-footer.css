@@ -1049,3 +1049,16 @@ body.neetbee-theme:not(.dark) .admin-login-link { color: #1d3560; border-color: 
 
 /* Hide the install (download) icon in the header on phones. */
 @media (max-width: 760px) { .install-app-button { display: none !important; } }
+
+
+/* Login and Register footer: brand | three feature tiles | app card, as in the reference design */
+.nb-footer-main.is-compact { grid-template-columns: 1.3fr 1.15fr 1fr; gap: 0; align-items: center; }
+.nb-footer-main.is-compact > .nb-footer-col + .nb-footer-col { border-left: 1px solid #29446D; padding-left: 36px; }
+.nb-footer-tiles .nb-footer-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.nb-footer-tiles .nb-footer-chips li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 128px; padding: 16px 10px; text-align: center; border: 1.5px solid #6d4bd9; border-radius: 16px; background: #1d1a5c; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.nb-footer-tiles .nb-chip-ico { width: 44px; height: 44px; display: grid; place-items: center; }
+.nb-footer-tiles .nb-chip-ico svg { width: 36px; height: 36px; }
+@media (max-width: 900px) {
+    .nb-footer-main.is-compact { grid-template-columns: 1fr; gap: 26px; }
+    .nb-footer-main.is-compact > .nb-footer-col + .nb-footer-col { border-left: 0; padding-left: 0; }
+}
