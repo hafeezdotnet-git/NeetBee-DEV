@@ -301,3 +301,29 @@
 /* Keep the menu panel (and its hide/show button) on screen while the page scrolls */
 .as-side { position: sticky; top: 10px; align-self: start; height: calc(100vh - 20px); }
 .as-body { align-items: start; }
+
+/* Left menu: no scroller. Desktop links are a little more compact so the whole menu fits. */
+.as-side .as-nav { overflow: hidden !important; scrollbar-width: none; }
+.as-side .as-nav::-webkit-scrollbar { display: none; }
+.as-nav { padding: 10px 12px 12px; }
+.as-side-head { padding: 14px 14px 20px 18px; }
+.as-nav > .as-link:first-child { height: 40px; margin-bottom: 8px; }
+.as-group { margin-top: 8px; }
+.as-group-title { margin: 0 4px 6px; }
+.as-group-items { gap: 2px; padding: 4px; }
+.as-link { height: 36px; font-size: 13.5px; }
+
+/* Tighter menu so every option is visible without scrolling */
+.as-side-head { padding: 10px 12px 14px 16px; }
+.as-side-head span { font-size: 17px; }
+.as-side-toggle { width: 32px; height: 32px; }
+.as-nav { padding: 8px 10px 10px; }
+.as-nav > .as-link:first-child { height: 34px; margin-bottom: 6px; font-size: 14px; }
+.as-group { margin-top: 6px; }
+.as-group-title { font-size: 11.5px; margin: 0 4px 4px; }
+.as-group-items { gap: 1px; padding: 3px; border-radius: 12px; }
+.as-link { height: 32px; font-size: 13px; border-radius: 10px; }
+.as-link svg { width: 16px; height: 16px; }
+
+/* Dashboard link: a little taller so it reads like the other links */
+.as-nav > .as-link:first-child { height: 38px; }
