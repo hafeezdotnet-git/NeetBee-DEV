@@ -58,7 +58,7 @@ public sealed class EmailSettingsStore(
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = new SqlCommand(
-                "SELECT Host, Port, UseSsl, UserName, [Password], FromAddress, FromName FROM dbo.EmailSettings WHERE Id = 1;", connection);
+                "SELECT Host, Port, UseSsl, UserName, [Password], FromAddress, FromName, IsEnabled FROM dbo.EmailSettings WHERE Id = 1;", connection);
             await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, cancellationToken);
             if (!await reader.ReadAsync(cancellationToken))
                 return null;
@@ -74,7 +74,8 @@ public sealed class EmailSettingsStore(
                 // An empty stored password means the password from user secrets or environment is used.
                 Password = string.IsNullOrEmpty(storedPassword) ? defaults.Password : storedPassword,
                 FromAddress = reader.GetString(5),
-                FromName = reader.GetString(6)
+                FromName = reader.GetString(6),
+                IsEnabled = reader.GetBoolean(7)
             };
         }
         catch (Exception ex) when (ex is SqlException or InvalidOperationException)

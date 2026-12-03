@@ -12,6 +12,7 @@ namespace iTutor.Web.Controllers;
 public sealed class AdminEmailController(
     EmailRecipientStore recipients,
     EmailDeliveryClient delivery,
+    ProviderSettingsStore providers,
     ILogger<AdminEmailController> logger) : Controller
 {
     public sealed record SendRequest(int[]? UserIds, bool AllUsers, string? Subject, string? Message);
@@ -52,6 +53,11 @@ public sealed class AdminEmailController(
             : await recipients.ByIdsAsync((request.UserIds ?? []).Where(id => id > 0).ToArray(), ct);
         if (list.Count == 0)
             return BadRequest(new { error = "Choose at least one user, or choose send to all." });
+
+        // Sending is blocked while email is switched off on Admin > Email Provider.
+        var emailSettings = await providers.GetEmailAsync(ct);
+        if (emailSettings is not null && !emailSettings.IsEnabled)
+            return BadRequest(new { error = "Email sending is off. Turn it on at Admin > Email Provider." });
 
         // The body is HTML written in the Code tab. The preview shows the same HTML.
         var html = message;

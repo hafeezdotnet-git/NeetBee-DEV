@@ -45,7 +45,7 @@ public sealed partial class AdminProvidersController(
             return FailEmail("From address must be a valid email address.");
         if (fromName.Length is < 1 or > 200) return FailEmail("From name is required and must be under 200 characters.");
 
-        var settings = new EmailProviderSettings(host, port, useSsl, userName, fromAddress, fromName, false, null, DateTime.UtcNow);
+        var settings = new EmailProviderSettings(host, port, useSsl, userName, fromAddress, fromName, false, null, DateTime.UtcNow, true);
         await store.SaveEmailAsync(settings, password, Actor, ct);
         logger.LogInformation("Email provider settings saved by {Actor} (host {Host}, port {Port})", Actor, host, port);
         TempData["Notice"] = "Email settings saved. The next email uses them, within about a minute.";
@@ -84,10 +84,38 @@ public sealed partial class AdminProvidersController(
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
             return FailWhatsApp("Base URL must be an https address, e.g. https://api.twilio.com/.");
 
-        var settings = new MessagingProviderSettings(provider, accountSid, smsFrom, whatsAppFrom, baseUrl, false, null, DateTime.UtcNow);
+        var settings = new MessagingProviderSettings(provider, accountSid, smsFrom, whatsAppFrom, baseUrl, false, null, DateTime.UtcNow, true);
         await store.SaveMessagingAsync(settings, authToken, Actor, ct);
         logger.LogInformation("Messaging provider settings saved by {Actor} (provider {Provider})", Actor, provider);
         TempData["Notice"] = "WhatsApp and SMS settings saved. The next message uses them, within about a minute.";
+        return RedirectToAction(nameof(WhatsApp));
+    }
+
+    [HttpPost("Email/Enabled")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetEmailEnabled(bool enabled, CancellationToken ct)
+    {
+        if (!await store.SetEmailEnabledAsync(enabled, Actor, ct))
+        {
+            TempData["Error"] = "The email settings row is missing. Run Database\\028_email_settings.sql.";
+            return RedirectToAction(nameof(Email));
+        }
+        logger.LogInformation("Email sending {State} by {Actor}", enabled ? "enabled" : "disabled", Actor);
+        TempData["Notice"] = enabled ? "Email sending is on." : "Email sending is off. No emails will be sent.";
+        return RedirectToAction(nameof(Email));
+    }
+
+    [HttpPost("WhatsApp/Enabled")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetMessagingEnabled(bool enabled, CancellationToken ct)
+    {
+        if (!await store.SetMessagingEnabledAsync(enabled, Actor, ct))
+        {
+            TempData["Error"] = "The messaging settings row is missing. Run Database\\029_messaging_settings.sql.";
+            return RedirectToAction(nameof(WhatsApp));
+        }
+        logger.LogInformation("SMS and WhatsApp sending {State} by {Actor}", enabled ? "enabled" : "disabled", Actor);
+        TempData["Notice"] = enabled ? "SMS and WhatsApp sending is on." : "SMS and WhatsApp sending is off. No messages will be sent.";
         return RedirectToAction(nameof(WhatsApp));
     }
 

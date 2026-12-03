@@ -12,6 +12,9 @@ public sealed class ConfiguredMessagingProvider(
     public async Task<bool> SendAsync(string phoneNumber, NotificationChannel channel, string text, CancellationToken cancellationToken)
     {
         var current = await settings.GetAsync(cancellationToken);
+        if (!current.IsEnabled)
+            return false; // Switched off on Admin > WhatsApp Provider.
+
         var provider = string.Equals(current.Provider, MessagingOptions.TwilioProvider, StringComparison.OrdinalIgnoreCase)
             ? (IMessagingProvider)twilio
             : stub;

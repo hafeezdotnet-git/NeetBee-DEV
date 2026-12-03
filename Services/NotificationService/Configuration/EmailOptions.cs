@@ -23,4 +23,7 @@ public sealed class EmailOptions
     public string FromAddress { get; set; } = string.Empty;
 
     public string FromName { get; set; } = "NEET BEE";
+
+    /// <summary>False when email is switched off on Admin > Email Provider. Nothing is sent then.</summary>
+    public bool IsEnabled { get; set; } = true;
 }

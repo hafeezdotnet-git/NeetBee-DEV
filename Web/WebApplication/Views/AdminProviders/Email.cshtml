@@ -76,9 +76,26 @@
                 <div class="ep-alert is-error" role="alert">@error</div>
             }
 
+            @if (Model is not null)
+            {
+                var on = Model.IsEnabled;
+                var switchClass = on ? "ep-switch is-on" : "ep-switch";
+                <form method="post" asp-controller="AdminProviders" asp-action="SetEmailEnabled" class="ep-enable">
+                    <input type="hidden" name="enabled" value="@(on ? "false" : "true")" />
+                    <div class="ep-enable-text">
+                        <strong>Enable email sending</strong>
+                        <span>@(on ? "On. Emails are sent from the admin and member screens." : "Off. No emails are sent until you turn this on.")</span>
+                    </div>
+                    <button type="submit" class="@switchClass" role="switch" aria-checked="@(on ? "true" : "false")" aria-label="Enable email sending"><span></span></button>
+                </form>
+            }
             @if (Model is null)
             {
                 <p>No email settings are saved yet.</p>
+            }
+            else if (!Model.IsEnabled)
+            {
+                <p class="ep-off">Email sending is off. Turn it on above to change these settings.</p>
             }
             else
             {

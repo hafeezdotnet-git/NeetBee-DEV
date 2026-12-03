@@ -28,5 +28,8 @@ public sealed class MessagingOptions
     /// <summary>Provider API base address. Twilio default: https://api.twilio.com/</summary>
     public string BaseUrl { get; set; } = "https://api.twilio.com/";
 
+    /// <summary>False when SMS/WhatsApp is switched off on Admin > WhatsApp Provider. Nothing is sent then.</summary>
+    public bool IsEnabled { get; set; } = true;
+
     public bool IsTwilio => string.Equals(Provider, TwilioProvider, StringComparison.OrdinalIgnoreCase);
 }

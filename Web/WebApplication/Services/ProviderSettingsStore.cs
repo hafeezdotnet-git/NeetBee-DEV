@@ -13,7 +13,7 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
     {
         const string sql = """
             SELECT Host, Port, UseSsl, UserName, FromAddress, FromName,
-                   CASE WHEN LEN([Password]) > 0 THEN 1 ELSE 0 END, ModifiedBy, ModifiedUtc
+                   CASE WHEN LEN([Password]) > 0 THEN 1 ELSE 0 END, ModifiedBy, ModifiedUtc, IsEnabled
             FROM dbo.EmailSettings WHERE Id = 1;
             """;
         await using var connection = new SqlConnection(ConnectionString);
@@ -32,7 +32,8 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
             reader.GetString(5),
             reader.GetInt32(6) == 1,
             reader.IsDBNull(7) ? null : reader.GetString(7),
-            reader.GetDateTime(8));
+            reader.GetDateTime(8),
+            reader.GetBoolean(9));
     }
 
     /// <summary>Saves the email settings. An empty <paramref name="newPassword"/> keeps the saved password.</summary>
@@ -64,7 +65,7 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
     {
         const string sql = """
             SELECT Provider, AccountSid, SmsFrom, WhatsAppFrom, BaseUrl,
-                   CASE WHEN LEN(AuthToken) > 0 THEN 1 ELSE 0 END, ModifiedBy, ModifiedUtc
+                   CASE WHEN LEN(AuthToken) > 0 THEN 1 ELSE 0 END, ModifiedBy, ModifiedUtc, IsEnabled
             FROM dbo.MessagingSettings WHERE Id = 1;
             """;
         await using var connection = new SqlConnection(ConnectionString);
@@ -82,7 +83,8 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
             reader.GetString(4),
             reader.GetInt32(5) == 1,
             reader.IsDBNull(6) ? null : reader.GetString(6),
-            reader.GetDateTime(7));
+            reader.GetDateTime(7),
+            reader.GetBoolean(8));
     }
 
     /// <summary>Saves the provider settings. An empty <paramref name="newAuthToken"/> keeps the saved token.</summary>
@@ -107,5 +109,29 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
         command.Parameters.AddWithValue("@AuthToken", newAuthToken ?? string.Empty);
         command.Parameters.AddWithValue("@Actor", actor);
         await command.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>Turns email sending on or off. Returns false when the settings row is missing.</summary>
+    public async Task<bool> SetEmailEnabledAsync(bool enabled, string actor, CancellationToken ct)
+    {
+        const string sql = "UPDATE dbo.EmailSettings SET IsEnabled = @Enabled, ModifiedBy = @Actor, ModifiedUtc = SYSUTCDATETIME() WHERE Id = 1;";
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@Enabled", enabled);
+        command.Parameters.AddWithValue("@Actor", actor);
+        return await command.ExecuteNonQueryAsync(ct) > 0;
+    }
+
+    /// <summary>Turns SMS and WhatsApp sending on or off. Returns false when the settings row is missing.</summary>
+    public async Task<bool> SetMessagingEnabledAsync(bool enabled, string actor, CancellationToken ct)
+    {
+        const string sql = "UPDATE dbo.MessagingSettings SET IsEnabled = @Enabled, ModifiedBy = @Actor, ModifiedUtc = SYSUTCDATETIME() WHERE Id = 1;";
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@Enabled", enabled);
+        command.Parameters.AddWithValue("@Actor", actor);
+        return await command.ExecuteNonQueryAsync(ct) > 0;
     }
 }

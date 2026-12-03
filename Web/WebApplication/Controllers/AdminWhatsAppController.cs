@@ -13,7 +13,7 @@ namespace iTutor.Web.Controllers;
 [Authorize(AuthenticationSchemes = AdminController.Scheme, Roles = "Admin")]
 [Authorize(AuthenticationSchemes = AdminController.Scheme, Policy = "PermMessages")]
 [Route("Admin/WhatsApp")]
-public sealed class AdminWhatsAppController(WhatsAppStore store, WhatsAppClient client, ILogger<AdminWhatsAppController> logger) : Controller
+public sealed class AdminWhatsAppController(WhatsAppStore store, WhatsAppClient client, ProviderSettingsStore providers, ILogger<AdminWhatsAppController> logger) : Controller
 {
     private const int MaxRecipientsPerSend = 1000;
     private const int MaxMessageLength = 1024;
@@ -51,6 +51,14 @@ public sealed class AdminWhatsAppController(WhatsAppStore store, WhatsAppClient 
     [HttpPost("Send"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Send(WhatsAppSendForm form, CancellationToken cancellationToken)
     {
+        // Sending is blocked while SMS and WhatsApp are switched off on Admin > WhatsApp Provider.
+        var messagingSettings = await providers.GetMessagingAsync(cancellationToken);
+        if (messagingSettings is not null && !messagingSettings.IsEnabled)
+        {
+            TempData["Error"] = "SMS and WhatsApp sending is off. Turn it on at Admin > WhatsApp Provider.";
+            return RedirectToAction(nameof(Inbox));
+        }
+
         var message = (form.Message ?? string.Empty).Trim();
         var image = form.Image is { Length: > 0 } ? form.Image : null;
 

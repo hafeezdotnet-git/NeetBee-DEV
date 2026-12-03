@@ -211,3 +211,14 @@
 }
 .ep-input-wrap select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
 .ep-side-art.is-wa { height: auto; max-width: 340px; margin: 0 auto; }
+
+
+/* Enabled switch at the top of the provider pages */
+.ep-enable { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; padding: 16px 18px; border-radius: 14px; background: #f5f3ff; border: 1.5px solid #ddd6fe; }
+.ep-enable-text strong { display: block; font-size: 16px; color: #1e1b4b; }
+.ep-enable-text span { display: block; margin-top: 3px; font-size: 13.5px; color: #5b5a7a; }
+.ep-switch { position: relative; flex: 0 0 auto; width: 56px; height: 32px; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; padding: 0; transition: background .2s; }
+.ep-switch span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: transform .2s; }
+.ep-switch.is-on { background: linear-gradient(90deg, #16a34a, #22c55e); }
+.ep-switch.is-on span { transform: translateX(24px); }
+.ep-off { margin: 0; padding: 14px 16px; border-radius: 12px; background: #fff7ed; color: #9a3412; font-size: 14px; }

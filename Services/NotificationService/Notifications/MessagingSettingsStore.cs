@@ -57,7 +57,7 @@ public sealed class MessagingSettingsStore(
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = new SqlCommand(
-                "SELECT Provider, AccountSid, AuthToken, SmsFrom, WhatsAppFrom, BaseUrl FROM dbo.MessagingSettings WHERE Id = 1;", connection);
+                "SELECT Provider, AccountSid, AuthToken, SmsFrom, WhatsAppFrom, BaseUrl, IsEnabled FROM dbo.MessagingSettings WHERE Id = 1;", connection);
             await using var reader = await command.ExecuteReaderAsync(System.Data.CommandBehavior.SingleRow, cancellationToken);
             if (!await reader.ReadAsync(cancellationToken))
                 return null;
@@ -72,7 +72,8 @@ public sealed class MessagingSettingsStore(
                 AuthToken = string.IsNullOrEmpty(storedToken) ? defaults.AuthToken : storedToken,
                 SmsFrom = reader.GetString(3),
                 WhatsAppFrom = reader.GetString(4),
-                BaseUrl = reader.GetString(5)
+                BaseUrl = reader.GetString(5),
+                IsEnabled = reader.GetBoolean(6)
             };
         }
         catch (Exception ex) when (ex is SqlException or InvalidOperationException)

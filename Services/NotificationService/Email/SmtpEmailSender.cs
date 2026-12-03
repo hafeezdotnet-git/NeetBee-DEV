@@ -13,6 +13,12 @@ public sealed class SmtpEmailSender(
     {
         var smtp = await settings.GetAsync(cancellationToken);
 
+        if (!smtp.IsEnabled)
+        {
+            logger.LogWarning("Email is switched off on Admin > Email Provider. Email to {To} not sent.", to);
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(smtp.Host) || string.IsNullOrWhiteSpace(smtp.FromAddress))
         {
             // No mail server is configured. In Development only, write the message to the log so sign-in can be

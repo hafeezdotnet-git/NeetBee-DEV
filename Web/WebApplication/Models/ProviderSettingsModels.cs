@@ -10,7 +10,8 @@ public sealed record EmailProviderSettings(
     string FromName,
     bool HasPassword,
     string? ModifiedBy,
-    DateTime ModifiedUtc);
+    DateTime ModifiedUtc,
+    bool IsEnabled);
 
 /// <summary>SMS and WhatsApp provider settings from dbo.MessagingSettings. The auth token itself is never shown.</summary>
 public sealed record MessagingProviderSettings(
@@ -21,4 +22,5 @@ public sealed record MessagingProviderSettings(
     string BaseUrl,
     bool HasAuthToken,
     string? ModifiedBy,
-    DateTime ModifiedUtc);
+    DateTime ModifiedUtc,
+    bool IsEnabled);
