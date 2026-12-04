@@ -1,16 +1,23 @@
+@model IReadOnlyList<iTutor.Web.Models.PaymentPlanRow>
 @{
     ViewData["Title"] = "Plans and Pricing";
     Layout = "_DashboardLayout";
 
-    var plans = new[]
+    var plans = Model.Select(p => new
     {
-        new { Key = "starter", Name = "Starter", Sub = "Limited access", OldPrice = "₹99", Price = "₹49", Featured = false,
-            Features = new[] { "Last 3 years of MCQs", "Sample chapters", "Audio for selected Q&A", "AI bot: 10 queries a day" } },
-        new { Key = "premium", Name = "Premium", Sub = "Complete preparation", OldPrice = "₹499", Price = "₹299", Featured = true,
-            Features = new[] { "All 10 years of MCQs", "Full subject-wise text", "Audio for all Q&A", "AI bot: 100 queries a day" } },
-        new { Key = "advance", Name = "Advance", Sub = "Everything, unlimited", OldPrice = "₹999", Price = "₹499", Featured = false,
-            Features = new[] { "Everything in Premium", "Unlimited AI doubt solving", "Mock tests and analytics", "Offline downloads, priority support" } }
-    };
+        Key = p.Key,
+        Name = p.Name,
+        Sub = p.Subtitle,
+        OldPrice = "₹" + p.OldPriceRupees,
+        Price = "₹" + p.PriceRupees,
+        Featured = p.IsFeatured,
+        Features = p.Features,
+        Upgrade = p.UpgradeToKey
+    }).ToList();
+
+    string PlanLabel(string key) => Model.FirstOrDefault(p => p.Key == key) is { } found
+        ? $"{found.Name} (₹{found.PriceRupees})"
+        : key;
 }
 
 @section Styles {
@@ -118,13 +125,10 @@
                         }
                     </ul>
                     <a class="nb-plan-btn" href="@Url.Action("Checkout", "Study", new { plan = plan.Key })">Get @plan.Name @if (plan.Featured) { <span aria-hidden="true">→</span> }</a>
-                    @if (plan.Key == "starter")
+                    @if (plan.Upgrade is string upKey && Model.FirstOrDefault(p => p.Key == upKey) is { } up)
                     {
-                        <div class="nb-plan-upgrade"><p><strong>Already on Starter?</strong><span>Upgrade to Premium:<br>pay only ₹250 more</span></p><a href="@Url.Action("Checkout", "Study", new { plan = "premium" })" aria-label="Upgrade to Premium">Upgrade <span aria-hidden="true">↑</span></a></div>
-                    }
-                    else if (plan.Key == "premium")
-                    {
-                        <div class="nb-plan-upgrade"><p><strong>Already on Premium?</strong><span>Upgrade to Advance:<br>pay only ₹200 more</span></p><a href="@Url.Action("Checkout", "Study", new { plan = "advance" })" aria-label="Upgrade to Advance">Upgrade <span aria-hidden="true">↑</span></a></div>
+                        var gap = up.PriceRupees - Model.First(p => p.Key == plan.Key).PriceRupees;
+                        <div class="nb-plan-upgrade"><p><strong>Already on @plan.Name?</strong><span>Upgrade to @up.Name:<br>pay only ₹@gap more</span></p><a href="@Url.Action("Checkout", "Study", new { plan = up.Key })" aria-label="Upgrade to @up.Name">Upgrade <span aria-hidden="true">↑</span></a></div>
                     }
                     else
                     {
@@ -144,9 +148,9 @@
             <thead>
                 <tr>
                     <th scope="col">Feature</th>
-                    <th scope="col" class="c-starter">Starter (₹49)</th>
-                    <th scope="col" class="c-premium">Premium (₹299)</th>
-                    <th scope="col" class="c-advance">Advance (₹499)</th>
+                    <th scope="col" class="c-starter">@PlanLabel("starter")</th>
+                    <th scope="col" class="c-premium">@PlanLabel("premium")</th>
+                    <th scope="col" class="c-advance">@PlanLabel("advance")</th>
                 </tr>
             </thead>
             <tbody>

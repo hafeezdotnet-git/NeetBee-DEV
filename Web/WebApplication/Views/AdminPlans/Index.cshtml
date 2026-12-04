@@ -1,0 +1,104 @@
+@model IReadOnlyList<iTutor.Web.Models.PaymentPlanRow>
+@{
+    ViewData["Title"] = "Payment Plans";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-admin-plans.css?v=2">
+}
+
+<div class="ap-page">
+    <header class="ap-head">
+        <span class="ap-head-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+        </span>
+        <div>
+            <h1>Payment Plans</h1>
+            <p>Edit the plans shown on the member Plans and Pricing page and at Checkout. Save each plan separately.</p>
+        </div>
+    </header>
+
+    @if (TempData["Notice"] is string notice)
+    {
+        <div class="ap-alert is-ok" role="status">@notice</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="ap-alert is-error" role="alert">@error</div>
+    }
+
+    <div class="ap-grid">
+        @foreach (var plan in Model)
+        {
+            <form class="ap-card ap-theme-@plan.Key" method="post" asp-controller="AdminPlans" asp-action="Save">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="key" value="@plan.Key">
+
+                <div class="ap-band">
+                    <span class="ap-band-icon" aria-hidden="true">
+                        @if (plan.Key == "starter")
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                        }
+                        else if (plan.Key == "premium")
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                        }
+                    </span>
+                    <div class="ap-band-text">
+                        <h2>@plan.Name</h2>
+                        <p>@plan.HeaderText</p>
+                    </div>
+                    @if (plan.IsFeatured)
+                    {
+                        <span class="ap-badge">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+                            Most popular
+                        </span>
+                    }
+                </div>
+
+                <div class="ap-body">
+                    <label class="ap-field">
+                        <span>Plan name <b class="ap-req">*</b></span>
+                        <input name="name" type="text" maxlength="40" required value="@plan.Name">
+                    </label>
+                    <label class="ap-field">
+                        <span>Subtitle</span>
+                        <input name="subtitle" type="text" maxlength="120" value="@plan.Subtitle">
+                    </label>
+                    <div class="ap-row">
+                        <label class="ap-field">
+                            <span>Old price (₹)</span>
+                            <input class="ap-old" name="oldPrice" type="number" min="0" max="100000" step="1" required value="@plan.OldPriceRupees">
+                        </label>
+                        <label class="ap-field">
+                            <span>Price (₹) <b class="ap-req">*</b></span>
+                            <input class="ap-price" name="price" type="number" min="0" max="100000" step="1" required value="@plan.PriceRupees">
+                        </label>
+                    </div>
+                    <label class="ap-field">
+                        <span>Features (one per line, up to 12)</span>
+                        <textarea name="features" rows="4" required>@string.Join("\n", plan.Features)</textarea>
+                    </label>
+                    <label class="ap-check">
+                        <input name="featured" type="checkbox" value="true" @(plan.IsFeatured ? "checked" : null)>
+                        <span>Show the "Most popular" badge (only one plan can have it)</span>
+                    </label>
+
+                    <div class="ap-actions">
+                        <button type="submit" class="ap-save">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                            Save @plan.Name
+                        </button>
+                    </div>
+                </div>
+            </form>
+        }
+    </div>
+</div>

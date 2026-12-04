@@ -1,0 +1,65 @@
+/* Admin > Payment Plans. Matches the approved screen: a coloured header band per plan, then the form. */
+.ap-page { max-width: 1240px; margin: 0 auto; color: #1b2550; font-family: inherit; }
+
+.ap-head { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; }
+.ap-head-icon { width: 58px; height: 58px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 16px; background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; box-shadow: 0 8px 20px rgba(124, 58, 237, .28); }
+.ap-head-icon svg { width: 28px; height: 28px; }
+.ap-head h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.01em; color: #14183a; }
+.ap-head p { margin: 4px 0 0; color: #5b6685; font-size: 15px; }
+
+.ap-alert { margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.ap-alert.is-ok { background: #ecfdf3; color: #15803d; border: 1px solid #bbf7d0; }
+.ap-alert.is-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+.ap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; align-items: start; }
+
+/* Card */
+.ap-card { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1.5px solid #e4dcf7; border-radius: 20px; box-shadow: 0 10px 30px rgba(51, 36, 107, .07); }
+.ap-theme-premium { border: 2px solid #a855f7; box-shadow: 0 14px 34px rgba(124, 58, 237, .18); }
+
+/* Header band */
+.ap-band { position: relative; display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 18px 22px; overflow: hidden; }
+.ap-band::after { content: ""; position: absolute; right: -40px; top: -30px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255, 255, 255, .28); pointer-events: none; }
+.ap-band-icon { position: relative; z-index: 1; width: 70px; height: 70px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 18px; color: #fff; }
+.ap-band-icon svg { width: 36px; height: 36px; }
+.ap-band-text { position: relative; z-index: 1; min-width: 0; }
+.ap-band-text h2 { margin: 0; font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; }
+.ap-band-text p { margin: 4px 0 0; font-size: 15px; font-weight: 500; }
+.ap-badge { position: absolute; z-index: 2; top: 14px; right: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #facc15; color: #3b2a00; font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(250, 204, 21, .35); }
+.ap-badge svg { width: 15px; height: 15px; }
+
+.ap-theme-starter .ap-band { background: linear-gradient(120deg, #e4efff 0%, #cfe2ff 60%, #bcd7fb 100%); color: #14183a; }
+.ap-theme-starter .ap-band-icon { background: linear-gradient(135deg, #38bdf8, #2563eb); box-shadow: 0 8px 18px rgba(37, 99, 235, .3); }
+.ap-theme-premium .ap-band { background: linear-gradient(120deg, #8b3ff5 0%, #7c3aed 55%, #6d28d9 100%); color: #fff; }
+.ap-theme-premium .ap-band-icon { background: linear-gradient(135deg, #5b21b6, #3b0a8a); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 8px 18px rgba(0, 0, 0, .25); color: #fcd34d; }
+.ap-theme-advance .ap-band { background: linear-gradient(120deg, #d7f8ef 0%, #c4f1e5 60%, #b3ebdc 100%); color: #14183a; }
+.ap-theme-advance .ap-band-icon { background: linear-gradient(135deg, #14b8a6, #0f766e); box-shadow: 0 8px 18px rgba(15, 118, 110, .3); }
+
+/* Body */
+.ap-body { display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 26px; }
+.ap-field { display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 700; color: #14183a; }
+.ap-req { color: #e11d48; font-weight: 800; }
+.ap-field input, .ap-field textarea { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1.5px solid #cbd2e6; border-radius: 10px; background: #fff; color: #1b2550; font: inherit; font-size: 16px; font-weight: 500; }
+.ap-field textarea { resize: vertical; line-height: 1.5; min-height: 96px; }
+.ap-field input:focus, .ap-field textarea:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, .16); }
+.ap-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ap-old { color: #8a93a8 !important; text-decoration: line-through; }
+.ap-theme-starter .ap-price { background: #f1ebfd; border-color: #d6c7f7; }
+.ap-theme-premium .ap-price { background: #f1ebfd; border-color: #d6c7f7; }
+.ap-theme-advance .ap-price { background: #e6faf5; border-color: #9fe3d3; }
+
+.ap-check { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #14183a; cursor: pointer; }
+.ap-check input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #7c3aed; }
+
+/* Save button, centred, themed per plan */
+.ap-actions { display: flex; justify-content: center; padding-top: 6px; }
+.ap-save { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 250px; height: 48px; padding: 0 30px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.ap-save svg { width: 20px; height: 20px; }
+.ap-theme-starter .ap-save { background: #f3efff; color: #6d28d9; border: 1.5px solid #b9a4f5; }
+.ap-theme-starter .ap-save:hover { background: #ebe3ff; }
+.ap-theme-premium .ap-save { background: linear-gradient(120deg, #9333ea, #7c3aed); color: #fff; border: 0; box-shadow: 0 8px 18px rgba(124, 58, 237, .32); }
+.ap-theme-premium .ap-save:hover { filter: brightness(1.06); }
+.ap-theme-advance .ap-save { background: #effcf9; color: #0f766e; border: 1.5px solid #3fc6b0; }
+.ap-theme-advance .ap-save:hover { background: #dff8f1; }
+
+@media (max-width: 1000px) { .ap-grid { grid-template-columns: 1fr; } }

@@ -12,7 +12,7 @@ namespace iTutor.Web.Controllers;
 /// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
@@ -422,18 +422,19 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         return View();
     }
 
-    public IActionResult Pricing()
+    public async Task<IActionResult> Pricing(CancellationToken ct)
     {
         logger.LogInformation("GET Study/Pricing requested by {UserName}", User.Identity?.Name);
-        return View();
+        return View(await paymentPlans.ListAsync(ct));
     }
 
-    public IActionResult Checkout(string? plan)
+    public async Task<IActionResult> Checkout(string? plan, CancellationToken ct)
     {
         var key = (plan ?? "premium").ToLowerInvariant();
-        if (key is not ("starter" or "premium" or "advance")) key = "premium";
-        logger.LogInformation("GET Study/Checkout ({Plan}) requested by {UserName}", key, User.Identity?.Name);
-        return View("Checkout", key);
+        var row = await paymentPlans.GetAsync(key, ct) ?? await paymentPlans.GetAsync("premium", ct);
+        if (row is null) return NotFound();
+        logger.LogInformation("GET Study/Checkout ({Plan}) requested by {UserName}", row.Key, User.Identity?.Name);
+        return View("Checkout", row);
     }
 
     public IActionResult Performance() => View();

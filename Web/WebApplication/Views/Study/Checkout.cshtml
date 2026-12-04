@@ -1,17 +1,15 @@
-@model string
+@model iTutor.Web.Models.PaymentPlanRow
 @{
     ViewData["Title"] = "Checkout";
     Layout = "_DashboardLayout";
 
-    var (planName, planSub, oldPrice, price, save, featured, features) = Model switch
-    {
-        "starter" => ("Starter", "Basic preparation", "₹99", "₹49", "Save ₹50", false,
-            new[] { "Last 3 years of MCQs", "Sample chapters", "Audio for selected Q&A", "AI bot: 10 queries a day" }),
-        "advance" => ("Advance", "Best for complete preparation", "₹999", "₹499", "Save ₹500", false,
-            new[] { "Everything in Premium", "Unlimited AI doubt solving", "Mock tests and analytics", "Offline downloads and priority support" }),
-        _ => ("Premium", "Complete NEET preparation", "₹499", "₹299", "Save ₹200", true,
-            new[] { "All 10 years of MCQs", "Full subject-wise text", "Audio for all Q&A", "AI bot: 100 queries a day" }),
-    };
+    var planName = Model.Name;
+    var planSub = Model.Subtitle;
+    var oldPrice = "₹" + Model.OldPriceRupees;
+    var price = "₹" + Model.PriceRupees;
+    var save = "Save ₹" + (Model.OldPriceRupees - Model.PriceRupees);
+    var featured = Model.IsFeatured;
+    var features = Model.Features;
 }
 
 @section Styles {
