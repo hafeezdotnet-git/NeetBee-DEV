@@ -1,5 +1,6 @@
 /* Questions & Answers page (Study/QuestionBank). Matches the approved reference design. */
-.qb-page { max-width: 1400px; margin: 0 auto; padding: 18px 8px 40px; color: #1b2550; font-family: inherit; }
+/* Full content width with no extra padding, the same as the Mock Tests page (.ms-page). */
+.qb-page { max-width: none; margin: 0; padding: 0 0 40px; color: #1b2550; font-family: inherit; }
 
 /* Banner */
 .qb-hero { position: relative; overflow: hidden; border-radius: 20px; min-height: 164px; padding: 30px 40px 30px 226px; background: linear-gradient(100deg, #1638b5 0%, #2448d6 55%, #3564ee 100%); color: #fff; box-shadow: 0 10px 28px rgba(28, 56, 170, .25); }

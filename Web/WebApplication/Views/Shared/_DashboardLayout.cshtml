@@ -9,7 +9,7 @@
 <head>
     <partial name="_Head" />
     <link rel="stylesheet" href="/css/neetbee-dashboard.css?v=3">
-    <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=28">
+    <link rel="stylesheet" href="/css/neetbee-dashboard-overrides.css?v=30">
     <link rel="stylesheet" href="/css/neetbee-dashboard-redesign.css?v=22">
     <link rel="stylesheet" href="/css/neetbee-confirm.css?v=1">
     <link rel="stylesheet" href="/css/neetbee-ad-bar.css?v=3">
@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="/css/neetbee-nav-progress.css?v=1">
     <link rel="stylesheet" href="/css/neetbee-member-shell.css?v=1">
     @await RenderSectionAsync("Styles", required: false)
+    @* One banner height on every page (the Question Bank banner); after the page styles so it wins. *@
+    <link rel="stylesheet" href="/css/neetbee-page-hero.css?v=1">
 </head>
 <body class="dashboard-body neetbee-theme">
     <div class="nb-progress" id="nb-progress" aria-hidden="true"><div class="nb-progress-bar"></div></div>

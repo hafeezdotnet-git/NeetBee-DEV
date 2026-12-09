@@ -789,7 +789,8 @@ body.neetbee-theme:not(.dark) .nb-sidebar-toggle:hover { background: #0a7ae6; bo
 }
 
 /* ---------- Audio Learning page ---------- */
-.audio-page { display: grid; gap: 22px; padding: 22px 26px 40px; color: #10204b; }
+/* Full content width with no extra side or top padding, the same as the Mock Tests page (.ms-page). */
+.audio-page { display: grid; gap: 22px; padding: 0 0 40px; color: #10204b; }
 .audio-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, 1fr); align-items: center; gap: 20px; min-height: 250px; padding: 30px 34px; border-radius: 22px; background: radial-gradient(ellipse at 90% 30%, #7c3aed 0, transparent 50%), linear-gradient(100deg, #1d4ed8 0%, #4338ca 55%, #6d28d9 100%); color: #ffffff; overflow: hidden; }
 .audio-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: 12px; font-weight: 800; letter-spacing: .6px; }
 .audio-badge svg { width: 16px; height: 16px; }
@@ -837,7 +838,7 @@ body.neetbee-theme:not(.dark) .nb-sidebar-toggle:hover { background: #0a7ae6; bo
 .play-audio svg { width: 14px; height: 14px; }
 .play-audio:hover { background: #f5f3ff; }
 @media (max-width: 1000px) { .audio-library { grid-template-columns: minmax(0, 1fr); } .audio-library-art { min-height: 160px; } .audio-hero { grid-template-columns: minmax(0, 1fr); } .audio-hero-art { display: none; } }
-@media (max-width: 760px) { .audio-page { padding: 16px 14px 32px; } .audio-filters { grid-template-columns: minmax(0, 1fr); } .audio-filters .audio-apply { justify-content: center; } .audio-row { grid-template-columns: 44px minmax(0, 1fr); } .audio-row-icon { width: 44px; height: 44px; } .audio-row-time { grid-column: 2; } .play-audio { grid-column: 2; justify-self: start; } .audio-stats div { padding-right: 14px; } }
+@media (max-width: 760px) { .audio-page { padding: 0 0 32px; } .audio-filters { grid-template-columns: minmax(0, 1fr); } .audio-filters .audio-apply { justify-content: center; } .audio-row { grid-template-columns: 44px minmax(0, 1fr); } .audio-row-icon { width: 44px; height: 44px; } .audio-row-time { grid-column: 2; } .play-audio { grid-column: 2; justify-self: start; } .audio-stats div { padding-right: 14px; } }
 
 /* Audio hero: match the target height, with the art sized to the banner */
 .audio-hero { min-height: 0; padding: 26px 34px; }
@@ -845,7 +846,8 @@ body.neetbee-theme:not(.dark) .nb-sidebar-toggle:hover { background: #0a7ae6; bo
 .audio-hero-art svg { width: auto; height: 210px; max-width: 100%; }
 
 /* ---------- MCQ Practice page ---------- */
-.mcq-page { display: grid; gap: 22px; padding: 22px 26px 40px; color: #10204b; }
+/* Full content width with no extra side or top padding, the same as the Mock Tests page (.ms-page). */
+.mcq-page { display: grid; gap: 22px; padding: 0 0 40px; color: #10204b; }
 .mcq-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, 1fr); align-items: center; gap: 20px; padding: 26px 34px; border-radius: 22px; background: radial-gradient(ellipse at 88% 40%, #a855f7 0, transparent 50%), linear-gradient(100deg, #1d4ed8 0%, #4338ca 55%, #7c3aed 100%); color: #ffffff; overflow: hidden; }
 .mcq-badge { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: 12px; font-weight: 800; letter-spacing: .6px; }
 .mcq-hero h1 { margin: 12px 0 10px; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.05; font-weight: 900; }
@@ -904,7 +906,7 @@ body.neetbee-theme:not(.dark) .nb-sidebar-toggle:hover { background: #0a7ae6; bo
 .mcq-next { background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #ffffff; box-shadow: 0 10px 22px rgba(124, 58, 237, .3); }
 .mcq-next:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 @media (max-width: 1000px) { .mcq-main { grid-template-columns: minmax(0, 1fr); } .mcq-hero { grid-template-columns: minmax(0, 1fr); } .mcq-hero-art { display: none; } }
-@media (max-width: 760px) { .mcq-page { padding: 16px 14px 32px; } #answer-options { grid-template-columns: minmax(0, 1fr); } .mcq-actions { grid-template-columns: minmax(0, 1fr); } .mcq-explain { justify-self: stretch; } }
+@media (max-width: 760px) { .mcq-page { padding: 0 0 32px; } #answer-options { grid-template-columns: minmax(0, 1fr); } .mcq-actions { grid-template-columns: minmax(0, 1fr); } .mcq-explain { justify-self: stretch; } }
 
 /* MCQ panels share one height */
 .mcq-main { align-items: stretch; }
@@ -1225,3 +1227,7 @@ body.nb-sidebar-collapsed .nb-sidebar-toggle { top: 22px; }
     .crs-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
     .crs-filters .filter { width: 100%; min-width: 0; height: 46px; padding: 0 10px; justify-content: center; font-size: 15px; box-sizing: border-box; }
 }
+
+/* Previous Year Papers: full content width with no extra side or top padding, the same as Mock Tests (Courses keeps its padding). */
+.pyq-page { padding: 0 0 40px; }
+@media (max-width: 760px) { .pyq-page { padding: 0 0 32px; } }

@@ -186,3 +186,8 @@
 @media (max-width: 420px) {
     .md-start-grid { grid-template-columns: 1fr; }
 }
+
+/* Computer screens: the member dashboard is shown 15% larger (text, cards, icons and spacing). Phones keep normal size. */
+@media (min-width: 761px) {
+    .md-dash.pl-scope { zoom: 1.15; }
+}

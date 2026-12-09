@@ -81,3 +81,18 @@
 .hs-hero .hs-mascot { flex: none; height: 120px; width: auto; max-width: 140px; margin-left: 0; object-fit: contain; }
 .hs-hero .hs-hero-copy { flex: 1; min-width: 0; }
 @media (max-width: 900px) { .hs-hero .hs-mascot { height: 90px; } }
+
+/* Phones: icon + text on one row, full-width button below. */
+@media (max-width: 760px) {
+  .hs-need, .hs-tickets { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px 14px; padding: 18px 16px; }
+  .hs-need-art, .hs-ticket-art { width: 52px; height: 52px; }
+  .hs-need-art svg { width: 48px; height: 48px; }
+  .hs-ticket-art { border-radius: 14px; }
+  .hs-ticket-art svg { width: 28px; height: 28px; }
+  .hs-need-copy { flex: none; min-width: 0; }
+  .hs-need-copy h3 { font-size: 18px; }
+  .hs-need-copy p { font-size: 14px; }
+  .hs-need > :not(.hs-need-art):not(.hs-ticket-art):not(.hs-need-copy),
+  .hs-tickets > :not(.hs-need-art):not(.hs-ticket-art):not(.hs-need-copy) { grid-column: 1 / -1; }
+  .hs-need .hs-cta, .hs-tickets .hs-cta-outline { width: 100%; justify-content: center; height: 48px; }
+}
