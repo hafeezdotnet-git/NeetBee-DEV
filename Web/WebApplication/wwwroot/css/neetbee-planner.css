@@ -744,3 +744,12 @@ body.neetbee-theme.dark .pl-page .pl-tabs [role="tab"]:not([aria-selected="true"
     .pl-generate { justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 0 14px; font-size: 14.5px; white-space: nowrap; }
     .pl-generate svg { width: 16px; height: 16px; }
 }
+
+/* step 3 header row: title, search box and chapter count on one centre line; room for the icon below the title */
+@container planner (min-width: 861px) {
+    .pl-step-3 .pl-step-side { top: 16px; }
+    .pl-page .pl-step-3 .pl-picker-tools { min-height: 68px; align-items: flex-start; padding-top: 0; }
+    .pl-page .pl-step-3 .pl-search input { height: 34px; min-height: 34px; }
+    .pl-page .pl-step-3 [data-picker-count] { line-height: 34px; white-space: nowrap; }
+    .pl-step-3 .pl-step-icon { margin-top: 6px; }
+}
