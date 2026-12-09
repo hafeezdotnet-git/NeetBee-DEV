@@ -123,7 +123,7 @@ body.neetbee-theme.dark .vqa {
 }
 .vqa select:focus-visible { outline: 3px solid var(--vqa-accent-2); outline-offset: 1px; }
 body.neetbee-theme.dark .vqa select option { background: #0b1f40; color: #f3f7ff; }
-.vqa-select-flag select, .vqa-.cs-button-flag .cs-button { padding-left: 50px; }
+.vqa-select-flag select, .vqa-select-flag .cs-button { padding-left: 50px; }
 .vqa-flag {
     position: absolute;
     left: 15px;
@@ -382,7 +382,7 @@ body.neetbee-theme.dark .vqa-ctl-stop { color: #f87171; border-color: #f87171; }
     .vqa-engine { padding: 7px 10px; font-size: 12px; }
     .vqa-panel { padding: 14px; }
     .vqa select, .vqa .cs-button { padding: 11px 32px 11px 12px; font-size: 14px; }
-    .vqa-select-flag select, .vqa-.cs-button-flag .cs-button { padding-left: 44px; }
+    .vqa-select-flag select, .vqa-select-flag .cs-button { padding-left: 44px; }
     .vqa-flag { left: 12px; }
     .vqa-select-wrap::after, .vqa-.cs-button-wrap::after { right: 12px; }
     .vqa-play-icon { width: 48px; height: 48px; }
@@ -509,7 +509,7 @@ body.neetbee-theme.dark .vqa {
     .vqa-filter-row { gap: 10px; }
     .vqa-filter-row > .vqa-field:last-of-type { max-width: none; }
     /* 16px stops phone browsers from zooming in when a dropdown is tapped. */ .vqa select, .vqa .cs-button, .vqa-filters .vqa-field select, .vqa-filters .vqa-field .cs-button { padding: 11px 30px 11px 12px; font-size: 16px; }
-    .vqa-select-flag select, .vqa-.cs-button-flag .cs-button { padding-left: 44px; }
+    .vqa-select-flag select, .vqa-select-flag .cs-button { padding-left: 44px; }
     .vqa-filters .vqa-select-wrap::after, .vqa-filters .vqa-.cs-button-wrap::after { right: 12px; }
 }
 
@@ -1090,4 +1090,22 @@ body.neetbee-theme.dark .vqa-assistant-card p, body.neetbee-theme.dark .vqa-moti
 /* Computer screens: the Voice Q&A page is shown 10% larger (text, cards, buttons and spacing). Phones keep normal size. */
 @media (min-width: 761px) {
     .vqa-page { zoom: 1.1; }
+}
+
+/* Speech engine + settings menu merged into one button. */
+.vqa-voice-btn { gap: 8px; border: 1.5px solid #b9a4f5; border-radius: 999px; padding: 9px 12px 9px 14px; background: #f5f1ff; color: #5525d5; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.vqa-voice-btn svg { flex: none; color: #672be4; }
+.vqa-voice-chev { transition: transform .15s ease; }
+.vqa-voice-btn:hover { border-color: #6a2cf5; background: #efe8ff; }
+.vqa-voice-btn[aria-expanded="true"] { border-color: #6a2cf5; background: #efe8ff; box-shadow: 0 0 0 3px rgba(106, 44, 245, .14); }
+.vqa-voice-btn[aria-expanded="true"] .vqa-voice-chev { transform: rotate(180deg); }
+.vqa-voice-btn:focus-visible { outline: 3px solid #9b7bf7; outline-offset: 2px; }
+body.neetbee-theme.dark .vqa-voice-btn { background: rgba(139, 123, 255, .18); border-color: rgba(139, 123, 255, .55); color: #d6ceff; }
+body.neetbee-theme.dark .vqa-voice-btn svg { color: #b4a9ff; }
+@media (max-width: 640px) {
+    .vqa-voice-btn { padding: 8px 10px; font-size: 12px; gap: 6px; }
+    .vqa-voice-btn #vqa-engine-label { display: inline; }
+}
+@media (max-width: 380px) {
+    .vqa-voice-btn #vqa-engine-label { display: none; }
 }

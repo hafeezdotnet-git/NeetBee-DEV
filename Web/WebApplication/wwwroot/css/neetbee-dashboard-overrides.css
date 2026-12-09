@@ -1231,3 +1231,10 @@ body.nb-sidebar-collapsed .nb-sidebar-toggle { top: 22px; }
 /* Previous Year Papers: full content width with no extra side or top padding, the same as Mock Tests (Courses keeps its padding). */
 .pyq-page { padding: 0 0 40px; }
 @media (max-width: 760px) { .pyq-page { padding: 0 0 32px; } }
+
+/* Phones: the fixed bottom menu covered the end of the footer. Reserve its height below the footer
+   (the last thing on the page) instead of below the page content. */
+@media (max-width: 760px) {
+  .nb-main { padding-bottom: 24px; }
+  body .nb-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+}

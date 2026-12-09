@@ -726,12 +726,26 @@
 
         const topbar = document.querySelector(".nb-topbar");
         // Line the bar up with the page column, just below the sticky site header.
+        // Screen positions already include the page zoom (layout 0.8 x Voice Q&A 1.1), and the bar's own
+        // left/width are zoomed again, so divide by the bar's effective zoom to land on the same pixels.
+        const effectiveZoom = (el) => {
+            if (typeof el.currentCSSZoom === "number" && el.currentCSSZoom > 0) return el.currentCSSZoom;
+            let z = 1;
+            for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+                const v = parseFloat(getComputedStyle(node).zoom);
+                if (v > 0) z *= v;
+            }
+            return z || 1;
+        };
+        // Same left edge and width as the question cards.
         const place = () => {
-            const box = root.getBoundingClientRect();
+            const target = cards()[0] || root;
+            const box = target.getBoundingClientRect();
             const top = topbar ? Math.max(0, topbar.getBoundingClientRect().bottom) : 0;
-            els.mini.style.setProperty("--vqa-mini-top", `${Math.round(top + 8)}px`);
-            els.mini.style.setProperty("--vqa-mini-left", `${Math.round(box.left)}px`);
-            els.mini.style.setProperty("--vqa-mini-width", `${Math.round(box.width)}px`);
+            const z = effectiveZoom(els.mini);
+            els.mini.style.setProperty("--vqa-mini-top", `${Math.round((top + 8) / z)}px`);
+            els.mini.style.setProperty("--vqa-mini-left", `${Math.round(box.left / z)}px`);
+            els.mini.style.setProperty("--vqa-mini-width", `${Math.round(box.width / z)}px`);
         };
         // Show the bar whenever the main Play controls have scrolled up behind the sticky header.
         // Checked on every scroll and resize (two cheap position reads), so it reappears every time.
