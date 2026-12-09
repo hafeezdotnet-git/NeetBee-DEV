@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ namespace iTutor.Web.Controllers;
 /// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans, TestAttemptStore testAttempts) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
@@ -317,12 +318,13 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         try
         {
             var years = await tutorial.GetYearsAsync(accessToken, cancellationToken);
-            return View("PerformanceTest", new MockTestSetup(years));
+            return View("PerformanceTest", new MockTestSetup(years, null, await LoadHistoryAsync(TestTypes.Performance, cancellationToken)));
         }
         catch (HttpRequestException ex)
         {
             logger.LogError(ex, "Performance test years could not load from the tutorial service");
-            return View("PerformanceTest", new MockTestSetup([], "Previous papers could not be loaded right now. Please try again in a moment."));
+            return View("PerformanceTest", new MockTestSetup([], "Previous papers could not be loaded right now. Please try again in a moment.",
+                await LoadHistoryAsync(TestTypes.Performance, cancellationToken)));
         }
     }
 
@@ -341,14 +343,15 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
             var chosen = SelectSections(NeetPattern.PerformanceSections, subjects, subjectsSet);
             if (chosen.Count == 0)
             {
-                return View("PerformanceTest", new MockTestSetup(years, NoSubjectsMessage));
+                return View("PerformanceTest", new MockTestSetup(years, NoSubjectsMessage, await LoadHistoryAsync(TestTypes.Performance, cancellationToken)));
             }
 
             var (questions, warnings) = await PickQuestionsAsync(accessToken, chosen, chosenYear, cancellationToken);
 
             if (questions.Count == 0)
             {
-                return View("PerformanceTest", new MockTestSetup(years, "No questions are available for this choice. Try another year."));
+                return View("PerformanceTest", new MockTestSetup(years, "No questions are available for this choice. Try another year.",
+                    await LoadHistoryAsync(TestTypes.Performance, cancellationToken)));
             }
 
             var scope = chosenYear is null ? "All Previous Papers" : $"{chosenYear} Paper";
@@ -359,6 +362,105 @@ public sealed class StudyController(ILogger<StudyController> logger, TutorialCli
         {
             logger.LogError(ex, "Performance test questions could not load from the tutorial service");
             return View("PerformanceTest", new MockTestSetup([], "Questions could not be loaded right now. Please try again in a moment."));
+        }
+    }
+
+    /// <summary>
+    /// Saves a submitted Performance Test or Mock Test to the member's history (sent by mock-test.js).
+    /// The browser only sends which option was chosen; the marks are worked out here from the question bank.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveTestAttempt([FromBody] SaveTestAttemptRequest request, CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Unauthorized();
+        if (!ModelState.IsValid) return BadRequest(new { error = "The test result was not complete, so it was not saved." });
+        var testType = TestTypes.Normalize(request.TestType);
+        if (testType is null) return BadRequest(new { error = "Unknown test type." });
+        if (await AccessTokenAsync() is not { } accessToken) return Unauthorized();
+
+        try
+        {
+            var catalog = await questionCache.GetCatalogAsync(accessToken, cancellationToken);
+            var byId = catalog.Questions.GroupBy(q => q.Id).ToDictionary(g => g.Key, g => g.First());
+
+            var answers = new List<TestAttemptAnswer>();
+            foreach (var sent in request.Answers)
+            {
+                if (!byId.TryGetValue(sent.QuestionId, out var question)) continue;
+                int? chosen = sent.ChosenIndex is { } c && c >= 0 && c < question.Options.Count ? c : null;
+                answers.Add(new TestAttemptAnswer(answers.Count + 1, question.Id, question.Subject, chosen,
+                    question.CorrectIndex, chosen == question.CorrectIndex));
+            }
+            if (answers.Count == 0) return BadRequest(new { error = "None of the questions in this test were found." });
+
+            var id = await testAttempts.SaveAsync(userId, testType, request.Scope.Trim(), request.DurationSeconds, answers, cancellationToken);
+            logger.LogInformation("{TestType} test attempt {AttemptId} saved for UserId {UserId}: {Count} questions",
+                testType, id, userId, answers.Count);
+            return Json(new { id, url = Url.Action(nameof(TestAttempt), "Study", new { id }) });
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Test attempt not saved: questions could not load from the tutorial service");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Your result could not be saved right now." });
+        }
+        catch (SqlException ex)
+        {
+            logger.LogError(ex, "Test attempt not saved for UserId {UserId}. Has Database\\040_test_attempts.sql been run?", userId);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Your result could not be saved to history right now." });
+        }
+    }
+
+    /// <summary>One attempt from the member's history: marks by subject and a question-by-question review.</summary>
+    public async Task<IActionResult> TestAttempt(int id, CancellationToken cancellationToken = default)
+    {
+        logger.LogInformation("GET Study/TestAttempt {AttemptId} requested by {UserName}", id, User.Identity?.Name);
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Challenge();
+
+        (TestAttemptSummary Attempt, IReadOnlyList<TestAttemptAnswer> Answers)? found;
+        try
+        {
+            found = await testAttempts.GetAttemptAsync(userId, id, cancellationToken);
+        }
+        catch (SqlException ex)
+        {
+            logger.LogError(ex, "Test attempt {AttemptId} could not be read", id);
+            return NotFound();
+        }
+        if (found is not { } attempt) return NotFound();   // not this member's attempt
+
+        IReadOnlyDictionary<int, VoiceQuestion> byId = new Dictionary<int, VoiceQuestion>();
+        string? notice = null;
+        if (await AccessTokenAsync() is { } accessToken)
+        {
+            try
+            {
+                var catalog = await questionCache.GetCatalogAsync(accessToken, cancellationToken);
+                byId = catalog.Questions.GroupBy(q => q.Id).ToDictionary(g => g.Key, g => g.First());
+            }
+            catch (HttpRequestException ex)
+            {
+                logger.LogWarning(ex, "Question text for test attempt {AttemptId} could not load", id);
+                notice = "The question text could not be loaded right now, so only your answers are shown.";
+            }
+        }
+
+        var items = attempt.Answers.Select(a => new TestAttemptReviewItem(a, byId.GetValueOrDefault(a.QuestionId))).ToList();
+        return View(new TestAttemptDetail(attempt.Attempt, items, notice));
+    }
+
+    /// <summary>The member's saved attempts of one test type. An unavailable history table never breaks the page.</summary>
+    private async Task<TestHistory> LoadHistoryAsync(string testType, CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return TestHistory.Empty;
+        try
+        {
+            return new TestHistory(await testAttempts.GetHistoryAsync(userId, testType, 50, cancellationToken));
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning(ex, "Test history unavailable for UserId {UserId}. Run Database\\040_test_attempts.sql", userId);
+            return new TestHistory([], "Your test history could not be loaded right now.");
         }
     }
 

@@ -5,7 +5,7 @@ using iTutor.Web.Models;
 namespace iTutor.Web.Services;
 
 /// <summary>Sidebar links for students and the admin page. Stored in dbo.SidebarLinks.</summary>
-public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<SidebarLinkStore> logger)
+public sealed class SidebarLinkStore(IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache, ILogger<SidebarLinkStore> logger)
 {
     /// <summary>Used when the table is missing (script 013 not yet run), so student pages keep working.</summary>
     private static readonly SidebarLink[] Defaults =
@@ -20,6 +20,7 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
         new("mock-tests", "Learning", "Study", "MockTests", "clipboard", "Mock Tests", "Full-length timed exams", "nb-nav-item", 60),
         new("performance-test", "Learning", "Study", "PerformanceTest", "trophy", "Performance Test", "Marks by subject and total", "nb-nav-item", 70),
         new("audio-learning", "Learning", "Study", "AudioLearning", "headphones", "Audio Learning", "Listen to lessons on the go", "nb-nav-item", 80),
+        new("planner", "Learning", "Planner", "Index", "calendar", "Planner", "Your personal NEET study plan", "nb-nav-item nb-nav-new", 85),
         new("questions-answers", "Learning", "Study", "QuestionBank", "file", "Questions & Answers", "Browse questions with answers", "nb-nav-item", 90),
         new("voice-qa", "Learning", "Study", "VoiceQa", "headphones", "Voice Q&A", "Questions read aloud to you", "nb-nav-item", 100),
         new("performance", "My Progress", "Study", "Performance", "chart", "Performance", "Scores and weak areas", "nb-nav-item", 110),
@@ -31,11 +32,22 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
         new("helpdesk", "Account", "HelpDesk", "Tickets", "headset", "Helpdesk", "Raise and track support tickets", "nb-nav-item", 170)
     ];
 
+    /// <summary>Links shown under the Planner's heading, and how far after Planner each one comes.</summary>
+    private static readonly Dictionary<string, int> StudyGroupOffsets = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["previous-year-papers"] = 12,
+        ["mcq-practice"] = 14,
+        ["voice-qa"] = 16
+    };
+
     private string ConnectionString => configuration.GetConnectionString("NeetBee")
         ?? throw new InvalidOperationException("ConnectionStrings:NeetBee is not configured.");
 
-    /// <summary>Every link, enabled or not. Used by the admin page.</summary>
-    public async Task<IReadOnlyList<SidebarLink>> GetAllAsync(CancellationToken ct)
+    /// <summary>Every link, enabled or not (cached; cleared whenever a link is changed).</summary>
+    public Task<IReadOnlyList<SidebarLink>> GetAllAsync(CancellationToken ct) =>
+        cache.GetOrCreateAsync<IReadOnlyList<SidebarLink>>(WebCacheKeys.SidebarLinks, LoadAllAsync, WebCacheKeys.SettingsLifetime, ct);
+
+    private async Task<IReadOnlyList<SidebarLink>> LoadAllAsync(CancellationToken ct)
     {
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(ct);
@@ -59,6 +71,21 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
             links = Defaults;
         }
 
+        // The Planner link shows even before Database\039_sidebar_planner.sql adds it to dbo.SidebarLinks.
+        // Once the row exists, Admin > Manage User Links controls it like any other link.
+        if (!links.Any(l => string.Equals(l.Id, "planner", StringComparison.OrdinalIgnoreCase)))
+            links = links.Append(Defaults.First(l => l.Id == "planner")).OrderBy(l => l.SortOrder).ToList();
+
+        // Previous Year Papers, MCQ Practice and Voice Q&A sit under the same heading as Planner ("Study"),
+        // straight after My Tests. Database\041_sidebar_study_group.sql stores the same order in dbo.SidebarLinks.
+        var planner = links.First(l => string.Equals(l.Id, "planner", StringComparison.OrdinalIgnoreCase));
+        links = links
+            .Select(l => StudyGroupOffsets.TryGetValue(l.Id, out var offset)
+                ? l with { GroupName = planner.GroupName, SortOrder = planner.SortOrder + offset }
+                : l)
+            .OrderBy(l => l.SortOrder).ThenBy(l => l.Id, StringComparer.Ordinal)
+            .ToList();
+
         return links
             .Where(l => l.IsEnabled)
             .GroupBy(l => l.GroupName)
@@ -77,7 +104,9 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
         command.Parameters.Add("@Description", SqlDbType.NVarChar, 120).Value = description;
         command.Parameters.Add("@CssClass", SqlDbType.VarChar, 60).Value = cssClass;
         command.Parameters.Add("@Id", SqlDbType.VarChar, 40).Value = id;
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await cache.RemoveAsync(WebCacheKeys.SidebarLinks, ct);
+        return changed;
     }
 
     /// <summary>Sets the display order of one link (the Order box on Manage User Links).</summary>
@@ -88,7 +117,9 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
         await using var command = new SqlCommand("UPDATE dbo.SidebarLinks SET SortOrder = @SortOrder WHERE Id = @Id;", connection);
         command.Parameters.Add("@SortOrder", SqlDbType.Int).Value = sortOrder;
         command.Parameters.Add("@Id", SqlDbType.VarChar, 40).Value = id;
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await cache.RemoveAsync(WebCacheKeys.SidebarLinks, ct);
+        return changed;
     }
 
     public async Task<bool> SetEnabledAsync(string id, bool enabled, CancellationToken ct)
@@ -98,7 +129,9 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
         await using var command = new SqlCommand("UPDATE dbo.SidebarLinks SET IsEnabled = @IsEnabled WHERE Id = @Id;", connection);
         command.Parameters.Add("@IsEnabled", SqlDbType.Bit).Value = enabled;
         command.Parameters.Add("@Id", SqlDbType.VarChar, 40).Value = id;
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await cache.RemoveAsync(WebCacheKeys.SidebarLinks, ct);
+        return changed;
     }
 
     public async Task<bool> DeleteAsync(string id, CancellationToken ct)
@@ -122,6 +155,7 @@ public sealed class SidebarLinkStore(IConfiguration configuration, ILogger<Sideb
             parameter.Value = id;
             removed += await command.ExecuteNonQueryAsync(ct);
         }
+        await cache.RemoveAsync(WebCacheKeys.SidebarLinks, ct);
         return removed;
     }
 

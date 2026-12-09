@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using iTutor.Common.Caching;
 using iTutor.Common.Logging;
 using Serilog;
 using Serilog.Context;
@@ -42,6 +43,10 @@ builder.Services.AddAuthorization();
 
 // ---- Voice Q&A: questions and saved progress from SQL Server (dbo.Questions, "NeetBee" connection string) ----
 builder.Services.AddScoped<IVoiceQuestionService, SqlVoiceQuestionService>();
+
+// ---- Redis cache ("Redis" section) with the question bank loaded when the service starts ----
+builder.Services.AddNeetBeeCache(builder.Configuration);
+builder.Services.AddQuestionCatalog();
 
 // ---- Azure AI Speech (optional; without a key the Voice Q&A page uses browser speech instead) ----
 builder.Services.AddMemoryCache();

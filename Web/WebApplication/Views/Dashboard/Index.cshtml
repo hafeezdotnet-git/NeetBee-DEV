@@ -1,180 +1,257 @@
-@model DashboardViewModel
+@model MemberDashboardViewModel
+@inject iTutor.Web.Services.PlannerClock Clock
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_DashboardLayout";
     var p = Model.Progress;
+    var planner = Model.Planner;
+    var today = planner?.TodayTasks ?? Array.Empty<PlannerTaskDto>();
+    var todayDone = today.Count(t => t.IsCompleted);
+    var todayPending = today.Count - todayDone;
+    var todayMinutes = today.Sum(t => t.DurationMinutes);
+    var todayPercent = today.Count == 0 ? 0 : (int)Math.Round(100.0 * todayDone / today.Count);
+    string Hours(int minutes) => minutes < 60 ? $"{minutes} min" : minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60} h {minutes % 60} m";
+    string TypeLabel(string type) => type switch { "MockTest" => "Mock test", "Custom" => "Task", _ => type };
 }
 
-<section class="nb-welcome nb-welcome-hero" aria-labelledby="welcome-title">
-    <div>
-        <h1 id="welcome-title"><span class="nb-welcome-line">Welcome back,</span><span class="nb-welcome-name">@Model.UserName! &#128075;</span></h1>
-        <p class="nb-muted">Your NEET journey continues. Let's achieve your goal!</p>
-    </div>
-    <img class="nb-welcome-art" src="/assets/neetbee/home/welcome-art.png?v=2" alt="" width="550" height="168">
-</section>
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-planner.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-member-dashboard.css?v=1">
+}
 
-<section class="nb-stats" aria-label="Learning statistics">
-    <div class="nb-card nb-stat">
-        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-streak.png" alt="" aria-hidden="true">
-        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-flame.png" alt="" aria-hidden="true">
-        <div><strong>@p.StreakDays Days</strong><span>Learning Streak</span></div>
-    </div>
-    <div class="nb-card nb-stat">
-        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-goal.png" alt="" aria-hidden="true">
-        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-ring.png" alt="" aria-hidden="true">
-        <div><strong>@(p.DailyGoalPercent)%</strong><span>Daily Goal Completed</span></div>
-    </div>
-    <div class="nb-card nb-stat">
-        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-courses.png" alt="" aria-hidden="true">
-        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-stack.png" alt="" aria-hidden="true">
-        <div><strong>@p.CoursesEnrolled</strong><span>Courses Enrolled</span></div>
-    </div>
-    <div class="nb-card nb-stat">
-        <img class="nb-stat-icon" src="/assets/neetbee/home/stat-questions.png" alt="" aria-hidden="true">
-        <img class="nb-stat-deco" src="/assets/neetbee/home/deco-clipboard.png" alt="" aria-hidden="true">
-        <div><strong>@p.QuestionsPracticed</strong><span>Questions Practiced</span></div>
-    </div>
-</section>
+@Html.AntiForgeryToken()
 
-<section class="nb-section" aria-labelledby="continue-title">
-    <div class="nb-card nb-continue nb-continue-hero">
-        <img class="nb-continue-cap" src="/assets/neetbee/home/continue-cap.png?v=5" alt="" aria-hidden="true">
-        @if (p.ContinueLearning is { } lesson)
-        {
-            <div>
-                <h2 id="continue-title">Continue Learning</h2>
-                <strong>@lesson.Subject – @lesson.Lesson</strong>
-            </div>
-            <div>
-                <span class="nb-muted">@(lesson.Percent)% completed</span>
-                <div class="nb-progress"><span style="width:@(lesson.Percent)%"></span></div>
-            </div>
-            <a class="nb-btn" asp-controller="Study" asp-action="McqPractice">Continue</a>
-        }
-        else
-        {
-            <div>
-                <h2 id="continue-title">Continue Learning</h2>
-                <span class="nb-muted">No lesson in progress yet. Start with a course.</span>
-            </div>
-            <div></div>
-            <a class="nb-btn" asp-controller="Study" asp-action="Courses">Browse Courses</a>
-        }
-    </div>
-</section>
+<div class="pl-scope md-dash" id="member-dashboard">
 
-<section class="nb-section" aria-labelledby="subjects-title">
-    <div class="nb-section-title">
-        <h2 id="subjects-title">Explore Subjects</h2>
-        <a class="nb-muted" asp-controller="Study" asp-action="Courses">View All Subjects →</a>
-    </div>
-    <div class="nb-subjects">
-        <article class="nb-card nb-subject nb-subject-biology">
-            <header class="nb-subject-head">
-                <img class="nb-subject-art" src="/assets/neetbee/subjects/biology-art.png" alt="" aria-hidden="true">
-                <img class="nb-subject-icon" src="/assets/neetbee/subjects/biology-icon.png" alt="" aria-hidden="true">
-                <div>
-                    <h3>BIOLOGY</h3>
-                    <p>BOTANY | ZOOLOGY</p>
-                </div>
-            </header>
-            <div class="nb-subject-body">
-                <div class="nb-subject-titlerow">
-                    <h3 class="nb-subject-name">Biology Masterclass</h3>
-                    <span class="nb-pill">Masterclass</span>
-                </div>
-                <p class="nb-muted">Botany &bull; Zoology</p>
-                <div class="nb-progress-label"><strong>@(p.BiologyPercent)% complete</strong></div>
-                <div class="nb-progress"><span style="width:@(p.BiologyPercent)%"></span></div>
-                <ul class="nb-subject-meta">
-                    <li><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>@(p.BiologyPercent)%<small>Progress</small></li>
-                </ul>
-                <a class="nb-btn nb-btn-block" asp-controller="Study" asp-action="Courses" asp-fragment="biology">Continue Biology &rsaquo;</a>
+    @* ---------------------------------------------------------------- hero *@
+    <section class="md-hero" aria-labelledby="md-hero-title">
+        <div class="md-hero-text">
+            <span class="md-hello">Welcome back, @Model.UserName! &#128075;</span>
+            <h1 id="md-hero-title">Crack NEET with <span>NEET BEE</span></h1>
+            <p>Practice tests, a full question bank, audio lessons and your own day-by-day study planner, all in one place.</p>
+            <div class="md-hero-actions">
+                @if (planner is null)
+                {
+                    <a class="pl-btn md-btn-white" asp-controller="Planner" asp-action="Index">Create my study plan</a>
+                }
+                else
+                {
+                    <a class="pl-btn md-btn-white" asp-controller="Planner" asp-action="Index">Open my planner</a>
+                }
+                <a class="pl-btn md-btn-ghost" asp-controller="Study" asp-action="MockTests">Start a practice test</a>
             </div>
-        </article>
-        <article class="nb-card nb-subject nb-subject-chemistry">
-            <header class="nb-subject-head">
-                <img class="nb-subject-art" src="/assets/neetbee/subjects/chemistry-art.png" alt="" aria-hidden="true">
-                <img class="nb-subject-icon" src="/assets/neetbee/subjects/chemistry-icon.png" alt="" aria-hidden="true">
-                <div>
-                    <h3>CHEMISTRY</h3>
-                    <p>PHYSICAL | ORGANIC | INORGANIC</p>
-                </div>
-            </header>
-            <div class="nb-subject-body">
-                <div class="nb-subject-titlerow">
-                    <h3 class="nb-subject-name">Chemistry Essentials</h3>
-                    <span class="nb-pill">Essentials</span>
-                </div>
-                <p class="nb-muted">Physical &bull; Organic &bull; Inorganic Chemistry</p>
-                <div class="nb-progress-label"><strong>@(p.ChemistryPercent)% complete</strong></div>
-                <div class="nb-progress"><span style="width:@(p.ChemistryPercent)%"></span></div>
-                <ul class="nb-subject-meta">
-                    <li><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>@(p.ChemistryPercent)%<small>Progress</small></li>
-                </ul>
-                <a class="nb-btn nb-btn-block" asp-controller="Study" asp-action="Courses" asp-fragment="chemistry">Continue Chemistry &rsaquo;</a>
-            </div>
-        </article>
-        <article class="nb-card nb-subject nb-subject-physics">
-            <header class="nb-subject-head">
-                <img class="nb-subject-art" src="/assets/neetbee/subjects/physics-art.png" alt="" aria-hidden="true">
-                <img class="nb-subject-icon" src="/assets/neetbee/subjects/physics-icon.png" alt="" aria-hidden="true">
-                <div>
-                    <h3>PHYSICS</h3>
-                    <p>CONCEPTS | NUMERICALS</p>
-                </div>
-            </header>
-            <div class="nb-subject-body">
-                <div class="nb-subject-titlerow">
-                    <h3 class="nb-subject-name">Physics Accelerator</h3>
-                    <span class="nb-pill">Accelerator</span>
-                </div>
-                <p class="nb-muted">Concepts &bull; Numericals</p>
-                <div class="nb-progress-label"><strong>@(p.PhysicsPercent)% complete</strong></div>
-                <div class="nb-progress"><span style="width:@(p.PhysicsPercent)%"></span></div>
-                <ul class="nb-subject-meta">
-                    <li><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>@(p.PhysicsPercent)%<small>Progress</small></li>
-                </ul>
-                <a class="nb-btn nb-btn-block" asp-controller="Study" asp-action="Courses" asp-fragment="physics">Continue Physics &rsaquo;</a>
-            </div>
-        </article>
-    </div>
-</section>
-
-<section class="nb-lower-grid">
-    <div class="nb-card nb-panel">
-        <div class="nb-section-title">
-            <h2>Quick Practice</h2>
-            <a class="nb-btn" asp-controller="Study" asp-action="McqPractice">Practice Now →</a>
+            <ul class="md-hero-chips">
+                @if (planner is not null)
+                {
+                    <li><strong>@planner.DaysToExam</strong> days to NEET</li>
+                }
+                <li><strong>@Model.StreakDays</strong> day streak</li>
+                <li><strong>@Model.PreparationPercent%</strong> prepared</li>
+            </ul>
         </div>
-        <p class="nb-muted">Strengthen your concepts with daily MCQs.</p>
-        <div class="nb-quick-grid">
-            <a class="nb-quick" asp-controller="Study" asp-action="McqPractice"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/target.svg')" aria-hidden="true"></span>Daily MCQ</a>
-            <a class="nb-quick" asp-controller="Study" asp-action="Courses"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/book.svg')" aria-hidden="true"></span>Topic Wise</a>
-            <a class="nb-quick" asp-controller="Study" asp-action="MockTests"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/clipboard.svg')" aria-hidden="true"></span>Mixed Quiz</a>
-            <a class="nb-quick" asp-controller="Study" asp-action="Performance"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/flame.svg')" aria-hidden="true"></span>Weak Areas</a>
+        <div class="md-hero-art" aria-hidden="true">
+            <span class="md-orb md-orb-1"></span>
+            <span class="md-orb md-orb-2"></span>
+            <img class="md-bee" src="/img/neetbee-bee.png" alt="" width="190" height="190">
+            <img class="md-float md-float-physics" src="/assets/neetbee/subjects/physics-icon.png" alt="" width="64" height="64">
+            <img class="md-float md-float-chemistry" src="/assets/neetbee/subjects/chemistry-icon.png" alt="" width="64" height="64">
+            <img class="md-float md-float-biology" src="/assets/neetbee/subjects/biology-icon.png" alt="" width="64" height="64">
         </div>
-    </div>
+    </section>
 
-    <div class="nb-card nb-panel">
-        <div class="nb-section-title">
-            <h2>Upcoming Mock Tests</h2>
-            <a class="nb-btn" asp-controller="Study" asp-action="MockTests">View All →</a>
+    @* ---------------------------------------------------------------- stats *@
+    <section class="pl-stats md-stats" aria-label="Your numbers">
+        <div class="pl-stat pl-tone-orange">
+            <span class="pl-stat-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/flame.svg')" aria-hidden="true"></span></span>
+            <div><strong>@Model.StreakDays @(Model.StreakDays == 1 ? "day" : "days")</strong><span>Study streak</span><small>Best: @(planner?.Stats.LongestStreak ?? p.StreakDays) days</small></div>
         </div>
-        <p class="nb-muted">Practice with NEET pattern full-length tests.</p>
-        @if (p.UpcomingMockTests.Count == 0)
-        {
-            <p class="nb-muted">No mock tests are scheduled yet.</p>
-        }
-        else
-        {
-            foreach (var test in p.UpcomingMockTests)
+        <div class="pl-stat pl-tone-cyan">
+            <span class="pl-stat-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/clock.svg')" aria-hidden="true"></span></span>
+            <div><strong>@Hours(planner?.Stats.TodayMinutes ?? 0)</strong><span>Studied today</span><small>of @Hours(planner?.Stats.TodayPlannedMinutes ?? 0) planned</small></div>
+        </div>
+        <div class="pl-stat pl-tone-blue">
+            <span class="pl-stat-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span></span>
+            <div><strong>@Hours(planner?.Stats.WeekMinutes ?? 0)</strong><span>This week</span><small>of @Hours(planner?.Stats.WeekPlannedMinutes ?? 0) planned</small></div>
+        </div>
+        <div class="pl-stat pl-tone-purple">
+            <span class="pl-stat-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/target.svg')" aria-hidden="true"></span></span>
+            <div><strong>@p.QuestionsPracticed</strong><span>Questions practiced</span><small>@p.CoursesEnrolled courses enrolled</small></div>
+        </div>
+        <div class="pl-stat pl-tone-green">
+            <span class="pl-stat-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/check.svg')" aria-hidden="true"></span></span>
+            <div><strong>@(planner?.Stats.ChaptersCompleted ?? 0)/@(planner?.Stats.ChaptersTotal ?? 0)</strong><span>Chapters completed</span><small>in your study plan</small></div>
+        </div>
+    </section>
+
+    <div class="md-grid">
+        <div class="md-main">
+
+            @* ---------------------------------------------------------------- preparation progress *@
+            <section class="pl-card md-prep" aria-labelledby="md-prep-title">
+                <div class="pl-card-head">
+                    <div>
+                        <h2 id="md-prep-title">Preparation progress</h2>
+                        <p class="pl-muted">@(planner is null ? "Based on your courses. Create a study plan for chapter-wise tracking." : "Based on the chapters in your study plan.")</p>
+                    </div>
+                    <a class="pl-link" asp-controller="Planner" asp-action="Index" asp-route-tab="progress">Details &rarr;</a>
+                </div>
+                <div class="md-prep-body">
+                    <div class="md-ring" style="--md-ring:@(Model.PreparationPercent)" role="img" aria-label="@(Model.PreparationPercent)% prepared">
+                        <div><strong>@(Model.PreparationPercent)%</strong><span>Overall</span></div>
+                    </div>
+                    <div class="pl-subjects md-prep-subjects">
+                        @foreach (var subject in Model.SubjectProgress)
+                        {
+                            <div class="pl-subject pl-subj-@(subject.Subject.ToLowerInvariant())">
+                                <div class="pl-subject-row"><strong>@subject.Subject</strong><span>@(subject.Percent)%</span></div>
+                                <div class="pl-meter"><span style="width:@(subject.Percent)%"></span></div>
+                                <small class="pl-muted">@subject.Detail</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            @* ---------------------------------------------------------------- quick access *@
+            <section aria-labelledby="md-quick-title">
+                <div class="md-section-title"><h2 id="md-quick-title">Quick access</h2></div>
+                <div class="md-quick">
+                    <a class="md-tile md-tile-audio" asp-controller="Study" asp-action="AudioLearning">
+                        <span class="md-tile-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/headphones.svg')" aria-hidden="true"></span></span>
+                        <strong>Audio Lessons</strong>
+                        <span>Listen and revise on the go</span>
+                        <em>Listen now &rarr;</em>
+                    </a>
+                    <a class="md-tile md-tile-bank" asp-controller="Study" asp-action="QuestionBank">
+                        <span class="md-tile-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/file.svg')" aria-hidden="true"></span></span>
+                        <strong>Question Bank</strong>
+                        <span>Previous-year questions with answers</span>
+                        <em>Browse questions &rarr;</em>
+                    </a>
+                    <a class="md-tile md-tile-tests" asp-controller="Study" asp-action="MockTests">
+                        <span class="md-tile-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/clipboard.svg')" aria-hidden="true"></span></span>
+                        <strong>Practice Tests</strong>
+                        <span>Full-length NEET pattern mock tests</span>
+                        <em>Take a test &rarr;</em>
+                    </a>
+                    <a class="md-tile md-tile-planner" asp-controller="Planner" asp-action="Index">
+                        <span class="md-tile-icon"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/calendar.svg')" aria-hidden="true"></span></span>
+                        <strong>Planner <span class="pl-new">NEW</span></strong>
+                        <span>Your personalised daily study schedule</span>
+                        <em>@(planner is null ? "Create plan" : "Open planner") &rarr;</em>
+                    </a>
+                </div>
+            </section>
+
+            @if (p.ContinueLearning is { } lesson)
             {
-                <div class="nb-mock">
-                    <strong>@test.Title</strong>
-                    <span class="nb-muted">@test.StartsAtUtc.ToString("ddd, dd MMM yyyy") | @test.DurationMinutes min</span>
-                </div>
+                <section class="pl-card md-continue" aria-labelledby="md-continue-title">
+                    <div>
+                        <h2 id="md-continue-title">Continue learning</h2>
+                        <p class="pl-muted">@lesson.Subject – @lesson.Lesson · @(lesson.Percent)% completed</p>
+                        <div class="pl-meter"><span style="width:@(lesson.Percent)%"></span></div>
+                    </div>
+                    <a class="pl-btn pl-btn-primary" asp-controller="Study" asp-action="McqPractice">Continue</a>
+                </section>
             }
-        }
+        </div>
+
+        <aside class="md-side">
+            @* ---------------------------------------------------------------- today's plan *@
+            <section class="pl-card md-today" aria-labelledby="md-today-title" id="md-today">
+                <div class="pl-card-head">
+                    <div>
+                        <h2 id="md-today-title">Today's plan</h2>
+                        <p class="pl-muted">@Clock.Today.ToString("dddd, d MMMM")</p>
+                    </div>
+                    <a class="pl-link" asp-controller="Planner" asp-action="Index" asp-route-tab="schedule">Calendar &rarr;</a>
+                </div>
+
+                @if (planner is null)
+                {
+                    <div class="md-empty">
+                        <img src="/img/neetbee-bee.png" alt="" width="72" height="72">
+                        <strong>No study plan yet</strong>
+                        <p class="pl-muted">Tell us your exam date and study hours, and NEET BEE builds your daily plan with revision and mock tests.</p>
+                        <a class="pl-btn pl-btn-primary" asp-controller="Planner" asp-action="Index">Create my study plan</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="md-today-counts">
+                        <span class="md-count md-count-done"><strong data-today-done>@todayDone</strong> completed</span>
+                        <span class="md-count md-count-pending"><strong data-today-pending>@todayPending</strong> pending</span>
+                        <span class="md-count"><strong>@Hours(todayMinutes)</strong> planned</span>
+                    </div>
+                    <div class="pl-meter"><span data-today-meter style="width:@(todayPercent)%"></span></div>
+
+                    @if (today.Count == 0)
+                    {
+                        <p class="pl-empty">No tasks today. Enjoy your rest day!</p>
+                    }
+                    else
+                    {
+                        <ul class="pl-tasks md-today-list">
+                            @foreach (var t in today)
+                            {
+                                var subjectCss = t.Subject is null ? "pl-subj-none" : "pl-subj-" + t.Subject.ToLowerInvariant();
+                                <li class="pl-task @subjectCss@(t.IsCompleted ? " is-done" : null)" data-id="@t.Id">
+                                    <label class="pl-task-check">
+                                        <input type="checkbox" data-complete checked="@t.IsCompleted" aria-label="Mark @t.Title as done">
+                                        <span aria-hidden="true"></span>
+                                    </label>
+                                    <div class="pl-task-body">
+                                        <div class="pl-task-title">@t.Title</div>
+                                        <div class="pl-task-meta">
+                                            <span class="pl-chip pl-chip-@(t.Type.ToLowerInvariant())">@TypeLabel(t.Type)</span>
+                                            <span class="pl-meta-text">@Hours(t.DurationMinutes)</span>
+                                            @if (t.Link is not null)
+                                            {
+                                                <a class="pl-link" href="@t.Link">@t.LinkLabel &rarr;</a>
+                                            }
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (planner.Stats.OverdueTasks > 0)
+                    {
+                        <a class="md-overdue" asp-controller="Planner" asp-action="Index">@planner.Stats.OverdueTasks missed task(s) from earlier days. Reschedule them &rarr;</a>
+                    }
+                }
+            </section>
+
+            @* ---------------------------------------------------------------- quick start *@
+            <section class="pl-card md-start" aria-labelledby="md-start-title">
+                <div class="pl-card-head"><h2 id="md-start-title">Quick start</h2></div>
+                <div class="md-start-grid">
+                    <a asp-controller="Study" asp-action="McqPractice"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/target.svg')" aria-hidden="true"></span>Daily MCQs</a>
+                    <a asp-controller="Study" asp-action="PreviousYearPapers"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/file.svg')" aria-hidden="true"></span>Previous papers</a>
+                    <a asp-controller="Study" asp-action="RevisionNotes"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/clipboard.svg')" aria-hidden="true"></span>Revision notes</a>
+                    <a asp-controller="Study" asp-action="VoiceQa"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/headphones.svg')" aria-hidden="true"></span>Voice Q&amp;A</a>
+                    <a asp-controller="Study" asp-action="SavedQuestions"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/bookmark.svg')" aria-hidden="true"></span>Saved items</a>
+                    <a asp-controller="Study" asp-action="Performance"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/chart.svg')" aria-hidden="true"></span>Weak areas</a>
+                </div>
+            </section>
+
+            @if (p.UpcomingMockTests.Count > 0)
+            {
+                <section class="pl-card" aria-labelledby="md-mocks-title">
+                    <div class="pl-card-head"><h2 id="md-mocks-title">Upcoming mock tests</h2></div>
+                    @foreach (var test in p.UpcomingMockTests)
+                    {
+                        <div class="md-mock">
+                            <strong>@test.Title</strong>
+                            <span class="pl-muted">@test.StartsAtUtc.ToString("ddd, dd MMM yyyy") | @test.DurationMinutes min</span>
+                        </div>
+                    }
+                </section>
+            }
+        </aside>
     </div>
-</section>
+</div>
+
+@section Scripts {
+    <script src="/js/dashboard-planner.js?v=1"></script>
+}

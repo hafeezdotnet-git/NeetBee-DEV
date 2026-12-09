@@ -17,4 +17,9 @@
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Shared Redis cache and question bank (Common/NeetBee.Common). -->
+    <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
+  </ItemGroup>
+
 </Project>

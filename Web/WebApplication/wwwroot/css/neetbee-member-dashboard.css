@@ -1,0 +1,188 @@
+/* ============================================================================
+   NEET BEE - member dashboard (Views/Dashboard/Index.cshtml). Uses the tokens from neetbee-planner.css.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- hero banner */
+.md-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
+    align-items: center;
+    gap: 20px;
+    min-height: 260px;
+    padding: 34px 38px;
+    margin-bottom: 20px;
+    border-radius: 26px;
+    color: #ffffff;
+    background:
+        radial-gradient(circle at 92% 10%, rgba(34, 211, 238, 0.45), transparent 38%),
+        radial-gradient(circle at 70% 110%, rgba(168, 85, 247, 0.55), transparent 45%),
+        linear-gradient(120deg, #0b1f4d 0%, #16307a 50%, #5b21b6 100%);
+    box-shadow: 0 22px 48px rgba(11, 31, 77, 0.28);
+}
+.md-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(90deg, transparent, #000 60%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+    pointer-events: none;
+}
+.md-hero-text { position: relative; z-index: 1; }
+.md-hello { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); }
+.md-hero h1 { margin: 14px 0 8px; color: #ffffff; font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.md-hero h1 span { background: linear-gradient(90deg, #67e8f9, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.md-hero p { max-width: 560px; color: rgba(255, 255, 255, 0.86); font-size: 16px; }
+.md-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.md-btn-white { color: #16307a; background: #ffffff; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18); }
+.md-btn-ghost { color: #ffffff; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); }
+.md-btn-ghost:hover { background: rgba(255, 255, 255, 0.2); }
+.md-hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.md-hero-chips li { padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.9); background: rgba(8, 21, 51, 0.35); border: 1px solid rgba(255, 255, 255, 0.14); }
+.md-hero-chips strong { color: #67e8f9; font-size: 16px; font-weight: 900; margin-right: 4px; }
+
+.md-hero-art { position: relative; height: 220px; }
+.md-orb { position: absolute; border-radius: 50%; }
+.md-orb-1 { width: 200px; height: 200px; right: 8%; top: 6%; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), rgba(34, 211, 238, 0.15) 60%, transparent 70%); }
+.md-orb-2 { width: 120px; height: 120px; left: 4%; bottom: 0; background: radial-gradient(circle at 30% 30%, rgba(196, 181, 253, 0.5), transparent 70%); }
+.md-bee { position: absolute; right: 16%; top: 12%; width: 170px; height: auto; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.3)); animation: md-float 5s ease-in-out infinite; }
+.md-float { position: absolute; width: 58px; height: auto; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.25)); animation: md-float 6s ease-in-out infinite; }
+.md-float-physics { left: 8%; top: 4%; animation-delay: -1s; }
+.md-float-chemistry { right: 0; bottom: 6%; animation-delay: -3s; }
+.md-float-biology { left: 18%; bottom: 10%; animation-delay: -2s; }
+@keyframes md-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .md-bee, .md-float { animation: none; } }
+
+/* ---------------------------------------------------------------- layout */
+.md-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.md-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.md-section-title { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; }
+
+/* ---------------------------------------------------------------- preparation progress */
+.md-prep-body { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 26px; align-items: center; }
+.md-ring {
+    --md-ring: 0;
+    position: relative;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: conic-gradient(#06b6d4 0, #7c3aed calc(var(--md-ring) * 1%), var(--pl-soft) calc(var(--md-ring) * 1%));
+    display: grid;
+    place-items: center;
+}
+.md-ring > div {
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    background: var(--pl-card);
+    display: grid;
+    place-content: center;
+    text-align: center;
+    box-shadow: inset 0 0 0 1px var(--pl-line);
+}
+.md-ring strong { font-size: 32px; font-weight: 900; color: var(--pl-ink); line-height: 1; }
+.md-ring span { font-size: 12px; font-weight: 800; color: var(--pl-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------------------------------------------------------------- quick access tiles */
+.md-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.md-tile {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 180px;
+    padding: 18px;
+    border-radius: 20px;
+    color: #ffffff;
+    text-decoration: none;
+    background: var(--md-tile);
+    box-shadow: 0 14px 28px var(--md-tile-shadow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.md-tile::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+}
+.md-tile:hover { transform: translateY(-3px); box-shadow: 0 18px 34px var(--md-tile-shadow); }
+.md-tile:focus-visible { outline: 3px solid rgba(6, 182, 212, 0.6); outline-offset: 3px; }
+.md-tile-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); margin-bottom: 6px; }
+.md-tile-icon .nb-icon { width: 24px; height: 24px; color: #ffffff; }
+.md-tile strong { font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+.md-tile strong .pl-new { background: #ffffff; color: #6d28d9; }
+.md-tile span { font-size: 13px; color: rgba(255, 255, 255, 0.88); font-weight: 600; }
+.md-tile em { margin-top: auto; font-style: normal; font-size: 13px; font-weight: 900; }
+.md-tile-audio { --md-tile: linear-gradient(140deg, #7c3aed, #a855f7); --md-tile-shadow: rgba(124, 58, 237, 0.3); }
+.md-tile-bank { --md-tile: linear-gradient(140deg, #0284c7, #22d3ee); --md-tile-shadow: rgba(2, 132, 199, 0.3); }
+.md-tile-tests { --md-tile: linear-gradient(140deg, #16307a, #3b82f6); --md-tile-shadow: rgba(22, 48, 122, 0.3); }
+.md-tile-planner { --md-tile: linear-gradient(140deg, #0891b2, #7c3aed); --md-tile-shadow: rgba(8, 145, 178, 0.3); }
+
+.md-continue { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.md-continue > div { flex: 1; }
+.md-continue .pl-meter { margin-top: 10px; }
+
+/* ---------------------------------------------------------------- today's plan */
+.md-today-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.md-count { padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--pl-muted); background: var(--pl-soft); }
+.md-count strong { color: var(--pl-ink); font-weight: 900; }
+.md-count-done strong { color: var(--pl-green); }
+.md-count-pending strong { color: var(--pl-orange); }
+.md-today-list { max-height: 420px; overflow-y: auto; padding-right: 2px; }
+.md-today .pl-task { grid-template-columns: auto minmax(0, 1fr); }
+.md-overdue { display: block; margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 800; color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; text-decoration: none; }
+.md-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 10px 6px 4px; }
+.md-empty strong { font-size: 16px; color: var(--pl-ink); }
+
+/* ---------------------------------------------------------------- quick start */
+.md-start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.md-start-grid a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--pl-ink);
+    text-decoration: none;
+    background: var(--pl-soft);
+    border: 1px solid var(--pl-line);
+    transition: border-color 0.12s ease, transform 0.12s ease;
+}
+.md-start-grid a:hover { border-color: var(--pl-cyan); transform: translateY(-1px); }
+.md-start-grid .nb-icon { width: 20px; height: 20px; color: var(--pl-cyan); flex: none; }
+.md-mock { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--pl-line); }
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 1280px) {
+    .md-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .md-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
+    .md-grid { grid-template-columns: 1fr; }
+    .md-hero { grid-template-columns: 1fr; }
+    .md-hero-art { display: none; }
+}
+@media (max-width: 760px) {
+    .md-hero { padding: 24px 20px; border-radius: 22px; min-height: 0; }
+    .md-hero-actions .pl-btn { flex: 1 1 auto; }
+    .md-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .md-prep-body { grid-template-columns: 1fr; justify-items: center; }
+    .md-prep-subjects { width: 100%; }
+    .md-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .md-tile { min-height: 150px; padding: 14px; }
+    .md-tile > span:not(.md-tile-icon) { display: none; }
+    .md-continue { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 420px) {
+    .md-start-grid { grid-template-columns: 1fr; }
+}

@@ -5,13 +5,16 @@ using iTutor.Web.Models;
 namespace iTutor.Web.Services;
 
 /// <summary>Reads and writes email templates in dbo.EmailTemplates.</summary>
-public sealed class EmailTemplateStore(IConfiguration configuration)
+public sealed class EmailTemplateStore(IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache)
 {
     private string ConnectionString => configuration.GetConnectionString("NeetBee")
         ?? throw new InvalidOperationException("ConnectionStrings:NeetBee is not configured.");
 
-    /// <summary>Every template, most recently changed first.</summary>
-    public async Task<IReadOnlyList<EmailTemplateRow>> ListAsync(CancellationToken ct)
+    /// <summary>Every template, most recently changed first (cached; cleared whenever a template changes).</summary>
+    public Task<IReadOnlyList<EmailTemplateRow>> ListAsync(CancellationToken ct) =>
+        cache.GetOrCreateAsync<IReadOnlyList<EmailTemplateRow>>(WebCacheKeys.EmailTemplates, LoadAllAsync, WebCacheKeys.SettingsLifetime, ct);
+
+    private async Task<IReadOnlyList<EmailTemplateRow>> LoadAllAsync(CancellationToken ct)
     {
         const string sql = """
             SELECT Id, Name, Subject, HtmlContent, IsActive, CreatedBy, CreatedUtc, ModifiedBy, ModifiedUtc, SmsText
@@ -41,8 +44,11 @@ public sealed class EmailTemplateStore(IConfiguration configuration)
         return rows;
     }
 
-    /// <summary>One template with its HTML and SMS text, or null when it does not exist.</summary>
-    public async Task<EmailTemplateDetail?> GetAsync(int id, CancellationToken ct)
+    /// <summary>One template with its HTML and SMS text, or null when it does not exist (cached).</summary>
+    public Task<EmailTemplateDetail?> GetAsync(int id, CancellationToken ct) =>
+        cache.GetOrCreateAsync<EmailTemplateDetail?>(WebCacheKeys.EmailTemplate(id), c => LoadOneAsync(id, c), WebCacheKeys.SettingsLifetime, ct);
+
+    private async Task<EmailTemplateDetail?> LoadOneAsync(int id, CancellationToken ct)
     {
         const string sql = """
             SELECT Id, Name, Subject, HtmlContent, SmsText
@@ -84,7 +90,9 @@ public sealed class EmailTemplateStore(IConfiguration configuration)
         command.Parameters.Add("@Html", SqlDbType.NVarChar, -1).Value = html;
         command.Parameters.Add("@Sms", SqlDbType.NVarChar, 320).Value = (object?)smsText ?? DBNull.Value;
         command.Parameters.Add("@By", SqlDbType.NVarChar, 64).Value = modifiedBy;
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await ForgetAsync(id, ct);
+        return changed;
     }
 
     /// <summary>Adds a new template and returns its id. Throws SqlException 2601/2627 when the name is already used.</summary>
@@ -104,7 +112,9 @@ public sealed class EmailTemplateStore(IConfiguration configuration)
         command.Parameters.Add("@Html", SqlDbType.NVarChar, -1).Value = html;
         command.Parameters.Add("@Sms", SqlDbType.NVarChar, 320).Value = (object?)smsText ?? DBNull.Value;
         command.Parameters.Add("@By", SqlDbType.NVarChar, 64).Value = createdBy;
-        return (int)(await command.ExecuteScalarAsync(ct))!;
+        var newId = (int)(await command.ExecuteScalarAsync(ct))!;
+        await ForgetAsync(newId, ct);
+        return newId;
     }
 
     /// <summary>Turns a template on or off. Inactive templates are kept but not used for sending.</summary>
@@ -117,7 +127,9 @@ public sealed class EmailTemplateStore(IConfiguration configuration)
         await using var command = new SqlCommand(sql, connection);
         command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
         command.Parameters.Add("@Active", SqlDbType.Bit).Value = active;
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await ForgetAsync(id, ct);
+        return changed;
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken ct)
@@ -128,6 +140,15 @@ public sealed class EmailTemplateStore(IConfiguration configuration)
         await connection.OpenAsync(ct);
         await using var command = new SqlCommand(sql, connection);
         command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await ForgetAsync(id, ct);
+        return changed;
+    }
+
+    /// <summary>Clears the cached template list and the one template after a change.</summary>
+    private async Task ForgetAsync(int id, CancellationToken ct)
+    {
+        await cache.RemoveAsync(WebCacheKeys.EmailTemplates, ct);
+        await cache.RemoveAsync(WebCacheKeys.EmailTemplate(id), ct);
     }
 }

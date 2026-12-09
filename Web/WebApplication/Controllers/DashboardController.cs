@@ -7,7 +7,7 @@ using iTutor.Web.Services;
 namespace iTutor.Web.Controllers;
 
 [Authorize]
-public sealed class DashboardController(IStudentProgressService progress, ILogger<DashboardController> logger) : Controller
+public sealed class DashboardController(IStudentProgressService progress, IPlannerService planner, ILogger<DashboardController> logger) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
@@ -16,6 +16,12 @@ public sealed class DashboardController(IStudentProgressService progress, ILogge
         logger.LogInformation("GET Dashboard/Index requested by {UserName}", userName);
 
         var studentProgress = await progress.GetAsync(userId, cancellationToken);
-        return View(new DashboardViewModel { UserName = userName, Progress = studentProgress });
+
+        // Study Planner summary for this member only. Null when there is no plan (or the planner tables are not created yet).
+        var plannerSummary = int.TryParse(userId, out var memberId)
+            ? await planner.GetDashboardSummaryAsync(memberId, cancellationToken)
+            : null;
+
+        return View(new MemberDashboardViewModel { UserName = userName, Progress = studentProgress, Planner = plannerSummary });
     }
 }

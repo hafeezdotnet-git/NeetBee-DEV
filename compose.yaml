@@ -16,6 +16,17 @@ services:
       - neetbee-network
     restart: unless-stopped
     
+  # REDIS: shared cache for configuration and the question bank (Redis__ConnectionString below).
+  neetbee-redis:
+    image: redis:7-alpine
+    container_name: neetbee-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    networks:
+      - neetbee-network
+    restart: unless-stopped
+
   notification:
     image: neetbee/notification-service:latest
     build:
@@ -79,8 +90,10 @@ services:
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
       Speech__Azure__Key: ${SPEECH_AZURE_KEY:-}
       Speech__Azure__Region: ${SPEECH_AZURE_REGION:-}
+      Redis__ConnectionString: ${REDIS_CONNECTION_STRING:-neetbee-redis:6379}
     depends_on:
       - neetbee-sqlserver
+      - neetbee-redis
     networks:
       - neetbee-network
 
@@ -118,6 +131,7 @@ services:
       Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
       Gateway__BaseUrl: http://gateway:8080
+      Redis__ConnectionString: ${REDIS_CONNECTION_STRING:-neetbee-redis:6379}
       NotificationService__BaseUrl: http://notification:8080/
       NotificationService__ApiKey: ${NOTIFICATION_API_KEY:?Set NOTIFICATION_API_KEY in .env}
     ports:
@@ -125,6 +139,7 @@ services:
     depends_on:
       - gateway
       - neetbee-sqlserver
+      - neetbee-redis
     networks:
       - neetbee-network
 

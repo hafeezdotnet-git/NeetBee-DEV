@@ -5,7 +5,7 @@
     var page = controller + "/" + action;
     var groups = await SidebarLinks.GroupedVisibleAsync(Context.RequestAborted);
 }
-<aside id="nb-sidebar" class="nb-sidebar" aria-label="Dashboard navigation">
+<aside id="nb-sidebar" class="nb-sidebar nb-sidebar-navy" aria-label="Dashboard navigation">
     <div class="nb-sidebar-head">
         <strong>Menu</strong>
         <button class="nb-icon-btn" type="button" data-nb-close aria-label="Close menu">&times;</button>
@@ -19,13 +19,20 @@
             }
             foreach (var item in group.Items)
             {
-                var isActive = page == $"{item.Controller}/{item.Action}";
+                @* Planner is one page with tabs, so every Planner action keeps the Planner link active. *@
+                var isActive = page == $"{item.Controller}/{item.Action}"
+                    || (item.Controller == "Planner" && controller == "Planner");
+                var isNew = item.CssClass.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("nb-nav-new");
                 <a class="@item.CssClass@(isActive ? " active" : null)" asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(isActive ? "page" : null)">
                     <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/@(item.Icon).svg')" aria-hidden="true"></span>
                     <span class="nb-nav-text">
                         <span class="nb-nav-name">@item.Name</span>
                         <span class="nb-nav-desc">@item.Description</span>
                     </span>
+                    @if (isNew)
+                    {
+                        <span class="nb-nav-badge">NEW</span>
+                    }
                 </a>
             }
         }

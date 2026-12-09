@@ -8,6 +8,7 @@
 @section Styles {
     <link rel="stylesheet" href="/css/neetbee-mock-setup.css?v=3">
     <link rel="stylesheet" href="/css/neetbee-study-dark.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-test-history.css?v=1">
 }
 
 <div class="ms-page">
@@ -167,6 +168,8 @@
             </form>
         </section>
     </div>
+
+    <partial name="_TestHistory" model="Model.History ?? iTutor.Web.Models.TestHistory.Empty" />
 </div>
 
 @section Scripts {

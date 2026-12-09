@@ -32,7 +32,7 @@ public static class NeetPattern
 }
 
 /// <summary>Setup page for a mock test: the years that can be chosen and any load problem.</summary>
-public sealed record MockTestSetup(IReadOnlyList<int> Years, string? LoadError = null);
+public sealed record MockTestSetup(IReadOnlyList<int> Years, string? LoadError = null, TestHistory? History = null);
 
 /// <summary>One question in a generated test. The answer is included so the results can be marked in the browser.</summary>
 public sealed record MockTestQuestion(

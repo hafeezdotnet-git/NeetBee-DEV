@@ -1,0 +1,553 @@
+@{
+    ViewData["Title"] = "Study Planner";
+    Layout = "_DashboardLayout";
+    var tab = ViewData["PlannerTab"] as string ?? "plan";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-planner.css?v=7">
+}
+
+@Html.AntiForgeryToken()
+
+<div class="pl-scope pl-page" id="planner" data-tab="@tab">
+
+    <section class="pl-hero" aria-labelledby="pl-title">
+        <div class="pl-hero-text">
+            <span class="pl-eyebrow">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>
+                Study Planner <span class="pl-new">NEW</span>
+            </span>
+            <h1 id="pl-title">Plan your <span class="pl-hero-accent">NEET</span> preparation, day by day</h1>
+            <p>Choose your exam date, study hours and chapters. NEET BEE builds your daily schedule<br class="pl-br"> with revision and mock tests, and tracks your progress.</p>
+        </div>
+
+        <div class="pl-hero-side" id="pl-hero-side" hidden>
+            <div class="pl-countdown">
+                <strong id="pl-days-left">0</strong>
+                <span>days to NEET</span>
+                <small id="pl-target-label"></small>
+            </div>
+        </div>
+
+        <svg class="pl-hero-art" viewBox="0 0 360 140" aria-hidden="true">
+            <defs>
+                <radialGradient id="plGlow" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#a78bfa" stop-opacity=".75"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+                <linearGradient id="plCalTop" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+                <linearGradient id="plCup" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+            </defs>
+            <ellipse cx="190" cy="128" rx="170" ry="34" fill="url(#plGlow)"/>
+            <!-- books -->
+            <g transform="translate(40 86)">
+                <rect x="0" y="30" width="96" height="16" rx="3" fill="#0f766e"/><rect x="4" y="33" width="88" height="10" rx="2" fill="#ecfeff"/>
+                <rect x="6" y="15" width="90" height="16" rx="3" fill="#1d4ed8"/><rect x="10" y="18" width="82" height="10" rx="2" fill="#eff6ff"/>
+                <rect x="0" y="0" width="92" height="16" rx="3" fill="#dc6b2f"/><rect x="4" y="3" width="84" height="10" rx="2" fill="#fff7ed"/>
+            </g>
+            <!-- calendar -->
+            <g transform="translate(118 18) rotate(-6 60 50)">
+                <rect x="0" y="6" width="118" height="100" rx="12" fill="#ffffff"/>
+                <path d="M0 18a12 12 0 0 1 12-12h94a12 12 0 0 1 12 12v12H0z" fill="url(#plCalTop)"/>
+                <g fill="#c7d2fe"><circle cx="28" cy="6" r="6"/><circle cx="90" cy="6" r="6"/></g>
+                <g fill="#475569"><rect x="25" y="-4" width="6" height="16" rx="3"/><rect x="87" y="-4" width="6" height="16" rx="3"/></g>
+                <text x="59" y="68" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="30" font-weight="900" fill="#1e2a78">NEET</text>
+                <g fill="#e0e7ff"><rect x="14" y="80" width="14" height="8" rx="2"/><rect x="34" y="80" width="14" height="8" rx="2"/><rect x="54" y="80" width="14" height="8" rx="2"/><rect x="74" y="80" width="14" height="8" rx="2"/><rect x="94" y="80" width="10" height="8" rx="2"/></g>
+            </g>
+            <!-- target -->
+            <g transform="translate(278 66)">
+                <rect x="-4" y="30" width="8" height="38" rx="3" fill="#94a3b8"/>
+                <circle r="38" fill="#ef4444"/><circle r="29" fill="#ffffff"/><circle r="20" fill="#ef4444"/><circle r="11" fill="#ffffff"/><circle r="5" fill="#ef4444"/>
+                <path d="M2 -2 L40 -40" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+                <path d="M36 -44l12-6-4 12zM40 -36l12-2-8 10z" fill="#f59e0b"/>
+            </g>
+            <!-- pencil cup -->
+            <g transform="translate(320 86)">
+                <path d="M6 10 l12 -34" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+                <path d="M16 10 l-2 -36" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+                <path d="M24 10 l8 -30" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/>
+                <rect x="0" y="6" width="34" height="40" rx="6" fill="url(#plCup)"/>
+            </g>
+            <!-- sparkles -->
+            <g fill="#fde68a">
+                <path d="M104 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+                <path d="M258 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+                <path d="M88 70l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" opacity=".8"/>
+            </g>
+        </svg>
+        <span class="pl-hero-crown" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1"/></svg>
+        </span>
+    </section>
+
+    <nav class="pl-tabs" role="tablist" aria-label="Planner sections">
+        <button type="button" role="tab" id="pl-tab-btn-plan" aria-controls="pl-tab-plan" data-tab="plan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>My Plan</button>
+        <button type="button" role="tab" id="pl-tab-btn-schedule" aria-controls="pl-tab-schedule" data-tab="schedule" data-needs-plan>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M14.5 13.5l2 2-4.5 4.5H10v-2z"/></svg>Study Schedule</button>
+        <button type="button" role="tab" id="pl-tab-btn-targets" aria-controls="pl-tab-targets" data-tab="targets" data-needs-plan>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Targets</button>
+        <button type="button" role="tab" id="pl-tab-btn-progress" aria-controls="pl-tab-progress" data-tab="progress" data-needs-plan>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M10 20V10M15 20V6M20 20V3"/><path d="M3 20.5h18"/></svg>Progress</button>
+        <button type="button" role="tab" id="pl-tab-btn-settings" aria-controls="pl-tab-settings" data-tab="settings" data-needs-plan>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </nav>
+
+    <div class="pl-alert" id="pl-alert" role="alert" hidden></div>
+    <div class="pl-loading" id="pl-loading"><span class="pl-spinner" aria-hidden="true"></span>Loading your planner…</div>
+
+    @* ============================================================ MY PLAN *@
+    <section class="pl-panel" id="pl-tab-plan" role="tabpanel" aria-labelledby="pl-tab-btn-plan" hidden>
+
+        @* ---------- no plan yet: create one ---------- *@
+        <div id="pl-create" hidden>
+            <form class="pl-create" id="pl-create-form" novalidate>
+                <div class="pl-create-head">
+                    <span class="pl-create-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/><path d="M15 9l5-5M17 4h3v3"/></svg>
+                    </span>
+                    <div>
+                        <h2>Create your personalised NEET study plan</h2>
+                        <p>Takes about a minute. You can change everything later in Settings.</p>
+                    </div>
+                    <span class="pl-step-badge">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke="none"/></svg>
+                        Step-by-step
+                    </span>
+                </div>
+
+                @* ---- 1. Exam and target ---- *@
+                <section class="pl-step pl-step-1">
+                    <div class="pl-step-side">
+                        <div class="pl-step-title"><span class="pl-step-num">1</span><h3>Exam and target</h3></div>
+                        <svg class="pl-step-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>
+                    </div>
+                    <div class="pl-step-body">
+                        <div class="pl-cols-3">
+                            <label class="pl-field">NEET examination year
+                                <select name="examYear" id="pl-c-year" required></select>
+                            </label>
+                            <label class="pl-field">Target date
+                                <input type="date" name="targetDate" id="pl-c-target" class="pl-input-date" required>
+                            </label>
+                            <label class="pl-field"><span class="pl-label">Plan name <span class="pl-optional">(optional)</span></span>
+                                <input type="text" name="title" maxlength="120" placeholder="NEET study plan">
+                            </label>
+                        </div>
+                        <p class="pl-hint">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6M12 7.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+                            Usually your exam date (first Sunday of May is suggested).
+                        </p>
+                    </div>
+                </section>
+
+                @* ---- 2. Study time ---- *@
+                <section class="pl-step pl-step-2">
+                    <div class="pl-step-side">
+                        <div class="pl-step-title"><span class="pl-step-num">2</span><h3>Study time</h3></div>
+                        <svg class="pl-step-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 4 3 6M19 4l2 2"/></svg>
+                    </div>
+                    <div class="pl-step-body">
+                        <div class="pl-cols-3">
+                            <label class="pl-field">Daily study hours
+                                <select name="dailyStudyHours" data-hours="6" required></select>
+                            </label>
+                            <label class="pl-field">Revision day
+                                <select name="revisionEveryDays">
+                                    <option value="0">No separate revision days</option>
+                                    <option value="4">Every 4th study day</option>
+                                    <option value="5">Every 5th study day</option>
+                                    <option value="6" selected>Every 6th study day</option>
+                                    <option value="7">Every 7th study day</option>
+                                    <option value="10">Every 10th study day</option>
+                                </select>
+                            </label>
+                            <label class="pl-field">Mock test
+                                <select name="mockTestEveryDays">
+                                    <option value="0">No mock tests</option>
+                                    <option value="7">Every 7th study day</option>
+                                    <option value="10">Every 10th study day</option>
+                                    <option value="14" selected>Every 14th study day</option>
+                                    <option value="21">Every 21st study day</option>
+                                    <option value="30">Every 30th study day</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="pl-days-row">
+                            <div class="pl-field">
+                                <span>Weekly study days</span>
+                                <div class="pl-days" data-days></div>
+                            </div>
+                            <label class="pl-field pl-final">Final revision period before the exam
+                                <select name="finalRevisionDays" class="pl-select-cal">
+                                    <option value="0">None</option>
+                                    <option value="15">Last 15 days</option>
+                                    <option value="30" selected>Last 30 days</option>
+                                    <option value="45">Last 45 days</option>
+                                    <option value="60">Last 60 days</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                @* ---- 3. Chapters ---- *@
+                <section class="pl-step pl-step-3">
+                    <div class="pl-step-side">
+                        <div class="pl-step-title"><span class="pl-step-num">3</span><h3>Chapters to cover</h3></div>
+                        <svg class="pl-step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg>
+                    </div>
+                    <div class="pl-step-body pl-step-body-wide">
+                        <div class="pl-chapter-picker" data-chapter-picker></div>
+                    </div>
+                </section>
+
+                <div class="pl-create-foot">
+                    <p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+                        <span data-summary></span>
+                    </p>
+                    <button type="submit" class="pl-generate">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M14 4v2M19 9h2M17.5 6.5 19 5M18 13l1 1M10 5l1 1"/><path d="m13 7 4 4"/></svg>
+                        <span data-label>Generate my study plan</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        @* ---------- plan overview ---------- *@
+        <div id="pl-overview" hidden>
+            <div class="pl-warning" id="pl-warning" hidden></div>
+
+            <div class="pl-stats" id="pl-stats"></div>
+
+            <div class="pl-overdue" id="pl-overdue" hidden>
+                <span><strong id="pl-overdue-count">0</strong> missed task(s) from earlier days are still pending.</span>
+                <button type="button" class="pl-btn pl-btn-light" data-action="reschedule">Reschedule missed tasks</button>
+            </div>
+
+            <div class="pl-two">
+                <div class="pl-card">
+                    <div class="pl-card-head">
+                        <div>
+                            <h2>Today's tasks</h2>
+                            <p class="pl-muted" id="pl-today-label"></p>
+                        </div>
+                        <button type="button" class="pl-btn pl-btn-light" data-action="add-task" data-date="today">+ Add task</button>
+                    </div>
+                    <div class="pl-meter"><span id="pl-today-meter"></span></div>
+                    <ul class="pl-tasks" id="pl-today-tasks"></ul>
+                </div>
+
+                <div class="pl-stack">
+                    <div class="pl-card">
+                        <div class="pl-card-head"><h2>Subject progress</h2></div>
+                        <div class="pl-subjects" id="pl-subjects"></div>
+                    </div>
+                    <div class="pl-card pl-next-mock" id="pl-next-mock" hidden>
+                        <span class="pl-chip pl-chip-mock">Next mock test</span>
+                        <strong id="pl-next-mock-date"></strong>
+                        <a class="pl-btn pl-btn-light" href="/Study/MockTests">Open Practice Tests</a>
+                    </div>
+                    <div class="pl-card pl-actions-card">
+                        <h2>Plan actions</h2>
+                        <div class="pl-action-list">
+                            <button type="button" class="pl-btn pl-btn-light" data-goto="schedule">View calendar</button>
+                            <button type="button" class="pl-btn pl-btn-light" data-goto="progress">Weekly report</button>
+                            <button type="button" class="pl-btn pl-btn-light" data-action="regenerate">Rebuild schedule</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================ STUDY SCHEDULE *@
+    <section class="pl-panel" id="pl-tab-schedule" role="tabpanel" aria-labelledby="pl-tab-btn-schedule" hidden>
+        <div class="pl-card">
+            <div class="pl-toolbar">
+                <div class="pl-seg" role="group" aria-label="Calendar view">
+                    <button type="button" data-view="month" aria-pressed="true">Month</button>
+                    <button type="button" data-view="week" aria-pressed="false">Week</button>
+                </div>
+                <div class="pl-nav">
+                    <button type="button" class="pl-icon-btn" data-cal="prev" aria-label="Previous">&lsaquo;</button>
+                    <strong id="pl-cal-title"></strong>
+                    <button type="button" class="pl-icon-btn" data-cal="next" aria-label="Next">&rsaquo;</button>
+                    <button type="button" class="pl-btn pl-btn-light pl-btn-sm" data-cal="today">Today</button>
+                </div>
+                <button type="button" class="pl-btn pl-btn-primary pl-btn-sm" data-action="add-task">+ Add task</button>
+            </div>
+            <div class="pl-legend">
+                <span><i class="pl-dot pl-dot-physics"></i>Physics</span>
+                <span><i class="pl-dot pl-dot-chemistry"></i>Chemistry</span>
+                <span><i class="pl-dot pl-dot-biology"></i>Biology</span>
+                <span><i class="pl-dot pl-dot-mock"></i>Mock test</span>
+                <span><i class="pl-dot pl-dot-revision"></i>Revision</span>
+            </div>
+            <div id="pl-calendar"></div>
+        </div>
+
+        <div class="pl-card" id="pl-day-card">
+            <div class="pl-card-head">
+                <div>
+                    <h2 id="pl-day-title">Tasks</h2>
+                    <p class="pl-muted" id="pl-day-sub"></p>
+                </div>
+                <button type="button" class="pl-btn pl-btn-light" data-action="add-task" data-date="selected">+ Add task</button>
+            </div>
+            <ul class="pl-tasks" id="pl-day-tasks"></ul>
+        </div>
+    </section>
+
+    @* ============================================================ TARGETS *@
+    <section class="pl-panel" id="pl-tab-targets" role="tabpanel" aria-labelledby="pl-tab-btn-targets" hidden>
+        <div class="pl-card">
+            <div class="pl-toolbar">
+                <div class="pl-nav">
+                    <button type="button" class="pl-icon-btn" data-target-week="prev" aria-label="Previous week">&lsaquo;</button>
+                    <strong id="pl-target-week"></strong>
+                    <button type="button" class="pl-icon-btn" data-target-week="next" aria-label="Next week">&rsaquo;</button>
+                    <button type="button" class="pl-btn pl-btn-light pl-btn-sm" data-target-week="this">This week</button>
+                </div>
+                <span class="pl-chip" id="pl-target-state"></span>
+            </div>
+            <div class="pl-target-grid" id="pl-target-bars"></div>
+        </div>
+
+        <form class="pl-card pl-form" id="pl-target-form" novalidate>
+            <div class="pl-card-head">
+                <div>
+                    <h2>Set this week's targets</h2>
+                    <p class="pl-muted">Suggested values come from your schedule. Change them to set your own goals.</p>
+                </div>
+            </div>
+            <div class="pl-grid-4">
+                <label class="pl-field">Study hours
+                    <input type="number" name="targetHours" min="0" max="112" step="0.5" required>
+                </label>
+                <label class="pl-field">Chapters to complete
+                    <input type="number" name="targetChapters" min="0" max="100" step="1" required>
+                </label>
+                <label class="pl-field">Mock tests
+                    <input type="number" name="targetMockTests" min="0" max="14" step="1" required>
+                </label>
+                <label class="pl-field">Tasks to finish
+                    <input type="number" name="targetTasks" min="0" max="300" step="1" required>
+                </label>
+            </div>
+            <label class="pl-field">Notes
+                <input type="text" name="notes" maxlength="300" placeholder="e.g. Focus on Organic Chemistry this week">
+            </label>
+            <div class="pl-form-actions">
+                <span></span>
+                <button type="submit" class="pl-btn pl-btn-primary">Save weekly target</button>
+            </div>
+        </form>
+    </section>
+
+    @* ============================================================ PROGRESS *@
+    <section class="pl-panel" id="pl-tab-progress" role="tabpanel" aria-labelledby="pl-tab-btn-progress" hidden>
+        <div class="pl-stats" id="pl-progress-stats"></div>
+
+        <div class="pl-two">
+            <div class="pl-card">
+                <div class="pl-card-head"><div><h2>Daily study hours</h2><p class="pl-muted">Last 14 days: completed vs planned</p></div></div>
+                <div class="pl-bars" id="pl-daily-chart"></div>
+            </div>
+            <div class="pl-card">
+                <div class="pl-card-head"><div><h2>Weekly study hours</h2><p class="pl-muted">Last 8 weeks</p></div></div>
+                <div class="pl-bars" id="pl-weekly-chart"></div>
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-head"><h2>Subject-wise progress</h2></div>
+            <div class="pl-subjects pl-subjects-wide" id="pl-progress-subjects"></div>
+        </div>
+
+        <div class="pl-card pl-report" id="pl-report">
+            <div class="pl-toolbar">
+                <div>
+                    <h2>Weekly progress report</h2>
+                    <p class="pl-muted" id="pl-report-range"></p>
+                </div>
+                <div class="pl-nav">
+                    <button type="button" class="pl-icon-btn" data-report-week="prev" aria-label="Previous week">&lsaquo;</button>
+                    <button type="button" class="pl-btn pl-btn-light pl-btn-sm" data-report-week="this">This week</button>
+                    <button type="button" class="pl-icon-btn" data-report-week="next" aria-label="Next week">&rsaquo;</button>
+                    <button type="button" class="pl-btn pl-btn-primary pl-btn-sm" data-action="print-report">Download / Print</button>
+                </div>
+            </div>
+            <div id="pl-report-body"></div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-toolbar">
+                <h2>Chapters</h2>
+                <div class="pl-seg" role="group" aria-label="Filter chapters">
+                    <button type="button" data-chapter-filter="all" aria-pressed="true">All</button>
+                    <button type="button" data-chapter-filter="Physics" aria-pressed="false">Physics</button>
+                    <button type="button" data-chapter-filter="Chemistry" aria-pressed="false">Chemistry</button>
+                    <button type="button" data-chapter-filter="Biology" aria-pressed="false">Biology</button>
+                    <button type="button" data-chapter-filter="pending" aria-pressed="false">Pending</button>
+                    <button type="button" data-chapter-filter="done" aria-pressed="false">Completed</button>
+                </div>
+            </div>
+            <div class="pl-table-wrap">
+                <table class="pl-table">
+                    <thead><tr><th>Chapter</th><th>Subject</th><th>Sessions</th><th>Time studied</th><th>Status</th></tr></thead>
+                    <tbody id="pl-chapter-rows"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pl-card">
+            <div class="pl-card-head"><h2>Recent activity</h2></div>
+            <ul class="pl-activity" id="pl-activity"></ul>
+        </div>
+    </section>
+
+    @* ============================================================ SETTINGS *@
+    <section class="pl-panel" id="pl-tab-settings" role="tabpanel" aria-labelledby="pl-tab-btn-settings" hidden>
+        <form class="pl-card pl-form" id="pl-settings-form" novalidate>
+            <div class="pl-card-head">
+                <div>
+                    <h2>Plan settings</h2>
+                    <p class="pl-muted">Saving rebuilds your pending schedule from today. Completed tasks and tasks you added yourself are kept.</p>
+                </div>
+            </div>
+            <div class="pl-grid-3">
+                <label class="pl-field">NEET examination year
+                    <select name="examYear" id="pl-s-year" required></select>
+                </label>
+                <label class="pl-field">Target date
+                    <input type="date" name="targetDate" id="pl-s-target" required>
+                </label>
+                <label class="pl-field">Plan name
+                    <input type="text" name="title" maxlength="120">
+                </label>
+                <label class="pl-field">Daily study hours
+                    <input type="number" name="dailyStudyHours" min="0.5" max="16" step="0.5" required>
+                </label>
+                <label class="pl-field">Revision day
+                    <select name="revisionEveryDays">
+                        <option value="0">No separate revision days</option>
+                        <option value="4">Every 4th study day</option>
+                        <option value="5">Every 5th study day</option>
+                        <option value="6">Every 6th study day</option>
+                        <option value="7">Every 7th study day</option>
+                        <option value="10">Every 10th study day</option>
+                    </select>
+                </label>
+                <label class="pl-field">Mock test
+                    <select name="mockTestEveryDays">
+                        <option value="0">No mock tests</option>
+                        <option value="7">Every 7th study day</option>
+                        <option value="10">Every 10th study day</option>
+                        <option value="14">Every 14th study day</option>
+                        <option value="21">Every 21st study day</option>
+                        <option value="30">Every 30th study day</option>
+                    </select>
+                </label>
+            </div>
+            <div class="pl-field">
+                <span>Weekly study days</span>
+                <div class="pl-days" data-days></div>
+            </div>
+            <label class="pl-field pl-field-inline">Final revision period before the exam
+                <select name="finalRevisionDays">
+                    <option value="0">None</option>
+                    <option value="15">Last 15 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="45">Last 45 days</option>
+                    <option value="60">Last 60 days</option>
+                </select>
+            </label>
+            <details class="pl-details">
+                <summary>Chapters in this plan</summary>
+                <div class="pl-chapter-picker" data-chapter-picker></div>
+            </details>
+            <div class="pl-form-actions">
+                <label class="pl-check"><input type="checkbox" name="regenerate" checked> Rebuild my pending schedule</label>
+                <button type="submit" class="pl-btn pl-btn-primary">Save settings</button>
+            </div>
+        </form>
+
+        <div class="pl-card pl-danger">
+            <div>
+                <h2>Delete study plan</h2>
+                <p class="pl-muted">Removes your plan, schedule, targets and progress history. This cannot be undone.</p>
+            </div>
+            <button type="button" class="pl-btn pl-btn-danger" data-action="delete-plan">Delete plan</button>
+        </div>
+    </section>
+
+    @* ============================================================ TASK DIALOG *@
+    <dialog class="pl-dialog" id="pl-task-dialog" aria-labelledby="pl-task-dialog-title">
+        <form method="dialog" class="pl-form" id="pl-task-form" novalidate>
+            <div class="pl-card-head">
+                <h2 id="pl-task-dialog-title">Add task</h2>
+                <button type="button" class="pl-icon-btn" data-close aria-label="Close">&times;</button>
+            </div>
+            <input type="hidden" name="taskId">
+            <label class="pl-field">Title
+                <input type="text" name="title" maxlength="200" required placeholder="e.g. Solve 40 MCQs on Laws of Motion">
+            </label>
+            <div class="pl-grid-2">
+                <label class="pl-field">Date
+                    <input type="date" name="taskDate" required>
+                </label>
+                <label class="pl-field">Duration (minutes)
+                    <input type="number" name="durationMinutes" min="5" max="600" step="5" value="60" required>
+                </label>
+                <label class="pl-field">Type
+                    <select name="taskType">
+                        <option value="Study">Study</option>
+                        <option value="Practice">Practice (Question Bank)</option>
+                        <option value="Revision">Revision</option>
+                        <option value="MockTest">Mock test</option>
+                        <option value="Audio">Audio lesson</option>
+                        <option value="Custom" selected>Other</option>
+                    </select>
+                </label>
+                <label class="pl-field">Subject
+                    <select name="subject">
+                        <option value="">None</option>
+                        <option>Physics</option>
+                        <option>Chemistry</option>
+                        <option>Biology</option>
+                    </select>
+                </label>
+            </div>
+            <label class="pl-field"><span class="pl-label">Chapter <span class="pl-optional">(optional)</span></span>
+                <select name="chapterId"><option value="">None</option></select>
+            </label>
+            <label class="pl-field">Notes
+                <textarea name="notes" rows="2" maxlength="500"></textarea>
+            </label>
+            <p class="pl-form-error" data-error hidden></p>
+            <div class="pl-form-actions">
+                <button type="button" class="pl-btn pl-btn-danger-light" data-delete hidden>Delete task</button>
+                <div class="pl-form-buttons">
+                    <button type="button" class="pl-btn pl-btn-light" data-close>Cancel</button>
+                    <button type="submit" class="pl-btn pl-btn-primary">Save task</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="pl-dialog pl-dialog-sm" id="pl-confirm" aria-labelledby="pl-confirm-title">
+        <form method="dialog">
+            <h2 id="pl-confirm-title">Are you sure?</h2>
+            <p class="pl-muted" id="pl-confirm-text"></p>
+            <div class="pl-form-buttons">
+                <button type="button" class="pl-btn pl-btn-light" value="cancel" data-confirm-cancel>Cancel</button>
+                <button type="button" class="pl-btn pl-btn-danger" value="ok" data-confirm-ok>Yes, continue</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+
+@section Scripts {
+    <script src="/js/planner.js?v=2"></script>
+}

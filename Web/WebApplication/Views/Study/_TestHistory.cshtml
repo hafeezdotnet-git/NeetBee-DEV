@@ -1,0 +1,79 @@
+@model iTutor.Web.Models.TestHistory
+@inject iTutor.Web.Services.PlannerClock Clock
+@{
+    string Signed(int n) => n > 0 ? "+" + n : n.ToString();
+    string Duration(int seconds) => seconds >= 3600 ? $"{seconds / 3600}h {seconds % 3600 / 60}m" : $"{seconds / 60}m {seconds % 60:00}s";
+    string Tone(double percent) => percent >= 60 ? "th-good" : percent >= 35 ? "th-mid" : "th-low";
+}
+
+<section class="th-card" id="test-history" aria-labelledby="th-title">
+    <div class="th-head">
+        <h2 id="th-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#5a2fd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            Your Test History
+        </h2>
+        @if (Model.Count > 0)
+        {
+            <span class="th-count">@Model.Count @(Model.Count == 1 ? "attempt" : "attempts")</span>
+        }
+    </div>
+
+    @if (Model.LoadError is not null)
+    {
+        <p class="th-empty">@Model.LoadError</p>
+    }
+    else if (Model.Count == 0)
+    {
+        <p class="th-empty">No tests taken yet. Create a test above. Your score is saved here every time you submit.</p>
+    }
+    else
+    {
+        var best = Model.Best!;
+        var latest = Model.Latest!;
+        <div class="th-stats">
+            <div><span>Tests taken</span><b>@Model.Count</b></div>
+            <div><span>Best score</span><b>@Signed(best.Score) / @best.MaxScore</b><small>@Clock.ToLocalTime(best.SubmittedAtUtc).ToString("d MMM yyyy")</small></div>
+            <div><span>Last score</span><b>@Signed(latest.Score) / @latest.MaxScore</b><small>@latest.ScorePercent%</small></div>
+            <div><span>Average accuracy</span><b>@Model.AverageAccuracy%</b></div>
+        </div>
+
+        <div class="th-table-wrap">
+            <table class="th-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Paper</th>
+                        <th>Score</th>
+                        <th>Accuracy</th>
+                        <th>Physics</th>
+                        <th>Chemistry</th>
+                        <th>Biology</th>
+                        <th>Correct / Wrong / Skipped</th>
+                        <th>Time</th>
+                        <th><span class="th-sr">Review</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Attempts)
+                    {
+                        var local = Clock.ToLocalTime(a.SubmittedAtUtc);
+                        <tr>
+                            <td data-label="Date"><b>@local.ToString("d MMM yyyy")</b><small>@local.ToString("h:mm tt")</small></td>
+                            <td data-label="Paper">@a.Scope</td>
+                            <td data-label="Score"><span class="th-score @Tone(a.ScorePercent)">@Signed(a.Score) / @a.MaxScore</span></td>
+                            <td data-label="Accuracy">@a.AccuracyPercent%</td>
+                            @foreach (var subject in new[] { "Physics", "Chemistry", "Biology" })
+                            {
+                                var s = a.Subject(subject);
+                                <td data-label="@subject">@(s is null ? "—" : $"{Signed(s.Marks)} / {s.MaxMarks}")</td>
+                            }
+                            <td data-label="Correct / Wrong / Skipped"><span class="th-c">@a.Correct</span> / <span class="th-w">@a.Wrong</span> / <span class="th-s">@a.NotAttempted</span></td>
+                            <td data-label="Time">@Duration(a.DurationSeconds)</td>
+                            <td><a class="th-view" asp-controller="Study" asp-action="TestAttempt" asp-route-id="@a.Id">View</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

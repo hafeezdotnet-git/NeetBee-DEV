@@ -10,13 +10,17 @@
     <link rel="stylesheet" href="/css/neetbee-mock-test.css?v=3">
     <link rel="stylesheet" href="/css/neetbee-mock-run.css?v=2">
     <link rel="stylesheet" href="/css/neetbee-mock-result.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-test-history.css?v=1">
 }
 
 @section Scripts {
-    <script src="/js/mock-test.js?v=4"></script>
+    <script src="/js/mock-test.js?v=5"></script>
 }
 
-<div class="mt-page mr-page" id="mt-root" data-minutes="@Model.Minutes">
+<div class="mt-page mr-page" id="mt-root" data-minutes="@Model.Minutes"
+     data-test-type="@(Model.SetupAction == "PerformanceTest" ? "Performance" : "Mock")" data-scope="@Model.Scope"
+     data-save-url="@Url.Action("SaveTestAttempt", "Study")">
+    @Html.AntiForgeryToken()
     <script id="mt-data" type="application/json">@Html.Raw(questionsJson)</script>
 
     <section class="mr-topbar">

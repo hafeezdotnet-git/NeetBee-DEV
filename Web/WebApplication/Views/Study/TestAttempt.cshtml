@@ -1,0 +1,101 @@
+@model iTutor.Web.Models.TestAttemptDetail
+@inject iTutor.Web.Services.PlannerClock Clock
+@{
+    var a = Model.Attempt;
+    ViewData["Title"] = a.TestType == "Mock" ? "Mock Test Result" : "Performance Test Result";
+    Layout = "_DashboardLayout";
+    var backAction = a.TestType == "Mock" ? "MockTests" : "PerformanceTest";
+    var local = Clock.ToLocalTime(a.SubmittedAtUtc);
+    string Signed(int n) => n > 0 ? "+" + n : n.ToString();
+    string Letter(int i) => ((char)('A' + i)).ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-test-history.css?v=1">
+}
+
+<div class="th-page">
+    <a class="th-back" asp-controller="Study" asp-action="@backAction" asp-fragment="test-history">&larr; Back to test history</a>
+
+    <section class="th-hero">
+        <div>
+            <span class="th-eyebrow">@(a.TestType == "Mock" ? "Mock Test" : "Performance Test") &middot; @a.Scope</span>
+            <h1>@Signed(a.Score) <small>/ @a.MaxScore marks</small></h1>
+            <p>Taken on @local.ToString("dddd, d MMMM yyyy 'at' h:mm tt") &middot; time used @(a.DurationSeconds / 60)m @(a.DurationSeconds % 60)s</p>
+        </div>
+        <div class="th-hero-stats">
+            <div><b>@a.AccuracyPercent%</b><span>Accuracy</span></div>
+            <div><b class="th-c">@a.Correct</b><span>Correct</span></div>
+            <div><b class="th-w">@a.Wrong</b><span>Wrong</span></div>
+            <div><b class="th-s">@a.NotAttempted</b><span>Not attempted</span></div>
+        </div>
+    </section>
+
+    @if (Model.Notice is not null)
+    {
+        <p class="th-notice">@Model.Notice</p>
+    }
+
+    <section class="th-card">
+        <div class="th-head"><h2>Marks by subject</h2></div>
+        <div class="th-table-wrap">
+            <table class="th-table">
+                <thead><tr><th>Subject</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Marks</th></tr></thead>
+                <tbody>
+                    @foreach (var s in a.Subjects)
+                    {
+                        <tr>
+                            <td data-label="Subject"><b>@s.Subject</b></td>
+                            <td data-label="Questions">@s.Questions</td>
+                            <td data-label="Attempted">@s.Attempted</td>
+                            <td data-label="Correct" class="th-c">@s.Correct</td>
+                            <td data-label="Wrong" class="th-w">@s.Wrong</td>
+                            <td data-label="Marks"><b>@Signed(s.Marks)</b> / @s.MaxMarks</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="th-card">
+        <div class="th-head"><h2>Question review</h2></div>
+        <ol class="th-review">
+            @foreach (var item in Model.Items)
+            {
+                var ans = item.Answer;
+                var state = ans.ChosenIndex is null ? "skipped" : ans.IsCorrect ? "correct" : "wrong";
+                <li class="th-q th-q-@(state)">
+                    <div class="th-q-head">
+                        <span class="th-q-num">Q@(ans.QuestionNumber)</span>
+                        <span class="th-q-subject">@ans.Subject@(item.Question?.Topic is { } topic ? " · " + topic : "")@(item.Question is { } yq ? " · " + yq.Year : "")</span>
+                        <span class="th-q-state">@(state == "correct" ? "Correct +4" : state == "wrong" ? "Wrong −1" : "Not attempted 0")</span>
+                    </div>
+                    @if (item.Question is { } q)
+                    {
+                        <p class="th-q-text">@q.Text</p>
+                        <ul class="th-options">
+                            @for (var i = 0; i < q.Options.Count; i++)
+                            {
+                                var css = i == ans.CorrectIndex ? "is-correct" : i == ans.ChosenIndex ? "is-wrong" : null;
+                                <li class="@css"><b>@Letter(i)</b> @q.Options[i]@(i == ans.ChosenIndex ? " (your answer)" : "")</li>
+                            }
+                        </ul>
+                        @if (!string.IsNullOrWhiteSpace(q.Explanation))
+                        {
+                            <p class="th-explain"><b>Explanation:</b> @q.Explanation</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="th-q-text">Your answer: @(ans.ChosenIndex is { } c ? Letter(c) : "not attempted") &middot; Correct answer: @Letter(ans.CorrectIndex)</p>
+                    }
+                </li>
+            }
+        </ol>
+    </section>
+
+    <div class="th-actions">
+        <a class="th-btn" asp-controller="Study" asp-action="@backAction">Take another test</a>
+    </div>
+</div>

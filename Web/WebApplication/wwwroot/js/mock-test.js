@@ -216,6 +216,53 @@
         if (phase !== "test") return;
         if (timer) clearInterval(timer);
         showSummary();
+        saveAttempt();
+    }
+
+    // Saves this sitting to the member's test history. The server marks the answers itself.
+    function saveAttempt() {
+        var url = root.getAttribute("data-save-url");
+        var tokenEl = root.querySelector('input[name="__RequestVerificationToken"]');
+        if (!url || !tokenEl || questions.length === 0) return;
+
+        var note = $("th-saved");
+        if (!note) {
+            note = el("p", "th-saved");
+            note.id = "th-saved";
+            var copy = summary.querySelector(".rs-hero-copy");
+            (copy || summary).appendChild(note);
+        }
+        note.className = "th-saved";
+        note.textContent = "Saving your result to your test history...";
+
+        fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "Accept": "application/json", "RequestVerificationToken": tokenEl.value },
+            body: JSON.stringify({
+                testType: root.getAttribute("data-test-type") || "Mock",
+                scope: root.getAttribute("data-scope") || "Test",
+                durationSeconds: Math.max(0, totalSeconds - Math.max(timeLeft, 0)),
+                answers: questions.map(function (q, i) {
+                    return { questionId: q.id, chosenIndex: answers[i] === undefined ? null : answers[i] };
+                })
+            })
+        }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+                if (!res.ok) throw new Error(data.error || "Your result could not be saved to your test history.");
+                return data;
+            });
+        }).then(function (data) {
+            note.textContent = "\u2713 Saved to your test history. ";
+            if (data.url) {
+                var link = el("a", "", "View saved result");
+                link.href = data.url;
+                note.appendChild(link);
+            }
+        }).catch(function (err) {
+            note.className = "th-saved is-error";
+            note.textContent = err.message;
+        });
     }
 
     function fillSummary() {

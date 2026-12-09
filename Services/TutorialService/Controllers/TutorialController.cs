@@ -20,7 +20,8 @@ public sealed class TutorialController(
     ILogger<TutorialController> logger) : ControllerBase
 {
     /// <summary>Rows-per-page sizes the Voice Q&amp;A pager offers. Other sizes are rejected.</summary>
-    private static readonly int[] PageSizes = [5, 10, 20, 50];
+    // 500 is used by the web app to load the question catalog in chunks (see QuestionCache).
+    private static readonly int[] PageSizes = [5, 10, 20, 50, 500];
 
     /// <summary>Subjects, voices, and whether Azure speech is configured.</summary>
     [HttpGet("meta")]

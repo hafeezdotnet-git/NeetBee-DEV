@@ -4,12 +4,16 @@ using iTutor.Web.Models;
 namespace iTutor.Web.Services;
 
 /// <summary>Reads and saves the email and SMS / WhatsApp provider settings used by the NotificationService.</summary>
-public sealed class ProviderSettingsStore(IConfiguration configuration)
+public sealed class ProviderSettingsStore(IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache)
 {
     private string ConnectionString => configuration.GetConnectionString("NeetBee")
         ?? throw new InvalidOperationException("ConnectionStrings:NeetBee is not configured.");
 
-    public async Task<EmailProviderSettings?> GetEmailAsync(CancellationToken ct)
+    /// <summary>Email settings without the password (cached; cleared whenever they are saved).</summary>
+    public Task<EmailProviderSettings?> GetEmailAsync(CancellationToken ct) =>
+        cache.GetOrCreateAsync<EmailProviderSettings?>(WebCacheKeys.EmailProvider, LoadEmailAsync, WebCacheKeys.SettingsLifetime, ct);
+
+    private async Task<EmailProviderSettings?> LoadEmailAsync(CancellationToken ct)
     {
         const string sql = """
             SELECT Host, Port, UseSsl, UserName, FromAddress, FromName,
@@ -59,9 +63,14 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
         command.Parameters.AddWithValue("@Password", newPassword ?? string.Empty);
         command.Parameters.AddWithValue("@Actor", actor);
         await command.ExecuteNonQueryAsync(ct);
+        await ForgetAsync(ct);
     }
 
-    public async Task<MessagingProviderSettings?> GetMessagingAsync(CancellationToken ct)
+    /// <summary>SMS / WhatsApp settings without the auth token (cached; cleared whenever they are saved).</summary>
+    public Task<MessagingProviderSettings?> GetMessagingAsync(CancellationToken ct) =>
+        cache.GetOrCreateAsync<MessagingProviderSettings?>(WebCacheKeys.MessagingProvider, LoadMessagingAsync, WebCacheKeys.SettingsLifetime, ct);
+
+    private async Task<MessagingProviderSettings?> LoadMessagingAsync(CancellationToken ct)
     {
         const string sql = """
             SELECT Provider, AccountSid, SmsFrom, WhatsAppFrom, BaseUrl,
@@ -109,6 +118,7 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
         command.Parameters.AddWithValue("@AuthToken", newAuthToken ?? string.Empty);
         command.Parameters.AddWithValue("@Actor", actor);
         await command.ExecuteNonQueryAsync(ct);
+        await ForgetAsync(ct);
     }
 
     /// <summary>Turns email sending on or off. Returns false when the settings row is missing.</summary>
@@ -120,7 +130,9 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
         await using var command = new SqlCommand(sql, connection);
         command.Parameters.AddWithValue("@Enabled", enabled);
         command.Parameters.AddWithValue("@Actor", actor);
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await ForgetAsync(ct);
+        return changed;
     }
 
     /// <summary>Turns SMS and WhatsApp sending on or off. Returns false when the settings row is missing.</summary>
@@ -132,6 +144,15 @@ public sealed class ProviderSettingsStore(IConfiguration configuration)
         await using var command = new SqlCommand(sql, connection);
         command.Parameters.AddWithValue("@Enabled", enabled);
         command.Parameters.AddWithValue("@Actor", actor);
-        return await command.ExecuteNonQueryAsync(ct) > 0;
+        var changed = await command.ExecuteNonQueryAsync(ct) > 0;
+        await ForgetAsync(ct);
+        return changed;
+    }
+
+    /// <summary>Clears the cached provider settings after a save.</summary>
+    private async Task ForgetAsync(CancellationToken ct)
+    {
+        await cache.RemoveAsync(WebCacheKeys.EmailProvider, ct);
+        await cache.RemoveAsync(WebCacheKeys.MessagingProvider, ct);
     }
 }

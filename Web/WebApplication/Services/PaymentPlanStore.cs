@@ -5,7 +5,7 @@ using iTutor.Web.Models;
 namespace iTutor.Web.Services;
 
 /// <summary>Reads and writes payment plans in dbo.PaymentPlans (Database\035_payment_plans.sql).</summary>
-public sealed class PaymentPlanStore(IConfiguration configuration)
+public sealed class PaymentPlanStore(IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache)
 {
     private string ConnectionString => configuration.GetConnectionString("NeetBee")
         ?? throw new InvalidOperationException("ConnectionStrings:NeetBee is not configured.");
@@ -15,8 +15,11 @@ public sealed class PaymentPlanStore(IConfiguration configuration)
         FROM dbo.PaymentPlans
         """;
 
-    /// <summary>Every plan in display order.</summary>
-    public async Task<IReadOnlyList<PaymentPlanRow>> ListAsync(CancellationToken ct)
+    /// <summary>Every plan in display order (cached; cleared whenever a plan is saved).</summary>
+    public Task<IReadOnlyList<PaymentPlanRow>> ListAsync(CancellationToken ct) =>
+        cache.GetOrCreateAsync<IReadOnlyList<PaymentPlanRow>>(WebCacheKeys.PaymentPlans, LoadAllAsync, WebCacheKeys.SettingsLifetime, ct);
+
+    private async Task<IReadOnlyList<PaymentPlanRow>> LoadAllAsync(CancellationToken ct)
     {
         var rows = new List<PaymentPlanRow>();
         await using var connection = new SqlConnection(ConnectionString);
@@ -27,16 +30,9 @@ public sealed class PaymentPlanStore(IConfiguration configuration)
         return rows;
     }
 
-    /// <summary>One plan by key, or null when it does not exist.</summary>
-    public async Task<PaymentPlanRow?> GetAsync(string key, CancellationToken ct)
-    {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync(ct);
-        await using var command = new SqlCommand(SelectColumns + " WHERE PlanKey = @Key;", connection);
-        command.Parameters.Add(new SqlParameter("@Key", SqlDbType.NVarChar, 20) { Value = key });
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct) ? Read(reader) : null;
-    }
+    /// <summary>One plan by key, or null when it does not exist (from the cached list).</summary>
+    public async Task<PaymentPlanRow?> GetAsync(string key, CancellationToken ct) =>
+        (await ListAsync(ct)).FirstOrDefault(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Updates the editable fields of one plan. Only one plan can carry the "Most popular" badge.</summary>
     public async Task<bool> UpdateAsync(
@@ -77,6 +73,7 @@ public sealed class PaymentPlanStore(IConfiguration configuration)
         }
 
         await transaction.CommitAsync(ct);
+        await cache.RemoveAsync(WebCacheKeys.PaymentPlans, ct);
         return changed > 0;
     }
 

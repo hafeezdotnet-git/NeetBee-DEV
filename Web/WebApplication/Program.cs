@@ -56,8 +56,20 @@ builder.Services.AddScoped<IStudentProgressService, StudentProgressService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<iTutor.Web.Services.QuestionCache>();
 
+// Redis cache ("Redis" section; memory and SQL are used when Redis is down). When the app starts it loads the
+// question bank and the configuration tables (sidebar, payment plans, provider settings, templates, syllabus).
+iTutor.Common.Caching.CachingServiceCollectionExtensions.AddNeetBeeCache(builder.Services, builder.Configuration);
+iTutor.Common.Caching.CachingServiceCollectionExtensions.AddQuestionCatalog(builder.Services);
+builder.Services.AddSingleton<iTutor.Common.Caching.ICacheWarmer>(sp => sp.GetRequiredService<iTutor.Web.Services.QuestionCache>());
+iTutor.Common.Caching.CachingServiceCollectionExtensions.AddCacheWarmer<iTutor.Web.Services.SettingsCacheWarmer>(builder.Services);
+
 // Plan check for the "Go Premium" button in the header (dbo.UserPlans).
 builder.Services.AddScoped<IUserPlanService, UserPlanService>();
+
+// Study Planner (Database\038_study_planner.sql): plans, schedule generation and progress, per member.
+builder.Services.AddSingleton<iTutor.Web.Services.PlannerClock>();
+builder.Services.AddScoped<iTutor.Web.Services.PlannerRepository>();
+builder.Services.AddScoped<iTutor.Web.Services.IPlannerService, iTutor.Web.Services.PlannerService>();
 
 // Helpdesk tickets for students, kept as JSON with screenshots under App_Data/helpdesk.
 builder.Services.AddSingleton<IHelpDeskTicketStore, HelpDeskTicketStore>();
@@ -70,6 +82,8 @@ builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
 builder.Services.AddScoped<iTutor.Web.Services.PaymentPlanStore>();
 builder.Services.AddScoped<iTutor.Web.Services.ProviderSettingsStore>();
 builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
+// Performance Test / Mock Test history (Database\040_test_attempts.sql).
+builder.Services.AddScoped<iTutor.Web.Services.TestAttemptStore>();
 builder.Services.AddScoped<iTutor.Web.Services.WhatsAppStore>();
 builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
 {

@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY ["Web/WebApplication/iTutor.WebApplication.csproj", "Web/WebApplication/"]
+COPY ["Common/NeetBee.Common/iTutor.Common.csproj", "Common/NeetBee.Common/"]
 RUN dotnet restore "Web/WebApplication/iTutor.WebApplication.csproj"
 
 COPY . .
