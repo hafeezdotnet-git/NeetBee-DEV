@@ -1086,3 +1086,8 @@ body.neetbee-theme.dark .vqa-assistant-card p, body.neetbee-theme.dark .vqa-moti
 
 /* Speak only (qa mode): hide the answer options, keep the question and the answer. */
 #vqa.is-qa-only .vqa-options { display: none !important; }
+
+/* Computer screens: the Voice Q&A page is shown 10% larger (text, cards, buttons and spacing). Phones keep normal size. */
+@media (min-width: 761px) {
+    .vqa-page { zoom: 1.1; }
+}

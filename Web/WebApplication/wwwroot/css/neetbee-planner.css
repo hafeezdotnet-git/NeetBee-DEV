@@ -649,11 +649,11 @@ body.neetbee-theme.dark .pl-create { --pl-ink: #141a46; --pl-muted: #5b6b85; --p
 body.neetbee-theme.dark .pl-page .pl-tabs [role="tab"]:not([aria-selected="true"]) { background: #f6f7fd; }
 
 /* responsive */
-@container planner (max-width: 1050px) {
+@container planner (max-width: 900px) {
     .pl-hero-art { width: 300px; height: 117px; right: 20px; opacity: 0.9; }
     .pl-page .pl-hero-side { margin-right: 300px; }
 }
-@container planner (max-width: 860px) {
+@container planner (max-width: 700px) {
     .pl-step { grid-template-columns: 1fr; }
     .pl-step-side { flex-direction: row; align-items: center; justify-content: space-between; }
     .pl-step-icon { margin-left: 0; }
@@ -679,16 +679,16 @@ body.neetbee-theme.dark .pl-page .pl-tabs [role="tab"]:not([aria-selected="true"
     .pl-page .pl-step-badge { margin-left: 56px; }
 }
 /* step 3: title, search and count share the first row; the icon sits just under the title */
-@container planner (min-width: 861px) {
+@container planner (min-width: 701px) {
     .pl-step-3 .pl-step-side { top: 12px; left: 12px; gap: 0; }
     .pl-step-3 .pl-step-icon { width: 26px; height: 26px; margin: 0 0 0 40px; }
     .pl-page .pl-step-3 .pl-picker-tools { min-height: 50px; align-items: flex-start; padding-top: 2px; }
 }
 
 /* Planner page shown 15% larger (text, fields, cards and spacing); it still fits the page width. */
-.pl-page.pl-scope { zoom: 1.15; }
+.pl-page.pl-scope { zoom: 1.265; }
 /* larger page: keep all seven day chips visible next to the final-revision field (wide screens only) */
-@container planner (min-width: 861px) {
+@container planner (min-width: 701px) {
     .pl-days-row { grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; }
     .pl-days-row .pl-final { padding-left: 18px; white-space: normal; }
 }
@@ -746,7 +746,7 @@ body.neetbee-theme.dark .pl-page .pl-tabs [role="tab"]:not([aria-selected="true"
 }
 
 /* step 3 header row: title, search box and chapter count on one centre line; room for the icon below the title */
-@container planner (min-width: 861px) {
+@container planner (min-width: 701px) {
     .pl-step-3 .pl-step-side { top: 16px; }
     .pl-page .pl-step-3 .pl-picker-tools { min-height: 68px; align-items: flex-start; padding-top: 0; }
     .pl-page .pl-step-3 .pl-search input { height: 34px; min-height: 34px; }
