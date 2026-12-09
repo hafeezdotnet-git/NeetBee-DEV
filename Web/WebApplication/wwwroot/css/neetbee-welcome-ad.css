@@ -1,0 +1,66 @@
+/* Dashboard interstitial ad (Views/Dashboard/_WelcomeAd.cshtml). All classes are prefixed nbw- so nothing clashes with site styles.
+   The dashboard is zoomed on desktop; the overlay is fixed to the screen, so it is reset to normal size here. */
+.nbw-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; justify-content: center; align-items: center; padding: 18px; background: rgba(8, 20, 45, .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .35s ease; font-family: 'Segoe UI', Arial, sans-serif; }
+.nbw-overlay[hidden] { display: none; }
+.nbw-overlay.is-shown { opacity: 1; }
+.nbw-overlay *, .nbw-overlay *::before, .nbw-overlay *::after { box-sizing: border-box; }
+
+.nbw-card { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; width: 900px; max-width: 100%; min-height: 460px; max-height: calc(100vh - 36px); overflow: hidden; border-radius: 25px; background: linear-gradient(135deg, #ffffff 0%, #e9fbff 100%); box-shadow: 0 25px 80px rgba(0, 0, 0, .3); transform: translateY(25px) scale(.86); transition: transform .4s ease; }
+.nbw-overlay.is-shown .nbw-card { transform: scale(.9); }
+
+.nbw-close { position: absolute; right: 17px; top: 17px; z-index: 5; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .85); color: #18334e; font-size: 23px; line-height: 1; cursor: pointer; }
+.nbw-close:hover { background: #fff; }
+.nbw-close:focus-visible, .nbw-button:focus-visible, .nbw-later:focus-visible { outline: 3px solid #00bcd4; outline-offset: 2px; }
+
+.nbw-content { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 55px 35px; }
+.nbw-brand { display: flex; align-items: center; gap: 9px; color: #087f9c; font-size: 23px; font-weight: 800; letter-spacing: 1px; }
+.nbw-brand-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #00c6d9, #087bce); color: #fff; font-size: 22px; }
+.nbw-tag { margin-top: 35px; padding: 8px 15px; border-radius: 30px; background: #d9f8fa; color: #07859a; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+.nbw-content h2 { margin: 19px 0 13px; color: #123456; font-size: 43px; font-weight: 800; line-height: 1.12; letter-spacing: -1.5px; }
+.nbw-content h2 span { color: #00a9c4; }
+.nbw-desc { margin: 0 0 23px; color: #60758a; font-size: 16px; line-height: 1.7; }
+.nbw-features { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 27px; }
+.nbw-feature { padding: 9px 12px; border-radius: 10px; background: #fff; color: #24516b; font-size: 12px; box-shadow: 0 3px 12px rgba(0, 80, 120, .06); }
+.nbw-button { display: inline-block; padding: 15px 28px; border-radius: 12px; background: linear-gradient(100deg, #00bcd4, #087ed0); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: 0 9px 22px rgba(0, 170, 200, .25); transition: transform .25s, box-shadow .25s; }
+.nbw-button:hover { color: #fff; transform: translateY(-3px); box-shadow: 0 13px 25px rgba(0, 170, 200, .35); }
+.nbw-later { margin-top: 16px; padding: 4px 0; border: 0; background: none; color: #8193a4; font: inherit; font-size: 13px; cursor: pointer; }
+.nbw-later:hover { color: #4f6477; text-decoration: underline; }
+
+.nbw-visual { position: relative; display: flex; justify-content: center; align-items: center; min-height: 460px; overflow: hidden; background: linear-gradient(145deg, #00c6d9, #0879c8 75%, #0756a2); }
+.nbw-circle { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.nbw-one { width: 330px; height: 330px; top: -100px; right: -100px; }
+.nbw-two { width: 250px; height: 250px; bottom: -120px; left: -70px; }
+.nbw-learn { position: relative; z-index: 2; width: 270px; padding: 22px; border-radius: 24px; background: rgba(255, 255, 255, .95); text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); transform: rotate(-3deg); }
+.nbw-student { font-size: 100px; line-height: 1.4; }
+.nbw-learn h3 { margin: 8px 0; color: #143a58; font-size: 21px; font-weight: 800; }
+.nbw-learn p { margin: 7px 0 17px; color: #71879a; font-size: 13px; }
+.nbw-progress { height: 9px; overflow: hidden; border-radius: 20px; background: #e7f0f5; }
+.nbw-progress span { display: block; width: 85%; height: 100%; border-radius: 20px; background: linear-gradient(90deg, #00c4d4, #087dcc); }
+.nbw-float { position: absolute; z-index: 3; padding: 12px 16px; border-radius: 14px; background: #fff; color: #176080; font-size: 14px; font-weight: 700; box-shadow: 0 8px 25px rgba(0, 0, 0, .15); }
+.nbw-float-one { top: 65px; left: 20px; }
+.nbw-float-two { bottom: 65px; right: 15px; }
+
+body.nbw-open { overflow: hidden; }
+
+@media (max-width: 650px) {
+    .nbw-overlay { padding: 13px; }
+    .nbw-card { grid-template-columns: 1fr; width: 420px; min-height: 0; max-height: 92vh; overflow-y: auto; border-radius: 21px; transform: translateY(20px) scale(.76); }
+    .nbw-overlay.is-shown .nbw-card { transform: scale(.8); }
+    .nbw-content { order: 1; padding: 32px 24px 24px; }
+    .nbw-content h2 { margin-top: 15px; font-size: 34px; }
+    .nbw-tag { margin-top: 23px; }
+    .nbw-desc { margin-bottom: 18px; font-size: 14px; }
+    .nbw-visual { order: 0; min-height: 195px; }
+    .nbw-learn { width: 175px; padding: 12px; border-radius: 17px; }
+    .nbw-student { font-size: 48px; }
+    .nbw-learn h3 { font-size: 15px; }
+    .nbw-learn p { margin: 4px 0 9px; font-size: 10px; }
+    .nbw-progress { height: 6px; }
+    .nbw-float-one { top: 22px; left: 10px; padding: 9px; font-size: 11px; }
+    .nbw-float-two { bottom: 20px; right: 8px; padding: 9px; font-size: 11px; }
+    .nbw-button { width: 100%; text-align: center; }
+    .nbw-close { top: 10px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nbw-overlay, .nbw-card, .nbw-button { transition: none; }
+}

@@ -150,3 +150,26 @@
     }
     :is(.tk-raise, .rt-view, .vt-back) { margin: 0 !important; min-height: 34px !important; height: 34px !important; padding: 0 14px !important; font-size: 13px !important; }
 }
+
+/* Planner on phones with a plan: the banner also holds the days-to-NEET countdown, so it grows to fit
+   (title + subtitle + a compact countdown strip) instead of clipping at 132px. */
+@media (max-width: 760px) {
+    .pl-page .pl-hero:has(.pl-hero-side:not([hidden])) {
+        height: auto !important;
+        min-height: var(--nb-page-hero-h) !important;
+        padding-top: 18px !important;
+        padding-bottom: 16px !important;
+        gap: 12px !important;
+    }
+    .pl-page .pl-hero:has(.pl-hero-side:not([hidden])) .pl-hero-side { width: 100%; }
+    .pl-page .pl-hero .pl-countdown {
+        display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+        min-width: 0 !important; width: 100%; padding: 10px 14px !important; text-align: left;
+    }
+    .pl-page .pl-hero .pl-countdown strong { font-size: 26px !important; line-height: 1; }
+    .pl-page .pl-hero .pl-countdown span { margin: 0 !important; font-size: 14px; white-space: nowrap; }
+    .pl-page .pl-hero .pl-countdown small { flex: 1 1 100%; margin: 2px 0 0 !important; font-size: 12px; white-space: normal; }
+}
+/* Days-to-NEET in the Planner banner: red with a thin light-yellow outline (matches the dashboard). */
+.pl-page .pl-hero .pl-countdown strong, .pl-page .pl-hero .pl-countdown span { color: #e0101f; -webkit-text-stroke: 1px #fff3b0; paint-order: stroke fill; }
+.pl-page .pl-hero .pl-countdown strong { -webkit-text-stroke-width: 2px; }

@@ -306,7 +306,7 @@ public sealed record WeeklyReportDto(
 /// <summary>Planner figures shown on the member dashboard. Null when the member has no plan yet.</summary>
 public sealed record PlannerDashboardSummary(
     PlannerStatsDto Stats, IReadOnlyList<SubjectProgressDto> Subjects, IReadOnlyList<PlannerTaskDto> TodayTasks,
-    int DaysToExam, DateOnly TargetDate);
+    int DaysToExam, DateOnly TargetDate, string PlanTitle = "");
 
 /// <summary>Result of ticking or unticking a task: the task plus refreshed figures for the page.</summary>
 public sealed record TaskCompletionResultDto(

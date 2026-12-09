@@ -445,7 +445,7 @@ public sealed class PlannerService(PlannerRepository repository, PlannerClock cl
             var stats = await BuildStatsAsync(plan, chapters, chapterStats, today, ct);
             var tasks = await repository.GetTasksAsync(plan.Id, today, today, ct);
             return new PlannerDashboardSummary(stats, BuildSubjects(chapters, chapterStats), tasks.Select(t => ToDto(t, today)).ToList(),
-                Math.Max(0, plan.TargetDate.DayNumber - today.DayNumber), plan.TargetDate);
+                Math.Max(0, plan.TargetDate.DayNumber - today.DayNumber), plan.TargetDate, plan.Title);
         }
         catch (SqlException ex)
         {

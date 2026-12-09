@@ -1,7 +1,7 @@
 /* Interstitial offer on dashboard pages: the ad image as it is, with a close button and clickable areas over its buttons. */
 .nb-interstitial[hidden] { display: none; }
 .nb-interstitial { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 8, 30, .62); backdrop-filter: blur(3px); }
-.nb-int-card { position: relative; width: min(94vw, 1124px); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px rgba(10, 8, 40, .55); animation: nb-int-in .35s ease-out; }
+.nb-int-card { position: relative; width: min(94vw, 1124px); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px rgba(10, 8, 40, .55); transform: scale(.9); animation: nb-int-in .35s ease-out; }
 .nb-int-art { display: block; width: 100%; height: auto; }
 .nb-int-hot { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; }
 .nb-int-hot:hover { background: rgba(255, 255, 255, .06); }
@@ -10,8 +10,12 @@
 .nb-int-later { left: 48%; top: 87.5%; width: 14.5%; height: 5.5%; }
 .nb-int-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #1b2550; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); cursor: pointer; }
 .nb-int-x:hover { background: #f1f1f6; }
-@keyframes nb-int-in { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes nb-int-in { from { opacity: 0; transform: scale(.86) translateY(8px); } to { opacity: 1; transform: scale(.9); } }
 body.nb-int-open { overflow: hidden; }
+@media (max-width: 650px) {
+    .nb-int-card { transform: scale(.8); animation-name: nb-int-in-mobile; }
+}
+@keyframes nb-int-in-mobile { from { opacity: 0; transform: scale(.76) translateY(8px); } to { opacity: 1; transform: scale(.8); } }
 @media (prefers-reduced-motion: reduce) {
     .nb-int-card { animation: none; }
 }

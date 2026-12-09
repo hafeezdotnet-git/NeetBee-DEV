@@ -1,0 +1,42 @@
+@* Interstitial ad, shown only on the member dashboard: once per browser session, 2 seconds after the page loads.
+   Styles: css/neetbee-welcome-ad.css. Script: js/welcome-ad.js. *@
+<div class="nbw-overlay" id="nbw-ad" role="dialog" aria-modal="true" aria-labelledby="nbw-title" hidden>
+    <div class="nbw-card">
+        <button type="button" class="nbw-close" data-nbw-close aria-label="Close advertisement">&times;</button>
+
+        <div class="nbw-content">
+            <div class="nbw-brand">
+                <span class="nbw-brand-icon" aria-hidden="true">🐝</span>
+                NEETBEE
+            </div>
+
+            <div class="nbw-tag">✨ LEARN • PRACTICE • SUCCEED</div>
+
+            <h2 id="nbw-title">Your Success<br>Starts <span>Here!</span></h2>
+
+            <p class="nbw-desc">Dream big. Prepare smart. Achieve more! Experience a smarter way to learn with NEETBEE. Your journey to success begins today.</p>
+
+            <div class="nbw-features">
+                <span class="nbw-feature">📚 Smart Learning</span>
+                <span class="nbw-feature">🎯 Practice Tests</span>
+                <span class="nbw-feature">🏆 Track Progress</span>
+            </div>
+
+            <a class="nbw-button" asp-controller="Planner" asp-action="Index" data-nbw-go>Start Learning Now →</a>
+            <button type="button" class="nbw-later" data-nbw-close>Maybe Later</button>
+        </div>
+
+        <div class="nbw-visual" aria-hidden="true">
+            <span class="nbw-circle nbw-one"></span>
+            <span class="nbw-circle nbw-two"></span>
+            <div class="nbw-float nbw-float-one">⭐ Keep Learning!</div>
+            <div class="nbw-learn">
+                <div class="nbw-student">👨‍🎓</div>
+                <h3>Future Champion!</h3>
+                <p>Every question brings you closer to success.</p>
+                <div class="nbw-progress"><span></span></div>
+            </div>
+            <div class="nbw-float nbw-float-two">🚀 Your Future Awaits</div>
+        </div>
+    </div>
+</div>

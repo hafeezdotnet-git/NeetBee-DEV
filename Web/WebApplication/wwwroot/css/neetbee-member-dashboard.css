@@ -49,10 +49,10 @@
 .md-orb-1 { width: 200px; height: 200px; right: 8%; top: 6%; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), rgba(34, 211, 238, 0.15) 60%, transparent 70%); }
 .md-orb-2 { width: 120px; height: 120px; left: 4%; bottom: 0; background: radial-gradient(circle at 30% 30%, rgba(196, 181, 253, 0.5), transparent 70%); }
 .md-bee { position: absolute; right: 16%; top: 12%; width: 170px; height: auto; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.3)); animation: md-float 5s ease-in-out infinite; }
-.md-float { position: absolute; width: 58px; height: auto; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.25)); animation: md-float 6s ease-in-out infinite; }
-.md-float-physics { left: 8%; top: 4%; animation-delay: -1s; }
+.md-float { position: absolute; width: 58px; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 50%; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.25)); animation: md-float 6s ease-in-out infinite; }
+.md-float-physics { left: -12%; top: -8%; animation-delay: -1s; }
 .md-float-chemistry { right: 0; bottom: 6%; animation-delay: -3s; }
-.md-float-biology { left: 18%; bottom: 10%; animation-delay: -2s; }
+.md-float-biology { left: -10%; bottom: -22%; animation-delay: -2s; }
 @keyframes md-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .md-bee, .md-float { animation: none; } }
 
@@ -190,4 +190,44 @@
 /* Computer screens: the member dashboard is shown 15% larger (text, cards, icons and spacing). Phones keep normal size. */
 @media (min-width: 761px) {
     .md-dash.pl-scope { zoom: 1.15; }
+}
+
+/* Days-to-NEET countdown in the banner (same box as the Planner banner). */
+.md-hero:has(.md-countdown) { grid-template-columns: minmax(0, 1fr) auto minmax(190px, 250px); }
+.md-countdown { position: relative; z-index: 1; align-self: center; justify-self: center; min-width: 170px; padding: 18px 22px; color: #ffffff; text-align: center; }
+.md-countdown strong { color: #ffffff; }
+.md-countdown span { font-size: 17px; }
+.md-countdown small { font-size: 13px; white-space: nowrap; }
+@media (max-width: 1280px) {
+    .md-hero:has(.md-countdown) { grid-template-columns: minmax(0, 1fr) auto; }
+    .md-hero:has(.md-countdown) .md-hero-art { display: none; }
+}
+@media (max-width: 1024px) {
+    .md-hero:has(.md-countdown) { grid-template-columns: 1fr; }
+    .md-countdown { justify-self: stretch; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; padding: 12px 16px; text-align: left; }
+    .md-countdown strong { font-size: 32px; }
+    .md-countdown span { margin: 0; font-size: 15px; }
+    .md-countdown small { flex: 1 1 100%; margin: 0; white-space: normal; }
+}
+/* "144 days to NEET" in dark pink. */
+.md-countdown strong, .md-countdown span { color: #ff2d87; text-shadow: 0 2px 10px rgba(255, 45, 135, .25); }
+/* Countdown: dark red with a thin white outline; box and artwork nudged left (clear of the Premium crown). */
+.md-countdown strong, .md-countdown span { color: #e0101f; text-shadow: none; -webkit-text-stroke: 1px #fff3b0; paint-order: stroke fill; }
+.md-countdown strong { -webkit-text-stroke-width: 2px; }
+/* Red countdown lettering with a fine white edge and a soft glow. */
+.md-countdown strong, .md-countdown span {
+    color: #ff1f2d;
+    -webkit-text-stroke: .75px rgba(255, 255, 255, .95);
+    paint-order: stroke fill;
+    text-shadow: 0 0 4px rgba(255, 255, 255, .7), 0 0 11px rgba(255, 255, 255, .35), 0 0 17px rgba(255, 31, 45, .6);
+}
+@media (min-width: 1281px) {
+    .md-hero:has(.md-countdown) { grid-template-columns: minmax(0, 1fr) auto 250px; }
+}
+/* Wide screens have spare room: shift the countdown and the artwork left. */
+@media (min-width: 1500px) {
+    .md-countdown { margin-right: clamp(40px, 9vw, 200px); }
+    .md-hero:has(.md-countdown) .md-hero-art { margin-right: 64px; }
+    /* Move the chemistry tile outward so it clears the bee illustration. */
+    .md-hero:has(.md-countdown) .md-float-chemistry { right: -70px; }
 }

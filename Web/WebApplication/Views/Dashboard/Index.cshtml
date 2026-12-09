@@ -16,7 +16,8 @@
 
 @section Styles {
     <link rel="stylesheet" href="/css/neetbee-planner.css?v=4">
-    <link rel="stylesheet" href="/css/neetbee-member-dashboard.css?v=2">
+    <link rel="stylesheet" href="/css/neetbee-member-dashboard.css?v=11">
+    <link rel="stylesheet" href="/css/neetbee-welcome-ad.css?v=2">
 }
 
 @Html.AntiForgeryToken()
@@ -41,14 +42,18 @@
                 <a class="pl-btn md-btn-ghost" asp-controller="Study" asp-action="MockTests">Start a practice test</a>
             </div>
             <ul class="md-hero-chips">
-                @if (planner is not null)
-                {
-                    <li><strong>@planner.DaysToExam</strong> days to NEET</li>
-                }
                 <li><strong>@Model.StreakDays</strong> day streak</li>
                 <li><strong>@Model.PreparationPercent%</strong> prepared</li>
             </ul>
         </div>
+        @if (planner is not null)
+        {
+            <div class="pl-countdown md-countdown" aria-label="@planner.DaysToExam days to NEET">
+                <strong>@planner.DaysToExam</strong>
+                <span>days to NEET</span>
+                <small>@(string.IsNullOrWhiteSpace(planner.PlanTitle) ? "" : planner.PlanTitle + " · ")@planner.TargetDate.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</small>
+            </div>
+        }
         <div class="md-hero-art" aria-hidden="true">
             <span class="md-orb md-orb-1"></span>
             <span class="md-orb md-orb-2"></span>
@@ -252,6 +257,9 @@
     </div>
 </div>
 
+<partial name="_WelcomeAd" />
+
 @section Scripts {
     <script src="/js/dashboard-planner.js?v=1"></script>
+    <script src="/js/welcome-ad.js?v=1"></script>
 }
