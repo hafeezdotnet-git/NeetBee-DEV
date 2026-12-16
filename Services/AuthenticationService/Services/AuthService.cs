@@ -25,6 +25,7 @@ public sealed class AuthService(
     IConfiguration configuration,
     IHttpClientFactory httpClientFactory,
     INotificationClient notifications,
+    INotificationQueue notificationQueue,
     ILogger<AuthService> logger) : IAuthService
 {
     private const string InvalidRefreshMessage = "The refresh token is invalid.";
@@ -165,7 +166,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Login succeeded for user {UserId}", user.Id);
-        await SendAccountEmailAsync(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress), cancellationToken);
+        QueueAccountEmail(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress));
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -274,7 +275,7 @@ public sealed class AuthService(
 
         var account = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == owner!.UserId, cancellationToken);
         if (account is not null)
-            await SendAccountEmailAsync(account, NotificationType.LogoutAlert, DescribeSignIn(ipAddress), cancellationToken);
+            QueueAccountEmail(account, NotificationType.LogoutAlert, DescribeSignIn(ipAddress));
     }
 
     /// <summary>
@@ -342,7 +343,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Google sign-in succeeded for user {UserId}", user.Id);
-        await SendAccountEmailAsync(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress), cancellationToken);
+        QueueAccountEmail(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress));
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -495,7 +496,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Email code sign-in succeeded for user {UserId}", user.Id);
-        await SendAccountEmailAsync(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress), cancellationToken);
+        QueueAccountEmail(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress));
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -759,7 +760,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Account created for UserId {UserId} after email verification", user.Id);
-        await SendAccountEmailAsync(user, NotificationType.RegistrationSuccess, null, cancellationToken);
+        QueueAccountEmail(user, NotificationType.RegistrationSuccess, null);
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
@@ -769,14 +770,10 @@ public sealed class AuthService(
     /// </summary>
     /// <summary>
     /// Sends an account email (sign-up, sign-in or sign-out) using its template in dbo.EmailTemplates.
-    /// A failed email is logged and does not change the result of the sign-in, sign-out or sign-up.
+    /// It is sent in the background: the user never waits for the mail server, and a failed email is only logged.
     /// </summary>
-    private async Task SendAccountEmailAsync(User user, NotificationType type, string? detail, CancellationToken cancellationToken)
-    {
-        var data = new NotificationData { Name = user.UserName, Detail = detail };
-        if (!await notifications.SendAsync(NotificationChannel.Email, user.Email, type, data, cancellationToken))
-            logger.LogWarning("{Type} email not sent for UserId {UserId}", type, user.Id);
-    }
+    private void QueueAccountEmail(User user, NotificationType type, string? detail) =>
+        notificationQueue.Enqueue(NotificationChannel.Email, user.Email, type, new NotificationData { Name = user.UserName, Detail = detail });
 
     private static string DescribeSignIn(string? ipAddress) =>
         $"Time: {DateTime.UtcNow:dd MMM yyyy HH:mm} UTC. IP address: {ipAddress ?? "unknown"}.";

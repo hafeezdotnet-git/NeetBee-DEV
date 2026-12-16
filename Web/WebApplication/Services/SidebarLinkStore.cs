@@ -29,7 +29,8 @@ public sealed class SidebarLinkStore(IConfiguration configuration, iTutor.Common
         new("plans-pricing", "Account", "Study", "Pricing", "crown", "Plans & Pricing", "Upgrade your plan", "nb-nav-item", 140),
         new("settings", "Account", "Study", "Settings", "settings", "Settings", "Profile and preferences", "nb-nav-item", 150),
         new("help-support", "Account", "Study", "HelpSupport", "help", "Help & Support", "FAQs and contact us", "nb-nav-item", 160),
-        new("helpdesk", "Account", "HelpDesk", "Tickets", "headset", "Helpdesk", "Raise and track support tickets", "nb-nav-item", 170)
+        new("helpdesk", "Account", "HelpDesk", "Tickets", "headset", "Helpdesk", "Raise and track support tickets", "nb-nav-item", 170),
+        new("feedback", "Account", "Feedback", "Index", "chat", "Feedback", "Rate NEETBee and share ideas", "nb-nav-item", 180)
     ];
 
     /// <summary>Links shown under the Planner's heading, and how far after Planner each one comes.</summary>
@@ -75,6 +76,10 @@ public sealed class SidebarLinkStore(IConfiguration configuration, iTutor.Common
         // Once the row exists, Admin > Manage User Links controls it like any other link.
         if (!links.Any(l => string.Equals(l.Id, "planner", StringComparison.OrdinalIgnoreCase)))
             links = links.Append(Defaults.First(l => l.Id == "planner")).OrderBy(l => l.SortOrder).ToList();
+
+        // The same for Feedback (Database\042_feedback.sql): last in the menu until its row exists.
+        if (!links.Any(l => string.Equals(l.Id, "feedback", StringComparison.OrdinalIgnoreCase)))
+            links = links.Append(Defaults.First(l => l.Id == "feedback") with { SortOrder = links.Max(l => l.SortOrder) + 10 }).ToList();
 
         // Previous Year Papers, MCQ Practice and Voice Q&A sit under the same heading as Planner ("Study"),
         // straight after My Tests. Database\041_sidebar_study_group.sql stores the same order in dbo.SidebarLinks.

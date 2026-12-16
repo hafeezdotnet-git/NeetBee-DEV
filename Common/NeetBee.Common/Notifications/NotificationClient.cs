@@ -74,7 +74,7 @@ public sealed class NotificationClient(
 
 public static class NotificationClientRegistration
 {
-    /// <summary>Registers <see cref="INotificationClient"/>, configured from the "NotificationService" section.</summary>
+    /// <summary>Registers <see cref="INotificationClient"/> and <see cref="INotificationQueue"/>, configured from the "NotificationService" section.</summary>
     public static IServiceCollection AddNeetBeeNotificationClient(this IServiceCollection services, IConfiguration configuration)
     {
         var section = configuration.GetSection(NotificationClientOptions.SectionName);
@@ -85,8 +85,11 @@ public static class NotificationClientRegistration
         services.AddHttpClient<INotificationClient, NotificationClient>(client =>
         {
             client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
-            client.Timeout = TimeSpan.FromSeconds(20);
+            client.Timeout = TimeSpan.FromSeconds(20);   // longer than the 15 s mail server limit in SmtpEmailSender
         });
+        services.AddSingleton<NotificationQueue>();
+        services.AddSingleton<INotificationQueue>(sp => sp.GetRequiredService<NotificationQueue>());
+        services.AddHostedService(sp => sp.GetRequiredService<NotificationQueue>());
         return services;
     }
 }

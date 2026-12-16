@@ -13,7 +13,7 @@ public sealed class PaymentRejectedException(string message) : Exception(message
 public sealed class PaymentProcessor(
     PaymentDbContext db,
     IPaymentGateway gateway,
-    INotificationClient notifications,
+    INotificationQueue notifications,
     IOptions<PaymentOptions> options,
     ILogger<PaymentProcessor> logger) : IPaymentService
 {
@@ -132,16 +132,16 @@ public sealed class PaymentProcessor(
         logger.LogInformation("Payment {TransactionId} finished with status {Status}, gateway reference {Reference}",
             transaction.Id, transaction.Status, transaction.GatewayReference);
 
-        await NotifyAsync(user.Email, user.UserName, request, transaction, result.Status);
+        Notify(user.Email, user.UserName, request, transaction, result.Status);
         return ToDto(transaction);
     }
 
-    private async Task NotifyAsync(string email, string userName, PaymentRequestBase request, PaymentTransaction transaction, PaymentStatus status)
+    private void Notify(string email, string userName, PaymentRequestBase request, PaymentTransaction transaction, PaymentStatus status)
     {
         if (status == PaymentStatus.Pending)
             return; // the final result arrives later (e.g. a gateway webhook); notify then
 
-        // Sent to NotificationService over HTTP; it owns the wording of these messages.
+        // Sent to NotificationService in the background, so the payment page never waits for it; it owns the wording.
         var type = status == PaymentStatus.Success ? NotificationType.PaymentSuccess : NotificationType.PaymentFailed;
         var data = new NotificationData
         {
@@ -152,19 +152,12 @@ public sealed class PaymentProcessor(
             Reason = transaction.FailureReason
         };
 
-        try
-        {
-            await notifications.SendAsync(NotificationChannel.Email, email, type, data, CancellationToken.None);
+        notifications.Enqueue(NotificationChannel.Email, email, type, data);
 
-            if (!string.IsNullOrWhiteSpace(request.NotifyPhone))
-            {
-                var channel = request.NotifyChannel == MessageChannelChoice.WhatsApp ? NotificationChannel.WhatsApp : NotificationChannel.Sms;
-                await notifications.SendAsync(channel, request.NotifyPhone, type, data, CancellationToken.None);
-            }
-        }
-        catch (Exception ex)
+        if (!string.IsNullOrWhiteSpace(request.NotifyPhone))
         {
-            logger.LogError(ex, "Payment {TransactionId}: {Type} notification failed", transaction.Id, type);
+            var channel = request.NotifyChannel == MessageChannelChoice.WhatsApp ? NotificationChannel.WhatsApp : NotificationChannel.Sms;
+            notifications.Enqueue(channel, request.NotifyPhone, type, data);
         }
     }
 

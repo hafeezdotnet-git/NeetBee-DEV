@@ -1,0 +1,146 @@
+@model FeedbackListView
+@inject iTutor.Web.Services.PlannerClock Clock
+@{
+    ViewData["Title"] = "User Feedback";
+    ViewData["Active"] = "feedback";
+    Layout = "_AdminLayout";
+    var notice = TempData["Notice"] as string;
+    var error = Model.Error ?? TempData["Error"] as string;
+    string Stars(int n) => n == 1 ? "1 star" : $"{n} stars";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/neetbee-staff-users.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/neetbee-admin-feedback.css" asp-append-version="true">
+}
+
+<section class="su-banner">
+    <span class="su-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/></svg>
+    </span>
+    <div>
+        <h1>User Feedback</h1>
+        <p>Ratings and comments sent by students.</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(notice))
+{
+    <div class="su-alert af-alert is-ok" role="status">@notice</div>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="su-alert af-alert is-error" role="alert">@error</div>
+}
+
+@if (Model.Error is null)
+{
+    @if (Model.Total > 0)
+    {
+        <section class="su-card af-summary" aria-label="Rating summary">
+            <div class="af-average">
+                <strong>@Model.Average.ToString("0.0")</strong>
+                <span>out of 5, from @Model.Total @(Model.Total == 1 ? "rating" : "ratings")</span>
+            </div>
+            <div class="af-bars">
+                @for (var star = 5; star >= 1; star--)
+                {
+                    var count = Model.StarCounts[star - 1];
+                    <a class="af-bar" asp-action="Index" asp-route-rating="@star" title="Show @Stars(star) only">
+                        <span>@Stars(star)</span>
+                        <i aria-hidden="true"><i style="width:@(count * 100 / Model.Total)%"></i></i>
+                        <b>@count</b>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="su-card">
+        <div class="su-list-head">
+            <h2>Feedback <span>(@Model.FilteredCount)</span></h2>
+            <form class="su-list-tools" method="get" asp-action="Index">
+                <label class="su-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                    <input type="search" name="q" value="@Model.Query" maxlength="100" placeholder="Search user, topic or comment" aria-label="Search feedback">
+                </label>
+                <span class="su-size af-filter">
+                    <select name="rating" aria-label="Rating">
+                        <option value="">All ratings</option>
+                        @for (var star = 5; star >= 1; star--)
+                        {
+                            <option value="@star" selected="@(Model.Rating == star)">@Stars(star)</option>
+                        }
+                    </select>
+                </span>
+                <button type="submit" class="su-btn su-btn-primary">Search</button>
+                @if (Model.HasFilter)
+                {
+                    <a class="su-btn su-btn-outline af-link" asp-action="Index">Clear</a>
+                }
+            </form>
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="af-empty">@(Model.HasFilter ? "No feedback matches your search." : "No feedback yet. Ratings from students will appear here.")</p>
+        }
+        else
+        {
+            <div class="su-table-wrap">
+                <table class="su-table af-table">
+                    <thead>
+                        <tr><th>User</th><th>Rating</th><th>Topic</th><th>Comment</th><th>Received</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Items)
+                        {
+                            <tr>
+                                <td class="af-user"><strong>@row.UserName</strong><small>@row.Email</small></td>
+                                <td><span class="af-stars" role="img" aria-label="@row.Rating out of 5">@(new string('★', row.Rating))<i>@(new string('★', 5 - row.Rating))</i></span></td>
+                                <td><span class="su-chip">@row.Category</span></td>
+                                <td class="af-comment">
+                                    @if (row.Comment is null)
+                                    {
+                                        <em>No comment</em>
+                                    }
+                                    else
+                                    {
+                                        <span>@row.Comment</span>
+                                    }
+                                </td>
+                                <td class="af-date">@Clock.ToLocalTime(row.CreatedUtc).ToString("dd MMM yyyy, hh:mm tt")</td>
+                                <td>
+                                    <form method="post" asp-action="Delete" asp-route-id="@row.Id" data-confirm="The @(row.Rating)-star feedback from @row.UserName will be permanently deleted." data-confirm-title="Delete this feedback?" data-confirm-ok="Delete">
+                                        <input type="hidden" name="q" value="@Model.Query">
+                                        <input type="hidden" name="rating" value="@Model.Rating">
+                                        <input type="hidden" name="page" value="@Model.Page">
+                                        <button type="submit" class="su-icon-btn is-delete" title="Delete feedback" aria-label="Delete feedback from @row.UserName">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.PageCount > 1)
+            {
+                <nav class="su-footer" aria-label="Feedback pages">
+                    <span>Page @Model.Page of @Model.PageCount</span>
+                    <div class="su-pager">
+                        @if (Model.Page > 1)
+                        {
+                            <a class="su-btn su-btn-outline af-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-rating="@Model.Rating" asp-route-page="@(Model.Page - 1)">Previous</a>
+                        }
+                        @if (Model.Page < Model.PageCount)
+                        {
+                            <a class="su-btn su-btn-outline af-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-rating="@Model.Rating" asp-route-page="@(Model.Page + 1)">Next</a>
+                        }
+                    </div>
+                </nav>
+            }
+        }
+    </section>
+}

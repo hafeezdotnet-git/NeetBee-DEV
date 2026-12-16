@@ -28,6 +28,12 @@ public sealed class NeetBeeCacheOptions
     /// </summary>
     public int LocalCacheSeconds { get; set; } = 30;
 
+    /// <summary>
+    /// Longest wait for the first connection. Requests wait for it when the app starts, so it is short; a slower
+    /// Redis still connects in the background and is used from then on.
+    /// </summary>
+    public int ConnectTimeoutMs { get; set; } = 2000;
+
     /// <summary>After Redis fails, how long to wait before trying it again (memory and SQL are used meanwhile).</summary>
     public int RetryAfterSeconds { get; set; } = 30;
 }
@@ -195,7 +201,8 @@ public sealed class NeetBeeCache : INeetBeeCache, IAsyncDisposable
             {
                 var config = ConfigurationOptions.Parse(options.ConnectionString);
                 config.AbortOnConnectFail = false;   // keep retrying in the background instead of throwing
-                config.ConnectTimeout = Math.Min(config.ConnectTimeout, 5000);
+                config.ConnectTimeout = Math.Clamp(options.ConnectTimeoutMs, 250, 5000);
+                config.ConnectRetry = 1;
                 config.SyncTimeout = Math.Min(config.SyncTimeout, 5000);
                 config.AsyncTimeout = Math.Min(config.AsyncTimeout, 5000);
                 redis = await ConnectionMultiplexer.ConnectAsync(config);

@@ -84,6 +84,8 @@ builder.Services.AddScoped<iTutor.Web.Services.ProviderSettingsStore>();
 builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
 // Performance Test / Mock Test history (Database\040_test_attempts.sql).
 builder.Services.AddScoped<iTutor.Web.Services.TestAttemptStore>();
+// Member ratings and comments (Database\042_feedback.sql).
+builder.Services.AddScoped<iTutor.Web.Services.FeedbackStore>();
 builder.Services.AddScoped<iTutor.Web.Services.WhatsAppStore>();
 builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
 {
@@ -95,8 +97,9 @@ builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
 builder.Services.AddHttpClient<TutorialClient>(client =>
 {
     client.BaseAddress = new Uri(gatewayUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(20);
+    client.Timeout = Timeout.InfiniteTimeSpan;   // UpstreamTimeoutHandler sets the limit
 })
+.AddHttpMessageHandler(() => new UpstreamTimeoutHandler(TimeSpan.FromSeconds(20)))
 .AddHttpMessageHandler<CorrelationIdHandler>();
 
 // Server-to-server calls to the gateway. The browser never talks to the gateway directly.
@@ -104,8 +107,10 @@ builder.Services.AddHttpClient<TutorialClient>(client =>
 builder.Services.AddHttpClient<GatewayClient>(client =>
 {
     client.BaseAddress = new Uri(gatewayUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(15);
+    client.Timeout = Timeout.InfiniteTimeSpan;   // UpstreamTimeoutHandler sets the limit
 })
+// Longer than the slowest step behind it (a one-time code email, at most 20 s).
+.AddHttpMessageHandler(() => new UpstreamTimeoutHandler(TimeSpan.FromSeconds(30)))
 .AddHttpMessageHandler<CorrelationIdHandler>();
 
 // Email to Users: calls the notification service (SMTP) with the shared key.
@@ -113,8 +118,9 @@ var notificationUrl = builder.Configuration["NotificationService:BaseUrl"] ?? "h
 builder.Services.AddHttpClient<iTutor.Web.Services.EmailDeliveryClient>(client =>
 {
     client.BaseAddress = new Uri(notificationUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromMinutes(10);
-});
+    client.Timeout = Timeout.InfiniteTimeSpan;
+})
+.AddHttpMessageHandler(() => new UpstreamTimeoutHandler(TimeSpan.FromMinutes(10)));
 
 // The access and refresh tokens live inside this encrypted, HttpOnly cookie. JavaScript never sees them.
 var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

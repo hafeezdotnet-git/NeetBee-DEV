@@ -1,0 +1,33 @@
+/* Admin > User Feedback. Cards, table and buttons come from neetbee-staff-users.css (su-). */
+.af-alert { margin: 18px 0 0; }
+.su-banner ~ .su-card { margin-top: 18px; }
+.af-link { text-decoration: none; }
+
+.af-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; }
+.af-average strong { display: block; font-size: 52px; line-height: 1; font-weight: 800; color: #14123d; }
+.af-average span { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; color: #4b4f6b; }
+.af-bars { flex: 1 1 320px; display: grid; gap: 4px; max-width: 560px; }
+.af-bar { display: grid; grid-template-columns: 56px minmax(0, 1fr) 40px; align-items: center; gap: 12px; padding: 3px 6px; border-radius: 8px; color: #14123d; font-size: 14px; text-decoration: none; }
+.af-bar:hover { background: #f5f0ff; }
+.af-bar b { text-align: right; }
+.af-bar > i { display: block; height: 12px; border-radius: 999px; background: #eceaf6; overflow: hidden; }
+.af-bar > i > i { display: block; height: 100%; background: #f59e0b; }
+
+.af-filter select { height: 44px; border-radius: 12px; }
+.af-user small { display: block; margin-top: 2px; color: #6b6f8f; overflow-wrap: anywhere; }
+.af-stars { color: #d97706; font-size: 17px; letter-spacing: 1px; white-space: nowrap; }
+.af-stars i { font-style: normal; color: #d5d3e4; }
+.af-comment { min-width: 240px; max-width: 560px; line-height: 1.5; }
+.af-comment span { white-space: pre-line; overflow-wrap: anywhere; }
+.af-comment em { color: #6b6f8f; }
+.af-date { white-space: nowrap; }
+.af-empty { margin: 0; padding: 36px 10px; text-align: center; color: #4b4f6b; }
+
+/* Phones: each entry becomes a card, so the comment and the delete button fit without scrolling sideways. */
+@media (max-width: 760px) {
+    .af-table thead { display: none; }
+    .af-table, .af-table tbody, .af-table tr, .af-table td { display: block; }
+    .af-table tr { padding: 14px 0; border-bottom: 1px solid #e3e0f3; }
+    .af-table td { padding: 4px 0; border: 0; }
+    .af-comment { min-width: 0; max-width: none; }
+}

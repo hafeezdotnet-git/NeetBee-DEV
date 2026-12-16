@@ -1,0 +1,65 @@
+/* Member Feedback page. Colours come from the dashboard theme, so light and dark mode both work.
+   The banner uses the .rt-hero styles in neetbee-raise-ticket.css. */
+.fb-page { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); color: var(--nb-text); }
+
+.fb-card { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); padding: 30px 32px; border: 1px solid var(--nb-border); border-radius: 20px; background: var(--nb-panel); box-shadow: var(--nb-shadow); }
+.fb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fb-field legend, .fb-field > label { display: block; margin-bottom: 12px; padding: 0; font-size: 18px; font-weight: 800; color: var(--nb-text); }
+.fb-req { color: #ef4444; }
+.fb-optional { font-weight: 600; color: var(--nb-muted); }
+
+.fb-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.fb-stars { display: flex; }
+.fb-star { position: relative; padding: 4px; border-radius: 12px; cursor: pointer; }
+.fb-star input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fb-star svg { display: block; width: 48px; height: 48px; fill: transparent; stroke: var(--nb-muted); stroke-width: 1.5; stroke-linejoin: round; }
+/* The chosen star and every star before it; while pointing, the stars up to the pointer instead. */
+.fb-star:has(input:checked) svg, .fb-star:has(~ .fb-star input:checked) svg { fill: #fbbf24; stroke: #f59e0b; }
+@media (hover: hover) {
+    .fb-stars:hover .fb-star svg { fill: transparent; stroke: var(--nb-muted); }
+    .fb-stars .fb-star:hover svg, .fb-stars .fb-star:has(~ .fb-star:hover) svg { fill: #fbbf24; stroke: #f59e0b; }
+}
+.fb-star:has(input:focus-visible) { outline: 3px solid var(--nb-blue); }
+.fb-rating-text { font-size: 17px; font-weight: 700; color: var(--nb-muted); }
+
+.fb-topics { display: flex; flex-wrap: wrap; gap: 10px; }
+.fb-topic { position: relative; cursor: pointer; }
+.fb-topic input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fb-topic span { display: block; padding: 11px 18px; border: 1.5px solid var(--nb-border); border-radius: 999px; background: var(--nb-panel-2); color: var(--nb-text); font-size: 16px; font-weight: 700; }
+.fb-topic:hover span { border-color: #8b5cf6; }
+.fb-topic input:checked + span { border-color: #6d28d9; background: #6d28d9; color: #fff; }
+.fb-topic input:focus-visible + span { outline: 3px solid var(--nb-blue); outline-offset: 2px; }
+
+.fb-field textarea { display: block; box-sizing: border-box; width: 100%; min-height: 150px; padding: 16px 18px; border: 1.5px solid var(--nb-border); border-radius: 14px; background: var(--nb-panel-2); color: var(--nb-text); font: inherit; font-size: 17px; line-height: 1.5; resize: vertical; }
+.fb-field textarea::placeholder { color: var(--nb-muted); }
+.fb-field textarea:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, .25); }
+.fb-counter { margin-top: 8px; text-align: right; font-size: 15px; font-weight: 600; color: var(--nb-muted); }
+
+.fb-error { display: block; margin-top: 8px; font-size: 15px; font-weight: 700; color: #b91c1c; }
+body.dark .fb-error { color: #fca5a5; }
+.fb-error:empty { display: none; }
+.fb-alert { padding: 14px 18px; border-radius: 14px; background: #fee2e2; color: #991b1b; font-weight: 700; }
+.fb-alert.validation-summary-valid { display: none; }
+.fb-alert ul { margin: 0; padding: 0; list-style: none; }
+
+.fb-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; }
+.fb-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 56px; padding: 0 30px; border: 1.5px solid transparent; border-radius: 14px; background: #6d28d9; color: #fff; font: inherit; font-size: 18px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.fb-btn:hover { background: #5b21b6; }
+.fb-btn:disabled { opacity: .6; cursor: default; }
+.fb-btn:focus-visible { outline: 3px solid var(--nb-blue); outline-offset: 2px; }
+.fb-btn-plain, .fb-btn-plain:hover { border-color: var(--nb-border); background: var(--nb-panel-2); color: var(--nb-text); }
+
+.fb-thanks { justify-items: center; gap: 12px; padding: 48px 32px; text-align: center; }
+.fb-thanks h2 { margin: 6px 0 0; font-size: 28px; font-weight: 900; color: var(--nb-text); }
+.fb-thanks p { margin: 0 0 14px; font-size: 17px; color: var(--nb-muted); }
+.fb-thanks .fb-actions { justify-content: center; }
+.fb-thanks-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #16a34a; }
+.fb-thanks-icon svg { width: 40px; height: 40px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 760px) {
+    .fb-card { gap: 24px; padding: 20px 16px; border-radius: 16px; }
+    .fb-star svg { width: 42px; height: 42px; }
+    .fb-topic span { padding: 10px 14px; font-size: 15px; }
+    .fb-btn { width: 100%; min-height: 52px; font-size: 16px; }
+    .fb-thanks { padding: 36px 16px; }
+}

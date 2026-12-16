@@ -1,0 +1,91 @@
+@model FeedbackForm
+@{
+    ViewData["Title"] = "Feedback";
+    Layout = "_DashboardLayout";
+    var sent = ViewData["Sent"] is true;
+}
+
+@section Styles {
+    @* The banner is the Helpdesk one, so it matches the other member pages. *@
+    <link rel="stylesheet" href="/css/neetbee-raise-ticket.css?v=4">
+    <link rel="stylesheet" href="/css/neetbee-feedback.css?v=1">
+}
+
+@section Scripts {
+    <script src="/js/feedback.js?v=1"></script>
+}
+
+<div class="fb-page">
+    <section class="rt-hero">
+        <div class="rt-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/></svg>
+        </div>
+        <img class="rt-mascot" src="/img/neetbee-bee.png" alt="" aria-hidden="true">
+        <div class="rt-hero-copy">
+            <h1>Feedback</h1>
+            <p>Rate NEETBee and share your ideas.</p>
+        </div>
+    </section>
+
+    @if (sent)
+    {
+        <section class="fb-card fb-thanks" role="status">
+            <span class="fb-thanks-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <h2>Thank you for your feedback</h2>
+            <p>It helps us make NEETBee better.</p>
+            <div class="fb-actions">
+                <a class="fb-btn fb-btn-plain" asp-controller="Feedback" asp-action="Index">Send more feedback</a>
+                <a class="fb-btn" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <form class="fb-card" id="fb-form" asp-controller="Feedback" asp-action="Index" method="post">
+            <div asp-validation-summary="ModelOnly" class="fb-alert" role="alert"></div>
+
+            <fieldset class="fb-field">
+                <legend>How would you rate NEETBee? <span class="fb-req">*</span></legend>
+                <div class="fb-rating">
+                    <div class="fb-stars">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            var label = FeedbackOptions.RatingLabels[star - 1];
+                            <label class="fb-star" title="@label">
+                                <input type="radio" name="Rating" value="@star" required checked="@(Model.Rating == star)" data-label="@label" aria-label="@star @(star == 1 ? "star" : "stars"), @label">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>
+                            </label>
+                        }
+                    </div>
+                    <span class="fb-rating-text" id="fb-rating-text" aria-hidden="true"></span>
+                </div>
+                <span asp-validation-for="Rating" class="fb-error"></span>
+            </fieldset>
+
+            <fieldset class="fb-field">
+                <legend>What is it about?</legend>
+                <div class="fb-topics">
+                    @foreach (var category in FeedbackOptions.Categories)
+                    {
+                        <label class="fb-topic">
+                            <input type="radio" name="Category" value="@category" checked="@(Model.Category == category)">
+                            <span>@category</span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Category" class="fb-error"></span>
+            </fieldset>
+
+            <div class="fb-field">
+                <label for="Comment">Tell us more <span class="fb-optional">(optional)</span></label>
+                <textarea asp-for="Comment" rows="6" maxlength="@FeedbackOptions.MaxCommentLength" placeholder="What do you like? What should we improve?"></textarea>
+                <div class="fb-counter"><span id="fb-count">0</span> / @FeedbackOptions.MaxCommentLength</div>
+                <span asp-validation-for="Comment" class="fb-error"></span>
+            </div>
+
+            <div class="fb-actions">
+                <button type="submit" class="fb-btn">Send feedback</button>
+            </div>
+        </form>
+    }
+</div>
