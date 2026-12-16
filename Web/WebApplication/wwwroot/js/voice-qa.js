@@ -630,20 +630,55 @@
     if (els.repeat) els.repeat.addEventListener("change", saveSettings);
 
     // ---------- Kebab menu ----------
-    const menuBtn = $("vqa-menu-btn");
+    // One settings panel (Voice, Speed, Read, Speak only), opened from the header button or from the play bar's
+    // "Voice settings" buttons (main Play bar and floating play bar). It moves under whichever button opened it, so the same controls (and their saved
+    // values) are used in both places.
+    let menuBtn = $("vqa-menu-btn");
+    const headerMenuBtn = menuBtn;
+    const miniMenuBtn = $("vqa-mini-settings");
+    const playMenuBtn = $("vqa-play-settings");
     const menuPanel = $("vqa-menu-panel");
+    const headerMenuHome = menuPanel ? menuPanel.parentElement : null;
+    const miniMenuHome = miniMenuBtn ? miniMenuBtn.parentElement : null;
+    const playMenuHome = playMenuBtn ? playMenuBtn.parentElement : null;
     function setMenu(open, fromKeyboard) {
         if (!menuBtn || !menuPanel) return;
         menuPanel.hidden = !open;
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        for (const b of [headerMenuBtn, miniMenuBtn, playMenuBtn]) if (b) b.setAttribute("aria-expanded", open && b === menuBtn ? "true" : "false");
         // Move focus into the menu only for keyboard users; on phones it would pop the picker or zoom.
         if (open && fromKeyboard) els.voice.focus();
     }
-    if (menuBtn && menuPanel) {
-        menuBtn.addEventListener("click", (event) => {
+    function openFrom(button, home, fromKeyboard) {
+        const sameButton = button === menuBtn && !menuPanel.hidden;
+        if (sameButton) { setMenu(false); return; }
+        menuBtn = button;
+        if (home && menuPanel.parentElement !== home) home.appendChild(menuPanel);
+        setMenu(true, fromKeyboard);
+    }
+    // Used by the play bar: when it hides, a panel opened from it closes and goes back under the header button.
+    const closeMiniMenu = () => {
+        if (!menuPanel || menuBtn !== miniMenuBtn) return;
+        setMenu(false);
+        menuBtn = headerMenuBtn;
+        if (headerMenuHome && menuPanel.parentElement !== headerMenuHome) headerMenuHome.appendChild(menuPanel);
+    };
+    if (headerMenuBtn && menuPanel) {
+        headerMenuBtn.addEventListener("click", (event) => {
             event.stopPropagation();
-            setMenu(menuPanel.hidden, event.detail === 0);
+            openFrom(headerMenuBtn, headerMenuHome, event.detail === 0);
         });
+        if (miniMenuBtn) {
+            miniMenuBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                openFrom(miniMenuBtn, miniMenuHome, event.detail === 0);
+            });
+        }
+        if (playMenuBtn) {
+            playMenuBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                openFrom(playMenuBtn, playMenuHome, event.detail === 0);
+            });
+        }
         document.addEventListener("click", (event) => {
             if (!menuPanel.hidden && !menuPanel.contains(event.target)) setMenu(false);
         });
@@ -752,7 +787,10 @@
         const update = () => {
             const headerBottom = topbar ? Math.max(0, topbar.getBoundingClientRect().bottom) : 0;
             const hidden = controlsBlock.getBoundingClientRect().bottom > headerBottom;
-            if (els.mini.hidden !== hidden) els.mini.hidden = hidden;
+            if (els.mini.hidden !== hidden) {
+                els.mini.hidden = hidden;
+                if (hidden) closeMiniMenu();
+            }
             if (!hidden) place();
         };
         window.addEventListener("scroll", update, { passive: true });

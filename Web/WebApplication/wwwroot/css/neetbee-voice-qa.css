@@ -1109,3 +1109,48 @@ body.neetbee-theme.dark .vqa-voice-btn svg { color: #b4a9ff; }
 @media (max-width: 380px) {
     .vqa-voice-btn #vqa-engine-label { display: none; }
 }
+
+/* Play bar: "Voice settings" button. It opens the same Voice / Speed / Read / Speak only panel as the header,
+   shown just under the bar (the panel is moved here by voice-qa.js while open). */
+.vqa-mini-menu { flex: none; position: static; display: flex; }
+.vqa-mini-settings {
+    display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12); color: #ffffff;
+    font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.vqa-mini-settings:hover, .vqa-mini-settings[aria-expanded="true"] { background: rgba(255, 255, 255, 0.26); border-color: #ffffff; }
+.vqa-mini-settings[aria-expanded="true"] .vqa-voice-chev { transform: rotate(180deg); }
+.vqa-mini-settings .vqa-voice-chev { transition: transform .15s ease; }
+.vqa-mini-settings:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
+.vqa-mini .vqa-menu-panel {
+    top: calc(100% + 8px); right: 0; left: auto;
+    color: var(--vqa-text, #1c2145); text-align: left; font-weight: 400;
+}
+@media (max-width: 1100px) {
+    .vqa-mini-settings { width: 36px; padding: 0; justify-content: center; gap: 0; }
+    .vqa-mini-settings-label, .vqa-mini-settings .vqa-voice-chev { display: none; }
+}
+@media (max-width: 760px) {
+    .vqa-mini .vqa-menu-panel { left: 0; right: 0; width: auto; top: calc(100% + 6px); }
+}
+@media (max-width: 640px) {
+    .vqa-mini-settings { width: 32px; height: 32px; }
+}
+
+/* Main Play bar: "Voice settings" button at its right end (sits over the bar; the bar itself stays one big Play button). */
+.vqa-play-wrap { position: relative; }
+.vqa-play-wrap .vqa-play { padding-right: 200px; }
+.vqa-play-menu { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; z-index: 2; }
+.vqa-play-menu .vqa-menu-panel { top: calc(100% + 28px); right: 0; left: auto; color: var(--vqa-text, #1c2145); text-align: left; font-weight: 400; }
+.vqa-play-settings { height: 38px; }
+@media (max-width: 1100px) {
+    .vqa-play-wrap .vqa-play { padding-right: 70px; }
+    .vqa-play-settings { width: 38px; }
+}
+@media (max-width: 760px) {
+    .vqa-play-menu { position: static; transform: none; }
+    .vqa-play-menu > .vqa-play-settings { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+    .vqa-play-menu .vqa-menu-panel { left: 0; right: 0; width: auto; top: calc(100% + 8px); }
+    .vqa-play-wrap .vqa-play { padding-right: 60px; }
+}

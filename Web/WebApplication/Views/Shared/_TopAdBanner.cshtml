@@ -18,9 +18,7 @@
 
     <a href="/courses" class="ad-action">Explore Now <span aria-hidden="true">→</span></a>
 
-    <button class="ad-dismiss" type="button"
-            onclick="var ad = document.getElementById('neetbeeAd'); ad?.classList.add('is-closing'); setTimeout(function () { ad?.remove(); }, 550)"
-            aria-label="Close advertisement">×</button>
+    <button class="ad-dismiss" type="button" data-ad-dismiss aria-label="Close advertisement">×</button>
 </div>
 
 <style>
@@ -29,9 +27,10 @@
     display: flex; align-items: center; gap: 17px; overflow: hidden; isolation: isolate;
     background: linear-gradient(105deg, #142B88 0%, #4932C8 38%, #7839D9 72%, #A52DE0 100%);
     box-shadow: 0 4px 16px rgba(74, 43, 185, .18); border-bottom: 2px solid #F7C948;
-    max-height: 180px;
-    transition: max-height .55s ease, min-height .55s ease, padding .55s ease,
-        border-bottom-width .55s ease, opacity .45s ease, transform .55s ease;
+    /* Closing: the bar slides up out of view while the space it took closes (see the script below). */
+    transition: height .9s cubic-bezier(.65, 0, .35, 1), min-height .9s cubic-bezier(.65, 0, .35, 1),
+        padding .9s cubic-bezier(.65, 0, .35, 1), border-bottom-width .9s ease,
+        transform .9s cubic-bezier(.65, 0, .35, 1), opacity .6s ease .3s;
 }
 .ad-decoration { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
 .ad-circle-one { width: 180px; height: 180px; background: rgba(255,255,255,.09); right: 20%; top: -125px; }
@@ -48,7 +47,8 @@
 .ad-action:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 8px 18px rgba(0,0,0,.2); }
 .ad-action:focus-visible, .ad-dismiss:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .ad-dismiss { position: absolute; top: 5px; right: 8px; width: 25px; height: 25px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; font-size: 19px; cursor: pointer; }
-.neetbee-ad.is-closing { max-height: 0; min-height: 0; padding-top: 0; padding-bottom: 0; border-bottom-width: 0; opacity: 0; transform: translateY(-100%); pointer-events: none; }
+.neetbee-ad.is-closing { height: 0 !important; min-height: 0; padding-top: 0; padding-bottom: 0; border-bottom-width: 0; opacity: 0; transform: translateY(-100%); pointer-events: none; }
+@@media (prefers-reduced-motion: reduce) { .neetbee-ad { transition: opacity .2s ease; } }
 @@media (max-width: 900px) { .ad-highlights { display: none; } }
 @@media (max-width: 600px) {
     .neetbee-ad { min-height: 78px; padding: 8px 32px 8px 10px; gap: 9px; }
@@ -61,3 +61,23 @@
 }
 @@media (max-width: 370px) { .ad-brand-icon { display: none; } .ad-action { padding: 9px 7px; } }
 </style>
+
+<script>
+    // Close the top ad: fix its current height, then animate to 0 while it slides up, and remove it when done.
+    (function () {
+        var ad = document.getElementById("neetbeeAd");
+        if (!ad) return;
+        var btn = ad.querySelector("[data-ad-dismiss]");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+            if (ad.classList.contains("is-closing")) return;
+            ad.style.height = ad.offsetHeight + "px";
+            void ad.offsetHeight; // apply the fixed height before the transition starts
+            ad.classList.add("is-closing");
+            var done = false;
+            function finish() { if (done) return; done = true; ad.remove(); }
+            ad.addEventListener("transitionend", function (e) { if (e.target === ad && e.propertyName === "height") finish(); });
+            setTimeout(finish, 1300);
+        });
+    })();
+</script>

@@ -231,3 +231,24 @@
     /* Move the chemistry tile outward so it clears the bee illustration. */
     .md-hero:has(.md-countdown) .md-float-chemistry { right: -70px; }
 }
+
+/* Banner artwork: a fixed stage with the bee in the middle and each subject tile in its own corner,
+   outside the bee, so the bee logo is always fully visible. 250px wide up to 1499px, 300px from 1500px. */
+@media (min-width: 1281px) {
+    .md-hero:has(.md-countdown) { grid-template-columns: minmax(0, 1fr) auto 250px; }
+    .md-hero:has(.md-countdown) .md-hero-art { width: 250px; height: 220px; justify-self: end; }
+    .md-hero:has(.md-countdown) .md-bee { left: 48px; right: auto; top: 20px; width: 154px; }
+    .md-hero:has(.md-countdown) .md-float { width: 44px; }
+    .md-hero:has(.md-countdown) .md-float-physics { left: 0; right: auto; top: 0; bottom: auto; }
+    .md-hero:has(.md-countdown) .md-float-biology { left: 0; right: auto; top: auto; bottom: 0; }
+    .md-hero:has(.md-countdown) .md-float-chemistry { left: auto; right: 0; top: auto; bottom: 34px; }
+    .md-hero:has(.md-countdown) .md-orb-1 { right: 40px; top: 10px; }
+}
+@media (min-width: 1500px) {
+    .md-hero:has(.md-countdown) { grid-template-columns: minmax(0, 1fr) auto 300px; }
+    .md-hero:has(.md-countdown) .md-hero-art { width: 300px; }
+    .md-hero:has(.md-countdown) .md-bee { left: 72px; width: 156px; }
+    .md-hero:has(.md-countdown) .md-float { width: 54px; }
+    .md-hero:has(.md-countdown) .md-float-chemistry { right: 0; }
+    .md-hero:has(.md-countdown) .md-orb-1 { right: 60px; }
+}

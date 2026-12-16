@@ -103,7 +103,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=24">
+    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=26">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
@@ -279,17 +279,26 @@
             </div>
         </form>
 
-        <button type="button" class="vqa-play" id="vqa-play">
-            <span class="vqa-play-icon" aria-hidden="true">
-                <svg class="i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                <svg class="i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        <div class="vqa-play-wrap">
+            <button type="button" class="vqa-play" id="vqa-play">
+                <span class="vqa-play-icon" aria-hidden="true">
+                    <svg class="i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg class="i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                </span>
+                <span class="vqa-play-text">
+                    <strong id="vqa-play-title">Play</strong>
+                    <small id="vqa-status" aria-live="polite" data-idle="Press to play @Model.Filter.Describe() questions">Press to play @Model.Filter.Describe() questions</small>
+                </span>
+                <span class="vqa-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </button>
+            <span class="vqa-play-menu">
+                <button type="button" class="vqa-mini-settings vqa-play-settings" id="vqa-play-settings" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+                    <span class="vqa-mini-settings-label">Voice settings</span>
+                    <svg class="vqa-voice-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
             </span>
-            <span class="vqa-play-text">
-                <strong id="vqa-play-title">Play</strong>
-                <small id="vqa-status" aria-live="polite" data-idle="Press to play @Model.Filter.Describe() questions">Press to play @Model.Filter.Describe() questions</small>
-            </span>
-            <span class="vqa-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        </button>
+        </div>
 
         <div class="vqa-controls" id="vqa-controls" role="group" aria-label="Playback controls">
             <button type="button" class="vqa-ctl vqa-ctl-skip" id="vqa-prev" title="Previous question">
@@ -367,6 +376,13 @@
             </button>
             <button type="button" class="vqa-mini-btn" id="vqa-mini-next" title="Next question">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg><span class="visually-hidden">Next question</span>
+            </button>
+        </span>
+        <span class="vqa-mini-menu">
+            <button type="button" class="vqa-mini-settings" id="vqa-mini-settings" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+                <span class="vqa-mini-settings-label">Voice settings</span>
+                <svg class="vqa-voice-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
         </span>
     </div>
@@ -501,6 +517,6 @@
 
 @section Scripts {
     <script src="/js/saved-questions.js?v=1"></script>
-    <script src="/js/voice-qa.js?v=17"></script>
+    <script src="/js/voice-qa.js?v=19"></script>
     <script src="/js/styled-select.js?v=2"></script>
 }
