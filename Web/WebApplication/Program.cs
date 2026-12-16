@@ -162,6 +162,17 @@ if (googleEnabled)
         options.CallbackPath = "/signin-google";
         options.SignInScheme = AccountController.ExternalScheme;
         options.SaveTokens = true;
+
+        // The user cancelled at Google, or the sign-in expired: go back to the login page with a message
+        // instead of showing the System Error page.
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.HttpContext.RequestServices.GetRequiredService<ILogger<AccountController>>()
+                .LogWarning("Google sign-in did not complete: {Failure}", context.Failure?.Message);
+            context.Response.Redirect("/Account/GoogleFailed");
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
     });
 }
 
@@ -178,9 +189,11 @@ builder.Services.Configure<iTutor.Web.Models.AdminOptions>(builder.Configuration
 
 // Behind Azure App Service, the caller's address arrives in X-Forwarded-For. Only the last entry is used
 // (the one Azure adds), so a caller cannot fake an approved address by sending their own header.
+// X-Forwarded-Proto tells the app that the visitor used https. Without it, the return address sent to Google
+// would start with http:// and Google would reject the sign-in (redirect_uri_mismatch).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     options.ForwardLimit = 1;
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();

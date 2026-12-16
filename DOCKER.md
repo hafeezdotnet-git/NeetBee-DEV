@@ -13,6 +13,8 @@ notepad .env
 
 Set `AUTHENTICATION_JWT_SIGNING_KEY` and `NOTIFICATION_API_KEY` to separate random secrets of at least 32 characters. Set `SA_PASSWORD` to the SQL Server SA password. Compose uses it both to start the SQL Server container and to configure AuthenticationService, PaymentService, and WebApplication to connect to that container over the private Compose network.
 
+For Google sign-in, also set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (see section 6a of `CONFIGURATION.md`).
+
 ## Build and run
 
 If you already have a standalone gateway container publishing port 5000, stop it before starting the Compose gateway:

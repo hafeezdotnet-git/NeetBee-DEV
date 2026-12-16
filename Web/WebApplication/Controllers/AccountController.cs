@@ -302,6 +302,15 @@ public sealed class AccountController(GatewayClient gateway, IConfiguration conf
         return RedirectToAction("Index", "Dashboard");
     }
 
+    /// <summary>Where Program.cs sends the user when Google reports a cancelled or failed sign-in.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult GoogleFailed()
+    {
+        TempData["Error"] = "Google sign-in was cancelled or could not be completed. Please try again.";
+        return RedirectToAction(nameof(Login));
+    }
+
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]

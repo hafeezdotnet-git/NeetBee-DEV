@@ -153,6 +153,7 @@ File: `Web\WebApplication\appsettings.json`
 | `Kestrel:Endpoints:Http:Url` | `http://localhost:5100` | Open this in a browser. |
 | `Site:RootPath` | `.` | Folder that holds `index.html`, `css`, `js`, `assets`, `login`. Relative to `Web\WebApplication`. |
 | `Gateway:BaseUrl` | `http://localhost:5000` | ApiGateway address. The web server calls it for login, register, refresh and logout. |
+| `Authentication:Google:ClientId`, `Authentication:Google:ClientSecret` | leave empty | Supply through user secrets or environment variables. See section 6a. |
 | `Session:SecureCookies` | `false` | Set to `true` in production (HTTPS only) so the session cookie is sent only over HTTPS. |
 
 Pages:
@@ -170,6 +171,27 @@ The session is stored in the encrypted `neetbee.session` cookie (HttpOnly). It h
 The web app serves only: top-level `*.html` pages, and the `css`, `js`, `assets` and `login` folders. It does not serve backend code, configuration files, or `Other HTML Templages`.
 
 The login page calls the gateway at `http://localhost:5000` (set in `login\index.html`, `API_BASE`). If you change the gateway port, change that value too.
+
+## 6a. Google sign-in
+
+"Sign-Up with Google" and "Sign-In with Google" use the same flow. The first sign-in creates the account; later ones sign in to it.
+An existing account with the same email address is signed in to, not duplicated. Google-only accounts have no password.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the OAuth consent screen, then create an **OAuth client ID** of type **Web application**.
+2. Under **Authorized redirect URIs**, add one line per site address. It must match exactly:
+   - `http://localhost:5100/signin-google` (local and Docker)
+   - `https://<your site host name>/signin-google` (each deployed site)
+3. Give the client ID and secret to the web app. Never put them in `appsettings.json`.
+
+| Where the site runs | How to set them |
+|---|---|
+| Visual Studio / `dotnet run` (Development) | `dotnet user-secrets set "Authentication:Google:ClientId" "<id>" --project Web\WebApplication` and the same for `Authentication:Google:ClientSecret` |
+| Docker | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` |
+| Azure App Service | Application settings `Authentication__Google__ClientId` and `Authentication__Google__ClientSecret` |
+
+Restart the web app afterwards. While the consent screen is in **Testing**, only the test users listed there can sign in.
+
+AuthenticationService must be able to reach `https://openidconnect.googleapis.com`.
 
 ## 7. Opening and running
 

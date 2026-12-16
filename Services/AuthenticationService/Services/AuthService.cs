@@ -311,6 +311,7 @@ public sealed class AuthService(
             return new AuthOutcome(AuthStatus.Invalid, Message: "This account is disabled.");
         }
 
+        var isNewAccount = user is null;
         if (user is null)
         {
             user = new User
@@ -343,7 +344,10 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Google sign-in succeeded for user {UserId}", user.Id);
-        QueueAccountEmail(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress));
+        if (isNewAccount)
+            QueueAccountEmail(user, NotificationType.RegistrationSuccess, null);
+        else
+            QueueAccountEmail(user, NotificationType.LoginAlert, DescribeSignIn(ipAddress));
         return new AuthOutcome(AuthStatus.Ok, Tokens: BuildTokenResponse(user, rawRefresh));
     }
 
