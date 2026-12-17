@@ -1,0 +1,154 @@
+@model OfferEditView
+@{
+    var f = Model.Form;
+    ViewData["Title"] = f.Id == 0 ? "Add Offer" : "Edit Offer";
+    ViewData["Active"] = "offers";
+    Layout = "_AdminLayout";
+    var isHtml = f.ContentType == OfferOptions.Html;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/neetbee-admin-links.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/neetbee-admin-offers.css" asp-append-version="true">
+}
+
+<section class="ul-banner">
+    <span class="ul-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.500zM7 10.500 19 5v15L7 14.500M9.500 15.500V20h3v-3.300"/></svg>
+    </span>
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>Choose where the offer shows, who sees it and when.</p>
+    </div>
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="rp-error" role="alert">
+        @foreach (var message in Model.Errors)
+        {
+            <div>@message</div>
+        }
+        @if (!isHtml)
+        {
+            <div>If you had chosen a new image, please choose it again.</div>
+        }
+    </div>
+}
+
+<form asp-controller="AdminOffers" asp-action="Save" method="post" enctype="multipart/form-data" class="of-form" id="of-form"
+      data-image="@(Model.HasImage ? Url.Action("Image", "AdminOffers", new { id = f.Id }) : null)">
+    <input type="hidden" name="Id" value="@f.Id">
+    <input type="hidden" id="of-bottom-ads" value="@Model.BottomAds" disabled>
+
+    <div class="of-card">
+        <label class="of-label" for="of-title">Offer name</label>
+        <input id="of-title" type="text" name="Title" value="@f.Title" maxlength="@OfferOptions.MaxTitleLength" required>
+        <p class="of-hint">Shown in this admin list, and read out to visitors who use a screen reader.</p>
+
+        <fieldset>
+            <legend class="of-label">Position</legend>
+            <div class="of-choices">
+                @foreach (var p in OfferOptions.Placements)
+                {
+                    <label class="of-choice">
+                        <input type="radio" name="Placement" value="@p.Value" checked="@(f.Placement == p.Value)" required
+                               data-w="@p.Width" data-h="@p.Height" data-mobile-w="@p.MobileWidth" data-mobile-h="@p.MobileHeight" data-min-w="@p.MinWidth" data-max-w="@p.MaxWidth" data-min-h="@p.MinHeight" data-max-h="@p.MaxHeight">
+                        <span><strong>@p.Label</strong><small>@p.Hint</small></span>
+                    </label>
+                }
+            </div>
+            <p class="of-error" id="of-clash" role="status" hidden></p>
+        </fieldset>
+
+        <fieldset>
+            <legend class="of-label">Who sees it</legend>
+            <div class="of-choices">
+                @foreach (var a in OfferOptions.Audiences)
+                {
+                    <label class="of-choice"><input type="radio" name="Audience" value="@a.Value" checked="@(f.Audience == a.Value)" required><span><strong>@a.Label</strong></span></label>
+                }
+            </div>
+            <p class="of-hint" id="of-after-only" role="status" hidden>Interstitial pop-ups show only after login.</p>
+        </fieldset>
+
+        <fieldset>
+            <legend class="of-label">Device</legend>
+            <div class="of-choices">
+                @foreach (var d in OfferOptions.Devices)
+                {
+                    <label class="of-choice"><input type="radio" name="Device" value="@d.Value" checked="@(f.Device == d.Value)" required><span><strong>@d.Label</strong></span></label>
+                }
+            </div>
+            <p class="of-hint">Mobile means phones, including the NEET BEE app. Web means computers and iPads. Wide banners look small on phones, so add a separate "Mobile only" offer for them.</p>
+        </fieldset>
+
+        <div class="of-row">
+            <div>
+                <label class="of-label" for="of-start">Start date</label>
+                <input id="of-start" type="date" name="StartDate" value="@(f.StartDate?.ToString("yyyy-MM-dd"))" required>
+            </div>
+            <div>
+                <label class="of-label" for="of-end">End date</label>
+                <input id="of-end" type="date" name="EndDate" value="@(f.EndDate?.ToString("yyyy-MM-dd"))" required>
+            </div>
+        </div>
+        <p class="of-hint">Indian time. The offer shows on both the start day and the end day.</p>
+
+        <div class="of-row">
+            <div>
+                <label class="of-label" for="of-width">Width (pixels)</label>
+                <input id="of-width" type="number" name="Width" value="@f.Width" required>
+            </div>
+            <div>
+                <label class="of-label" for="of-height">Height (pixels)</label>
+                <input id="of-height" type="number" name="Height" value="@f.Height" required>
+            </div>
+        </div>
+        <p class="of-hint"><span id="of-size-hint"></span> <button type="button" class="of-link" id="of-size-reset">Use this size</button></p>
+    </div>
+
+    <div class="of-card">
+        <fieldset>
+            <legend class="of-label">Content</legend>
+            <div class="of-choices">
+                <label class="of-choice"><input type="radio" name="ContentType" value="image" checked="@(!isHtml)"><span><strong>Upload image</strong></span></label>
+                <label class="of-choice"><input type="radio" name="ContentType" value="html" checked="@isHtml"><span><strong>HTML content</strong></span></label>
+            </div>
+        </fieldset>
+
+        <div id="of-image-panel">
+            <label class="of-label" for="of-image">Image</label>
+            <input id="of-image" type="file" name="imageFile" accept="image/png,image/jpeg,image/webp,image/gif">
+            <p class="of-hint">PNG, JPG, WebP or GIF, up to 2 MB.@(Model.HasImage ? " Leave empty to keep the current image." : null) <span id="of-image-size" role="status"></span></p>
+            <label class="of-label" for="of-link">Link (optional)</label>
+            <input id="of-link" type="text" name="LinkUrl" value="@f.LinkUrl" maxlength="@OfferOptions.MaxLinkLength" placeholder="/pricing.html or https://...">
+        </div>
+
+        <div id="of-html-panel">
+            <label class="of-label" for="of-html">HTML</label>
+            <textarea id="of-html" name="HtmlContent" rows="10" maxlength="@OfferOptions.MaxHtmlLength" spellcheck="false">@f.HtmlContent</textarea>
+            <p class="of-hint">HTML with CSS, images and links. Scripts and forms don't run. Keep it inside the width and height above.</p>
+        </div>
+
+        <label class="of-active">
+            <input type="checkbox" class="of-switch-box" id="of-active" role="switch" name="IsActive" value="true" checked="@f.IsActive">
+            <span class="of-switch" aria-hidden="true"></span>
+            <span id="of-active-text">Offer enabled</span>
+        </label>
+        <p class="of-hint">A disabled offer is kept but never shown, even between its dates.</p>
+
+        <div class="rp-error" id="of-errors" role="alert" hidden></div>
+
+        <div class="of-actions">
+            <a class="ul-btn ul-btn-cancel" asp-controller="AdminOffers" asp-action="Index">Cancel</a>
+            <button type="submit" class="ul-btn ul-btn-save" id="of-save">Save offer</button>
+        </div>
+
+        <p class="of-label">Preview</p>
+        <div class="of-preview" id="of-preview"></div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin-offers.js" asp-append-version="true"></script>
+}

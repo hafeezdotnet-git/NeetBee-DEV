@@ -1,0 +1,105 @@
+@model OfferListView
+@{
+    ViewData["Title"] = "Offers & Ads";
+    ViewData["Active"] = "offers";
+    Layout = "_AdminLayout";
+    var notice = TempData["Notice"] as string;
+    var error = Model.Error ?? TempData["Error"] as string;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/neetbee-admin-links.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/neetbee-admin-offers.css" asp-append-version="true">
+}
+
+<section class="ul-banner">
+    <span class="ul-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.500zM7 10.500 19 5v15L7 14.500M9.500 15.500V20h3v-3.300"/></svg>
+    </span>
+    <div>
+        <h1>Offers &amp; Ads</h1>
+        <p>Show offers at the top, at the bottom or as a pop-up, between the dates you choose.</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <p class="rp-error" role="alert">@error</p>
+}
+@if (!string.IsNullOrEmpty(notice))
+{
+    <div class="of-toast" id="of-toast" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16a34a"/><path d="m7 12.500 3.500 3.500L17 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>@notice</span>
+        <button type="button" aria-label="Close message" onclick="document.getElementById('of-toast').remove()">&times;</button>
+    </div>
+}
+
+<div class="ul-toolbar">
+    <span class="ul-count">@Model.Items.Count offers, @Model.Items.Count(o => o.IsLiveOn(Model.Today)) live today</span>
+    <a class="ul-btn ul-btn-view of-add" asp-controller="AdminOffers" asp-action="History">History</a>
+    <a class="ul-btn ul-btn-save of-add" asp-controller="AdminOffers" asp-action="New">+ Add offer</a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="of-empty">
+        <strong>No offers yet</strong>
+        <p>Add an offer to show it on the website.</p>
+    </div>
+}
+else
+{
+    <div class="ul-table-wrap of-table">
+        <table class="ul-table">
+            <thead>
+                <tr><th>Offer</th><th>Position</th><th>Shown to</th><th>Device</th><th>Size</th><th>Dates</th><th>Enabled</th><th>Status</th><th class="ul-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var o in Model.Items)
+            {
+                var status = o.StatusOn(Model.Today);
+                var isImage = o.ContentType == OfferOptions.Image;
+                <tr>
+                    <td data-label="Offer">
+                        <span class="of-name">
+                            @if (isImage)
+                            {
+                                <img src="@Url.Action("Image", "AdminOffers", new { id = o.Id, v = o.UpdatedUtc.Ticks })" alt="" loading="lazy">
+                            }
+                            else
+                            {
+                                <span class="of-html" aria-hidden="true">HTML</span>
+                            }
+                            <strong>@o.Title</strong>
+                        </span>
+                    </td>
+                    <td data-label="Position">@(OfferOptions.Placement(o.Placement)?.Label ?? o.Placement)</td>
+                    <td data-label="Shown to">@OfferOptions.AudienceLabel(o.Audience)</td>
+                    <td data-label="Device">@OfferOptions.DeviceLabel(o.Device)</td>
+                    <td data-label="Size">@o.Width × @o.Height</td>
+                    <td data-label="Dates">@o.StartDate.ToString("dd MMM yyyy") – @o.EndDate.ToString("dd MMM yyyy")</td>
+                    <td data-label="Enabled">
+                        <form asp-controller="AdminOffers" asp-action="Toggle" asp-route-id="@o.Id" method="post" class="ul-inline">
+                            <input type="hidden" name="active" value="@(o.IsActive ? "false" : "true")">
+                            <button type="submit" class="of-toggle" role="switch" aria-checked="@(o.IsActive ? "true" : "false")" aria-label="@o.Title enabled" title="@(o.IsActive ? "Press to disable" : "Press to enable")">
+                                <span class="of-switch" aria-hidden="true"></span>
+                                <span>@(o.IsActive ? "Enabled" : "Disabled")</span>
+                            </button>
+                        </form>
+                    </td>
+                    <td data-label="Status"><span class="of-status is-@status.ToLowerInvariant()">@status</span></td>
+                    <td class="ul-actions">
+                        <a class="ul-btn ul-btn-edit" asp-controller="AdminOffers" asp-action="Edit" asp-route-id="@o.Id" aria-label="Edit @o.Title">Edit</a>
+                        <a class="ul-btn ul-btn-view" asp-controller="AdminOffers" asp-action="History" asp-route-offer="@o.Id" aria-label="History of @o.Title">History</a>
+                        <form asp-controller="AdminOffers" asp-action="Delete" asp-route-id="@o.Id" method="post" class="ul-inline"
+                              data-confirm="&quot;@o.Title&quot; will be removed and can't be restored." data-confirm-title="Delete this offer?"
+                              data-confirm-ok="Yes, delete" data-confirm-cancel="Cancel">
+                            <button type="submit" class="ul-btn ul-btn-delete" aria-label="Delete @o.Title">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

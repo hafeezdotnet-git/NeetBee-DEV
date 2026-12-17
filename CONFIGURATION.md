@@ -20,6 +20,17 @@ Folder layout (each folder is also a solution folder in Visual Studio):
 | PaymentService | http://localhost:5003 | SQL Server (`NEET_BEE`), payment gateway, NotificationService. Listens on host interfaces for the Dockerized gateway; restrict access with the host firewall. |
 | SQL Server | localhost, Windows Authentication | none |
 
+Live addresses:
+
+| What | URL |
+|---|---|
+| Website | https://www.neetbee.com |
+| API | https://www.neetbee.com/api |
+| API Swagger | https://www.neetbee.com/api/swagger |
+| API health | https://www.neetbee.com/api/health |
+
+The website and the API share one host name, so the live server must send `/api/*` to ApiGateway and everything else to WebApplication. Keep the `/api` part when forwarding: the gateway's routes include it.
+
 Start order: SQL Server, then NotificationService, then AuthenticationService and PaymentService, then ApiGateway, then WebApplication.
 
 ## 1. Prerequisites
@@ -128,7 +139,7 @@ File: `Services\ApiGateway\appsettings.json`
 | Key | Value | Notes |
 |---|---|---|
 | `Kestrel:Endpoints:Http:Url` | `http://localhost:5000` | Public entry point. |
-| `Cors:AllowedOrigins` | `http://localhost:5100`, `http://127.0.0.1:5100`, plus `5500` for a separate dev server | Add the origin of any other front end here. Use HTTPS origins in production. |
+| `Cors:AllowedOrigins` | `https://www.neetbee.com`, `https://neetbee.com`, `http://localhost:5100`, `http://127.0.0.1:5100`, plus `5500` for a separate dev server | Add the origin of any other front end here. Use HTTPS origins in production. |
 | `Authentication:Auth_type` | `TokenBased` or `Existing` | Must match the auth service. |
 | `Authentication:Jwt:Issuer` | `NeetBee` | Must match the auth service. |
 | `Authentication:Jwt:Audience` | `NeetBeeClients` | Must match the auth service. |
@@ -152,7 +163,8 @@ File: `Web\WebApplication\appsettings.json`
 |---|---|---|
 | `Kestrel:Endpoints:Http:Url` | `http://localhost:5100` | Open this in a browser. |
 | `Site:RootPath` | `.` | Folder that holds `index.html`, `css`, `js`, `assets`, `login`. Relative to `Web\WebApplication`. |
-| `Gateway:BaseUrl` | `http://localhost:5000` | ApiGateway address. The web server calls it for login, register, refresh and logout. |
+| `Site:BaseUrl` | `http://localhost:5100`; live `https://www.neetbee.com` | Public website address, used for the admin sign-in link in emails. The live value is in `appsettings.Production.json`. |
+| `Gateway:BaseUrl` | `http://localhost:5000`; live `https://www.neetbee.com` | ApiGateway address, without `/api` (the code adds it). The web server calls it for login, register, refresh and logout. The live value is in `appsettings.Production.json`; the environment variable `Gateway__BaseUrl` overrides it, as `compose.yaml` does. |
 | `Authentication:Google:ClientId`, `Authentication:Google:ClientSecret` | leave empty | Supply through user secrets or environment variables. See section 6a. |
 | `Session:SecureCookies` | `false` | Set to `true` in production (HTTPS only) so the session cookie is sent only over HTTPS. |
 
@@ -170,7 +182,9 @@ The session is stored in the encrypted `neetbee.session` cookie (HttpOnly). It h
 
 The web app serves only: top-level `*.html` pages, and the `css`, `js`, `assets` and `login` folders. It does not serve backend code, configuration files, or `Other HTML Templages`.
 
-The login page calls the gateway at `http://localhost:5000` (set in `login\index.html`, `API_BASE`). If you change the gateway port, change that value too.
+The login page calls the gateway at `http://localhost:5000` on a local computer and `https://www.neetbee.com` elsewhere (set in `login\index.html`, `API_BASE`). If you change the gateway port, change that value and the `connect-src` list at the top of the page too.
+
+Offers and ads: run `Database\043_offers.sql`, `Database\044_offer_history.sql` and `Database\045_offer_starter_banners.sql`, then use **Admin > Offers & Ads**. Each offer has a position (top, bottom or interstitial), an audience (before login, after login or both), a device (mobile, web or both), a size, a start and end date (Indian time) and an image or HTML. `js\offers.js` shows them; they never show during a test or at checkout. Interstitials show only after login. Several live top ads slide one after another; only the newest live bottom ad shows.
 
 ## 6a. Google sign-in
 
@@ -180,7 +194,8 @@ An existing account with the same email address is signed in to, not duplicated.
 1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the OAuth consent screen, then create an **OAuth client ID** of type **Web application**.
 2. Under **Authorized redirect URIs**, add one line per site address. It must match exactly:
    - `http://localhost:5100/signin-google` (local and Docker)
-   - `https://<your site host name>/signin-google` (each deployed site)
+   - `https://www.neetbee.com/signin-google` (live site)
+   - `https://<your site host name>/signin-google` (each other deployed site)
 3. Give the client ID and secret to the web app. Never put them in `appsettings.json`.
 
 | Where the site runs | How to set them |
@@ -226,6 +241,8 @@ dotnet run --project Web\WebApplication
 | http://localhost:5100/login/ | Sign-in page |
 | http://localhost:5100/health | `{"status":"ok"}` |
 | http://localhost:5001/swagger | Swagger UI (Development) |
+| http://localhost:5000/api/swagger | Swagger UI for all services (gateway) |
+| http://localhost:5000/api/health | `{"status":"ok","service":"NEET BEE API"}` |
 | `POST http://localhost:5000/api/auth/register` | 201 |
 | `GET http://localhost:5000/api/auth/me` without a token | 401 |
 
@@ -233,7 +250,7 @@ dotnet run --project Web\WebApplication
 
 - Use HTTPS for every service and put the gateway behind a real host name.
 - Store the signing key in a secret store such as Azure Key Vault, not an environment variable on a shared machine.
-- Set `ASPNETCORE_ENVIRONMENT=Production`; Swagger is then disabled.
+- Set `ASPNETCORE_ENVIRONMENT=Production`; the services' own Swagger pages are then disabled. The gateway's `/api/swagger` stays on and needs no sign-in.
 - Replace the SQL Server connection with a service account, or use the connection string from the secret store.
 - Restrict CORS to the production origin only.
 - Use a stricter rate limit on login than the global limit.

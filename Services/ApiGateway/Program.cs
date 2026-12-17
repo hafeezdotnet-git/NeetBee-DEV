@@ -86,13 +86,14 @@ builder.Services.AddReverseProxy()
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+// Swagger UI at /api/swagger (live: https://www.neetbee.com/api/swagger). The document addresses are relative to it.
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/authentication/swagger.json", "NEET BEE Authentication Service");
-    options.SwaggerEndpoint("/swagger/payments/swagger.json", "NEET BEE Payment Service");
-    options.SwaggerEndpoint("/swagger/notifications/swagger.json", "NEET BEE Notification Service");
-    options.SwaggerEndpoint("/swagger/tutorial/swagger.json", "NEET BEE Tutorial Service");
-    options.RoutePrefix = "swagger";
+    options.SwaggerEndpoint("authentication/swagger.json", "NEET BEE Authentication Service");
+    options.SwaggerEndpoint("payments/swagger.json", "NEET BEE Payment Service");
+    options.SwaggerEndpoint("notifications/swagger.json", "NEET BEE Notification Service");
+    options.SwaggerEndpoint("tutorial/swagger.json", "NEET BEE Tutorial Service");
+    options.RoutePrefix = "api/swagger";
 });
 
 // Correlation ID: reuse the caller's header if sane, otherwise create one. Echoed in the response.
@@ -134,7 +135,13 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Only routes defined in appsettings (ReverseProxy section) are reachable through the gateway.
+// Health check for monitoring (live: https://www.neetbee.com/api/health). Not rate limited, no sign-in needed.
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "NEET BEE API" })).DisableRateLimiting();
+
+// The old Swagger address still works.
+app.MapGet("/swagger", () => Results.Redirect("/api/swagger/index.html"));
+
+// Besides the two above, only routes defined in appsettings (ReverseProxy section) are reachable through the gateway.
 app.MapReverseProxy();
 
 app.Run();

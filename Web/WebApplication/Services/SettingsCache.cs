@@ -7,6 +7,7 @@ public static class WebCacheKeys
 {
     public const string SidebarLinks = "settings:sidebar-links";
     public const string PaymentPlans = "settings:payment-plans";
+    public const string Offers = "settings:offers";
     public const string EmailProvider = "settings:email-provider";
     public const string MessagingProvider = "settings:messaging-provider";
     public const string EmailTemplates = "settings:email-templates";

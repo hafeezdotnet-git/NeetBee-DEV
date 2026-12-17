@@ -12,12 +12,12 @@ public sealed record EmailContent(
 
 /// <summary>
 /// The shared NEET BEE email layout (from the common email template). Every email template is this layout
-/// with its own text filled in. Change the site settings below when the live domain is known.
+/// with its own text filled in.
 /// </summary>
 public static class EmailLayout
 {
     /// <summary>Public address of the website. Links and images in emails use it.</summary>
-    public const string WebsiteUrl = "https://neetbee-dev-95747231-cyg7b0dra8f3d5eb.southindia-01.azurewebsites.net";
+    public const string WebsiteUrl = "https://www.neetbee.com";
     public const string SupportEmail = "helpdesk@neetbee.com";
 
     /// <summary>The code box used by the sign-in, registration and password reset emails.</summary>

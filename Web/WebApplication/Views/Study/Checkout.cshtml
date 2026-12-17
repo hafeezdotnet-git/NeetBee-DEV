@@ -1,6 +1,7 @@
 @model iTutor.Web.Models.PaymentPlanRow
 @{
     ViewData["Title"] = "Checkout";
+    ViewData["NoOffers"] = true;   // no ads while paying
     Layout = "_DashboardLayout";
 
     var planName = Model.Name;

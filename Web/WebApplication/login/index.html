@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Sign in to NEET BEE.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5000; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://www.neetbee.com http://localhost:5000; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'">
   <title>Sign In | NEET BEE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -187,9 +187,12 @@
       "use strict";
 
       // ---- Configuration -----------------------------------------------------
-      // Base URL of the API Gateway. Leave empty to call on the same origin.
+      // Base URL of the API Gateway: the live API is https://www.neetbee.com/api (the paths below add /api).
+      // On a developer's computer the local gateway is used. Add any new address to connect-src above too.
       // Gateway route for login (spec section 4).
-      var API_BASE = "http://localhost:5000";
+      var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+        ? "http://localhost:5000"
+        : "https://www.neetbee.com";
       var LOGIN_URL = API_BASE + "/api/auth/login";
       var CAPTCHA_URL = API_BASE + "/api/auth/captcha";
       var REQUEST_TIMEOUT_MS = 15000;

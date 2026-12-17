@@ -1,0 +1,39 @@
+/* Offers from Admin > Offers & Ads. Shown by js/offers.js, which also loads this file. */
+.nbo-bar { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; min-height: 44px; box-sizing: border-box; width: 100%; background: #eef2ff; line-height: 0; }
+.nbo-bottom { position: fixed; left: 0; right: 0; bottom: var(--nbo-nav, 0px); z-index: 990; box-shadow: 0 -6px 22px rgba(10, 25, 70, .22); }
+.nbo-item { position: relative; display: block; max-width: 100%; }
+.nbo-item img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.nbo-item iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: light; }
+.nbo-close { position: absolute; top: 6px; right: 6px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #0b1f5c; color: #fff; cursor: pointer; }
+.nbo-close svg { width: 14px; height: 14px; }
+.nbo-close:hover { background: #1d3fae; }
+.nbo-close:focus-visible, .nbo-item a:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+/* Several top offers: they slide, with a left and a right button. */
+.nbo-many { flex-direction: column; }
+.nbo-view { width: 100%; overflow: hidden; }
+.nbo-track { display: flex; align-items: stretch; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.nbo-slide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.nbo-arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #0b1f5c; color: #fff; cursor: pointer; }
+.nbo-arrow svg { width: 16px; height: 16px; }
+.nbo-arrow:hover { background: #1d3fae; }
+.nbo-arrow:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+.nbo-dots { display: flex; gap: 6px; }
+.nbo-dots i { width: 8px; height: 8px; border-radius: 50%; background: #8d9ac4; }
+.nbo-dots i.on { background: #0b1f5c; }
+@media (min-width: 768px) {
+    .nbo-arrow { position: absolute; top: 50%; z-index: 2; margin-top: -18px; }
+    .nbo-prev { left: 8px; }
+    .nbo-next { right: 46px; }
+    .nbo-dots { position: absolute; left: 50%; bottom: 4px; z-index: 2; padding: 3px 7px; border-radius: 99px; background: rgba(255, 255, 255, .85); transform: translateX(-50%); }
+    .nbo-dots i { width: 6px; height: 6px; }
+}
+/* Phones: the buttons sit in a thin row under the offer, so they never cover its text. */
+@media (max-width: 767px) { .nbo-nav { display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; padding: 3px 0; } .nbo-arrow { width: 44px; height: 30px; border-radius: 99px; } }
+@media (prefers-reduced-motion: reduce) { .nbo-track { transition: none; } }
+.nbo-pop { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; padding: 18px; background: rgba(8, 20, 45, .78); }
+.nbo-pop .nbo-item { overflow: visible; border-radius: 16px; background: #fff; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); line-height: 0; }
+.nbo-pop .nbo-item img, .nbo-pop .nbo-item iframe { border-radius: 16px; }
+.nbo-pop .nbo-close { top: -12px; right: -12px; width: 38px; height: 38px; }
+.nbo-lock { overflow: hidden; }
+/* Keep the assistant, chat and message boxes above the bottom offer. */
+.nbo-has-bottom .nb-ai, .nbo-has-bottom .chat-fab, .nbo-has-bottom .toast, .nbo-has-bottom .notice { margin-bottom: var(--nbo-bottom, 0px); }

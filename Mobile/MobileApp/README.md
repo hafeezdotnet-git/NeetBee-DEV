@@ -20,7 +20,7 @@ Edit [`appsettings.json`](appsettings.json) in this folder:
 ```json
 {
   "App": {
-    "StartUrl": "https://neetbee-dev-95747231-cyg7b0dra8f3d5eb.southindia-01.azurewebsites.net/"
+    "StartUrl": "https://www.neetbee.com/"
   }
 }
 ```

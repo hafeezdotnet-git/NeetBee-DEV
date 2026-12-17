@@ -34,7 +34,7 @@ Or build and start everything in one command:
 docker compose up --build -d
 ```
 
-The Swagger UI is available at <http://localhost:5000/swagger>, and the website at <http://localhost:5100>. Check container status and logs with:
+The Swagger UI is available at <http://localhost:5000/api/swagger>, and the website at <http://localhost:5100>. Check container status and logs with:
 
 ```powershell
 docker compose ps

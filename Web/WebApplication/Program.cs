@@ -86,6 +86,8 @@ builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
 builder.Services.AddScoped<iTutor.Web.Services.TestAttemptStore>();
 // Member ratings and comments (Database\042_feedback.sql).
 builder.Services.AddScoped<iTutor.Web.Services.FeedbackStore>();
+// Offers and ads, managed in Admin > Offers & Ads (Database\043_offers.sql).
+builder.Services.AddScoped<iTutor.Web.Services.OfferStore>();
 builder.Services.AddScoped<iTutor.Web.Services.WhatsAppStore>();
 builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
 {

@@ -1,0 +1,86 @@
+@model OfferHistoryView
+@inject iTutor.Web.Services.PlannerClock Clock
+@{
+    ViewData["Title"] = "Offer History";
+    ViewData["Active"] = "offers";
+    Layout = "_AdminLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/neetbee-admin-links.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/neetbee-admin-offers.css" asp-append-version="true">
+}
+
+<section class="ul-banner">
+    <span class="ul-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5M12 7v5l3.500 2"/></svg>
+    </span>
+    <div>
+        <h1>Offer History</h1>
+        <p>Every offer added, edited, enabled, disabled or deleted, with who did it and when.</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="rp-error" role="alert">@Model.Error</p>
+}
+
+<div class="ul-toolbar">
+    <span class="ul-count">@(Model.OfferId is null ? "All offers, newest first" : "One offer, newest first")</span>
+    @if (Model.OfferId is not null)
+    {
+        <a class="ul-btn ul-btn-view" asp-controller="AdminOffers" asp-action="History">Show all offers</a>
+    }
+    <a class="ul-btn ul-btn-cancel" asp-controller="AdminOffers" asp-action="Index">Back to offers</a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="of-empty"><strong>No history yet</strong><p>Changes to offers will be listed here.</p></div>
+}
+else
+{
+    <div class="ul-table-wrap of-table">
+        <table class="ul-table">
+            <thead>
+                <tr><th>When</th><th>Offer</th><th>Action</th><th>Position</th><th>Shown to</th><th>Device</th><th>Size</th><th>Ad dates</th><th>By</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var h in Model.Items)
+            {
+                <tr>
+                    <td data-label="When">@Clock.ToLocalTime(h.ChangedUtc).ToString("dd MMM yyyy, h:mm tt")</td>
+                    <td data-label="Offer"><a class="of-link" asp-controller="AdminOffers" asp-action="History" asp-route-offer="@h.OfferId">@h.Title</a></td>
+                    <td data-label="Action">
+                        <span class="of-status is-@h.Action.ToLowerInvariant().Replace(' ', '-')">@h.Action</span>
+                        @if (!string.IsNullOrEmpty(h.Changes))
+                        {
+                            <small class="of-changes">@h.Changes</small>
+                        }
+                    </td>
+                    <td data-label="Position">@(OfferOptions.Placement(h.Placement)?.Label ?? h.Placement)</td>
+                    <td data-label="Shown to">@OfferOptions.AudienceLabel(h.Audience)</td>
+                    <td data-label="Device">@OfferOptions.DeviceLabel(h.Device)</td>
+                    <td data-label="Size">@h.Width × @h.Height</td>
+                    <td data-label="Ad dates">@h.StartDate.ToString("dd MMM yyyy") – @h.EndDate.ToString("dd MMM yyyy")</td>
+                    <td data-label="By">@h.ChangedBy</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.Page > 1 || Model.HasMore)
+{
+    <nav class="of-actions" aria-label="History pages">
+        @if (Model.Page > 1)
+        {
+            <a class="ul-btn ul-btn-view" href="@Url.Action("History", "AdminOffers", new { offer = Model.OfferId, page = Model.Page - 1 })">Newer</a>
+        }
+        @if (Model.HasMore)
+        {
+            <a class="ul-btn ul-btn-view" href="@Url.Action("History", "AdminOffers", new { offer = Model.OfferId, page = Model.Page + 1 })">Older</a>
+        }
+    </nav>
+}

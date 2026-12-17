@@ -1,6 +1,7 @@
 @model iTutor.Web.Models.MockTestRun
 @{
     ViewData["Title"] = "Mock Test";
+    ViewData["NoOffers"] = true;   // no ads during a test
     Layout = "_DashboardLayout";
     var questionsJson = System.Text.Json.JsonSerializer.Serialize(Model.Questions, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
     var totalMarks = Model.Questions.Count * iTutor.Web.Models.NeetPattern.CorrectMarks;
