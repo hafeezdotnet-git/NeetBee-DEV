@@ -38,6 +38,10 @@ public static class MauiProgram
 			// so file pickers, permissions and the rest keep working.
 			if (view is ProgressWebView progressView && handler is WebViewHandler webViewHandler)
 				handler.PlatformView.SetWebChromeClient(new ProgressChromeClient(webViewHandler, progressView));
+
+			// Android's WebView has no speechSynthesis; give the site the phone's text-to-speech
+			// (window.NeetBeeNativeTts, used by the website's /js/native-speech.js).
+			NativeSpeechBridge.AttachTo(handler.PlatformView);
 #elif IOS
 			// iOS: swipe from the left/right edge to go back/forward in WebView history.
 			handler.PlatformView.AllowsBackForwardNavigationGestures = true;
