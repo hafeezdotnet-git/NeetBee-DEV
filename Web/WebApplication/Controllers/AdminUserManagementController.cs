@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using iTutor.Common.Validation;
 using iTutor.Web.Services;
 
 namespace iTutor.Web.Controllers;
@@ -8,7 +9,7 @@ namespace iTutor.Web.Controllers;
 /// <summary>User Management: search a user, view details, lock or unlock, reset password, delete, and create users.</summary>
 [Authorize(AuthenticationSchemes = AdminController.Scheme, Roles = "Admin", Policy = "AdminFull")]
 [Route("Admin/UserManagement")]
-public sealed class AdminUserManagementController(GatewayClient gateway, ILogger<AdminUserManagementController> logger) : Controller
+public sealed class AdminUserManagementController(IIdentityClient gateway, ILogger<AdminUserManagementController> logger) : Controller
 {
     private static readonly string[] SearchBy = ["email", "userid", "mobile"];
     private static readonly Regex UserNamePattern = new(@"^[a-z0-9._-]{3,64}$");
@@ -90,14 +91,15 @@ public sealed class AdminUserManagementController(GatewayClient gateway, ILogger
     {
         var name = (userName ?? string.Empty).Trim().ToLowerInvariant();
         var address = (email ?? string.Empty).Trim().ToLowerInvariant();
-        var digits = new string((mobile ?? string.Empty).Where(char.IsDigit).ToArray());
+        var digits = string.Empty;
+        var mobileError = string.IsNullOrWhiteSpace(mobile) ? null : ProfileRules.ValidateMobile(mobile, out digits);
 
         if (!UserNamePattern.IsMatch(name))
             return Back(null, null, "User name must be 3 to 64 letters, numbers, dots, dashes or underscores.");
         if (!EmailPattern.IsMatch(address))
             return Back(null, null, "Enter a valid email address.");
-        if (digits.Length > 0 && (digits.Length < 10 || digits.Length > 15))
-            return Back(null, null, "Mobile number must have 10 to 15 digits, or be left empty.");
+        if (mobileError is not null)
+            return Back(null, null, mobileError + " Or leave it empty.");
         if (string.IsNullOrEmpty(password) || password.Length < 8 || password.Length > 128)
             return Back(null, null, "Temporary password must be 8 to 128 characters.");
 

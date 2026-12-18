@@ -13,7 +13,7 @@ namespace iTutor.Web.Controllers;
 /// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(ILogger<StudyController> logger, TutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans, TestAttemptStore testAttempts) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, ITutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans, TestAttemptStore testAttempts) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";

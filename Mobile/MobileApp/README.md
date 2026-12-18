@@ -1,6 +1,6 @@
 # NEET BEE mobile app (Android and iOS)
 
-A thin .NET MAUI app (`NeetBee.Mobile`) that opens the NEET BEE website in a full-screen WebView.
+A thin .NET MAUI app (`iTutor.Mobile`) that opens the NEET BEE website in a full-screen WebView.
 The website already handles phone layouts, so the app only hosts it.
 
 - **Progress bar**: a thin pink bar across the top shows how far the current page has loaded (real progress from the Android/iOS WebView), and fills and disappears when it's done. While the very first page loads, a spinner also shows in the middle of the blank screen. Code: `ProgressWebView.cs`, `MainPage.cs`, and the platform hooks in `MauiProgram.cs`.
@@ -50,7 +50,7 @@ dotnet build Mobile/MobileApp/iTutor.Mobile.csproj -f net11.0-android -t:Run
 ```
 
 This builds, installs and starts the app on the running emulator or connected phone.
-In Visual Studio, set **NeetBee.Mobile** as the startup project, pick an Android emulator/device from the run target list and press F5.
+In Visual Studio, set **iTutor.Mobile** as the startup project, pick an Android emulator/device from the run target list and press F5.
 
 To make an APK/AAB for testing or the Play Store:
 

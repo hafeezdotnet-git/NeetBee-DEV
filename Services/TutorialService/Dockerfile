@@ -3,6 +3,7 @@ WORKDIR /src
 
 COPY ["Services/TutorialService/iTutor.TutorialService.csproj", "Services/TutorialService/"]
 COPY ["Common/NeetBee.Common/iTutor.Common.csproj", "Common/NeetBee.Common/"]
+COPY ["Modules/iTutor.Modules.Tutorial/iTutor.Modules.Tutorial.csproj", "Modules/iTutor.Modules.Tutorial/"]
 RUN dotnet restore "Services/TutorialService/iTutor.TutorialService.csproj"
 
 COPY . .

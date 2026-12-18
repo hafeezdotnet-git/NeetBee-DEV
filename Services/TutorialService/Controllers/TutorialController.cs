@@ -51,7 +51,7 @@ public sealed class TutorialController(
 
         try
         {
-            var filter = await KnownFilterAsync(subject, year, cancellationToken);
+            var filter = await voiceQuestions.KnownFilterAsync(subject, year, cancellationToken);
             var (questions, total) = await voiceQuestions.GetPageAsync(filter, page, pageSize, cancellationToken);
             return Ok(new VoiceQuestionsResponse(questions, total));
         }
@@ -73,7 +73,7 @@ public sealed class TutorialController(
     {
         if (CurrentUserId is not { } userId) return Unauthorized();
 
-        var filter = await KnownFilterAsync(subject, year, cancellationToken);
+        var filter = await voiceQuestions.KnownFilterAsync(subject, year, cancellationToken);
         var progress = await voiceQuestions.GetProgressAsync(userId, filter, cancellationToken);
         return progress is { } saved
             ? Ok(new VoiceQaProgressResponse(saved.LastHeardNumber, saved.Total))
@@ -90,7 +90,7 @@ public sealed class TutorialController(
         if (CurrentUserId is not { } userId) return Unauthorized();
         if (request.QuestionId <= 0) return BadRequest();
 
-        var filter = await KnownFilterAsync(request.Subject, request.Year, cancellationToken);
+        var filter = await voiceQuestions.KnownFilterAsync(request.Subject, request.Year, cancellationToken);
         await voiceQuestions.SaveProgressAsync(userId, filter, request.QuestionId, cancellationToken);
         return NoContent();
     }
@@ -103,7 +103,7 @@ public sealed class TutorialController(
     {
         if (CurrentUserId is not { } userId) return Unauthorized();
 
-        var filter = await KnownFilterAsync(subject, year, cancellationToken);
+        var filter = await voiceQuestions.KnownFilterAsync(subject, year, cancellationToken);
         await voiceQuestions.ResetProgressAsync(userId, filter, cancellationToken);
         logger.LogInformation("Voice Q&A progress reset for {Scope} by UserId {UserId}", filter.ProgressScope, userId);
         return NoContent();
@@ -135,14 +135,4 @@ public sealed class TutorialController(
     /// <summary>The signed-in user's Users.Id, from the sub claim of the access token.</summary>
     private int? CurrentUserId =>
         int.TryParse(User.FindFirstValue(JwtRegisteredClaimNames.Sub), out var id) ? id : null;
-
-    /// <summary>Accepts only known subjects and years. Anything else means "all".</summary>
-    private async Task<VoiceQaFilter> KnownFilterAsync(string? subject, int? year, CancellationToken cancellationToken)
-    {
-        var knownSubject = voiceQuestions.Subjects
-            .FirstOrDefault(s => string.Equals(s, subject, StringComparison.OrdinalIgnoreCase));
-        var years = await voiceQuestions.GetYearsAsync(cancellationToken);
-        var knownYear = year is not null && years.Contains(year.Value) ? year : null;
-        return new VoiceQaFilter(knownSubject, knownYear);
-    }
 }

@@ -7,7 +7,7 @@ Folder layout (each folder is also a solution folder in Visual Studio):
 | Folder | Projects |
 |---|---|
 | `Web\` | `WebApplication` (the website) |
-| `Mobile\` | `MobileApp` (`NeetBee.Mobile`, Android and iOS app) |
+| `Mobile\` | `MobileApp` (`iTutor.Mobile`, Android and iOS app) |
 | `Services\` | `ApiGateway`, `AuthenticationService`, `NotificationService`, `PaymentService` |
 | `Common\` | `NeetBee.Common`: shared logging setup (`AddNeetBeeLogging`) and the NotificationService contract and client (`NotificationType`, `NotificationChannel`, `NotificationData`, `INotificationClient`), used by the services |
 

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using iTutor.AuthenticationService.Data;
 using iTutor.AuthenticationService.Entities;
 using iTutor.AuthenticationService.Models;
+using iTutor.Common.Validation;
 
 namespace iTutor.AuthenticationService.Services;
 
@@ -96,14 +97,15 @@ public sealed class AdminUserManagementService(
     {
         var name = (userName ?? string.Empty).Trim().ToLowerInvariant();
         var address = (email ?? string.Empty).Trim().ToLowerInvariant();
-        var digits = new string((mobileNumber ?? string.Empty).Where(char.IsDigit).ToArray());
+        var digits = string.Empty;
+        var mobileError = string.IsNullOrWhiteSpace(mobileNumber) ? null : ProfileRules.ValidateMobile(mobileNumber, out digits);
 
         if (!UserNamePattern.IsMatch(name))
             return new AuthOutcome(AuthStatus.ValidationFailed, Message: "User name must be 3 to 64 letters, numbers, dots, dashes or underscores.");
         if (!IsValidEmail(address))
             return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Email address is not valid.");
-        if (digits.Length > 0 && (digits.Length < 10 || digits.Length > 15))
-            return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Mobile number must have 10 to 15 digits.");
+        if (mobileError is not null)
+            return new AuthOutcome(AuthStatus.ValidationFailed, Message: mobileError);
 
         var passwordError = PasswordPolicy.Validate(password);
         if (passwordError is not null)

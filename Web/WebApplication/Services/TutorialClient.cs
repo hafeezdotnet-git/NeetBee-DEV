@@ -20,7 +20,7 @@ public sealed record SpeechResult(int StatusCode, byte[]? Audio);
 /// Calls TutorialService through the API Gateway with the signed-in user's access token; the service reads the
 /// user from that token. Calls throw <see cref="HttpRequestException"/> when the service is unreachable or fails.
 /// </summary>
-public sealed class TutorialClient(HttpClient http)
+public sealed class TutorialClient(HttpClient http) : ITutorialClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 

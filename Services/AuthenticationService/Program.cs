@@ -1,16 +1,10 @@
-using System.Text;
+using iTutor.AuthenticationService;
+using iTutor.AuthenticationService.Controllers;
 using iTutor.AuthenticationService.Configuration;
-using iTutor.AuthenticationService.CaptchaService;
-using iTutor.AuthenticationService.Data;
-using iTutor.AuthenticationService.Entities;
 using iTutor.Common.Logging;
 using iTutor.Common.Notifications;
 using iTutor.AuthenticationService.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using Serilog.Context;
@@ -20,61 +14,25 @@ var builder = WebApplication.CreateBuilder(args);
 // ---- Logging (console + logs\auth-service-<date>.log, levels from appsettings "Serilog") ----
 builder.AddNeetBeeLogging("auth-service");
 
-// ---- Configuration (validated at startup) ----------------------------------
-builder.Services.AddOptions<AuthOptions>()
-    .Bind(builder.Configuration.GetSection(AuthOptions.SectionName))
-    .ValidateOnStart();
-builder.Services.AddSingleton<IValidateOptions<AuthOptions>, AuthOptionsValidator>();
-
+// ---- Sign-in logic and data access (shared with the web app's three-tier mode) ----
+builder.Services.AddAuthenticationModule(builder.Configuration);
 var jwt = builder.Configuration.GetSection($"{AuthOptions.SectionName}:Jwt").Get<JwtOptions>() ?? new JwtOptions();
-builder.Services.Configure<iTutor.AuthenticationService.Configuration.AdminApiOptions>(builder.Configuration.GetSection(iTutor.AuthenticationService.Configuration.AdminApiOptions.SectionName));
-
-// ---- Persistence (SQL Server, Windows Authentication) -----------------------
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("NeetBee")));
-
-// ---- Services ----------------------------------------------------------------
-builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
-builder.Services.AddSingleton<ITokenService, TokenService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<iTutor.AuthenticationService.Services.AdminUserManagementService>();
-builder.Services.AddSingleton<CaptchaGenerator>();
-builder.Services.AddSingleton<CaptchaValidator>();
 
 // Sign-in code emails go through NotificationService over HTTP ("NotificationService" section).
 builder.Services.AddNeetBeeNotificationClient(builder.Configuration);
-
-// Outbound HTTP client. Used to ask Google's userinfo endpoint who a Gmail sign-in token belongs to.
-builder.Services.AddHttpClient(AuthService.GoogleUserInfoClient, client =>
-{
-    client.BaseAddress = new Uri("https://openidconnect.googleapis.com/");
-    client.Timeout = TimeSpan.FromSeconds(10);
-});
 
 // ---- Authentication (JWT bearer) ---------------------------------------------
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false; // keep raw "sub" / "unique_name" claim names
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = jwt.Issuer,
-            ValidateAudience = true,
-            ValidAudience = jwt.Audience,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
-            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromSeconds(30),
-            NameClaimType = "unique_name"
-        };
+        options.TokenValidationParameters = AccessTokenRules.For(jwt);
     });
 
 builder.Services.AddAuthorization();
 
 // ---- Web / API ----------------------------------------------------------------
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddApplicationPart(typeof(AuthController).Assembly);
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

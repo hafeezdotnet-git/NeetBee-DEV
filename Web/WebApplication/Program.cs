@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
+using iTutor.Common.Architecture;
 using iTutor.Web;
+using iTutor.Web.Architecture;
 using iTutor.Web.Controllers;
 using iTutor.Web.Filters;
 using iTutor.Web.Logging;
@@ -20,6 +22,10 @@ var builder = global::Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder(
 // ---- Logging (console + logs\web-<date>.log, levels from appsettings "Serilog") ----
 builder.AddNeetBeeLogging("web");
 
+// ---- Architecture ("Architecture:EnableThreeTier"): Y = three-tier, anything else = the existing architecture ----
+var architecture = ArchitectureSettings.From(builder.Configuration);
+var threeTier = architecture.Mode == ArchitectureMode.ThreeTier;
+
 // Site root holding the static NEET BEE pages (index.html, css, js, assets, login).
 // Default: this project folder (backend\WebApplication).
 var configuredRoot = builder.Configuration["Site:RootPath"] ?? ".";
@@ -30,8 +36,6 @@ if (!Directory.Exists(siteRoot))
 
 var siteFiles = new SiteFileProvider(siteRoot);
 
-var gatewayUrl = builder.Configuration["Gateway:BaseUrl"]
-    ?? throw new InvalidOperationException("Gateway:BaseUrl is not configured.");
 var secureCookies = builder.Configuration.GetValue<bool>("Session:SecureCookies");
 
 // Gmail (Google) sign-in. The client ID and secret come from user secrets or environment variables,
@@ -44,7 +48,7 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<iTutor.Web.Filters.ForcePasswordChangeFilter>();
     options.Filters.Add<iTutor.Web.Filters.ForceProfileFilter>();
-});
+}).UseServiceControllers(threeTier);
 
 // Lets the gateway handler below read the current request's correlation ID.
 builder.Services.AddHttpContextAccessor();
@@ -95,34 +99,9 @@ builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(20);
 });
 
-// Voice Q&A and audio speech: TutorialService, reached through the gateway with the user's access token.
-builder.Services.AddHttpClient<TutorialClient>(client =>
-{
-    client.BaseAddress = new Uri(gatewayUrl.TrimEnd('/') + "/");
-    client.Timeout = Timeout.InfiniteTimeSpan;   // UpstreamTimeoutHandler sets the limit
-})
-.AddHttpMessageHandler(() => new UpstreamTimeoutHandler(TimeSpan.FromSeconds(20)))
-.AddHttpMessageHandler<CorrelationIdHandler>();
-
-// Server-to-server calls to the gateway. The browser never talks to the gateway directly.
-// CorrelationIdHandler passes this request's correlation ID on, so the gateway and service logs match it.
-builder.Services.AddHttpClient<GatewayClient>(client =>
-{
-    client.BaseAddress = new Uri(gatewayUrl.TrimEnd('/') + "/");
-    client.Timeout = Timeout.InfiniteTimeSpan;   // UpstreamTimeoutHandler sets the limit
-})
-// Longer than the slowest step behind it (a one-time code email, at most 20 s).
-.AddHttpMessageHandler(() => new UpstreamTimeoutHandler(TimeSpan.FromSeconds(30)))
-.AddHttpMessageHandler<CorrelationIdHandler>();
-
-// Email to Users: calls the notification service (SMTP) with the shared key.
-var notificationUrl = builder.Configuration["NotificationService:BaseUrl"] ?? "http://localhost:5002/";
-builder.Services.AddHttpClient<iTutor.Web.Services.EmailDeliveryClient>(client =>
-{
-    client.BaseAddress = new Uri(notificationUrl.TrimEnd('/') + "/");
-    client.Timeout = Timeout.InfiniteTimeSpan;
-})
-.AddHttpMessageHandler(() => new UpstreamTimeoutHandler(TimeSpan.FromMinutes(10)));
+// Accounts, tutorial and email: in this process (three-tier) or over HTTP (existing architecture).
+if (threeTier) builder.Services.AddThreeTierServices(builder.Configuration);
+else builder.Services.AddRemoteServices(builder.Configuration);
 
 // The access and refresh tokens live inside this encrypted, HttpOnly cookie. JavaScript never sees them.
 var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -152,6 +131,8 @@ var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefault
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = false;
     });
+
+if (threeTier) authBuilder.AddServiceApiTokens(builder.Configuration);
 
 if (googleEnabled)
 {
@@ -202,6 +183,14 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 var app = builder.Build();
+
+if (threeTier)
+    app.Logger.LogInformation("Architecture: three-tier. The gateway and the separate services are not used.");
+else if (architecture.Mode == ArchitectureMode.Microservices)
+    app.Logger.LogWarning("Architecture: microservices mode is not complete yet, so the existing architecture is used.");
+else
+    app.Logger.LogWarning("Architecture: existing. {Key} is '{Value}'; use Y for three-tier.",
+        ArchitectureSettings.ConfigurationKey, architecture.ConfiguredValue);
 
 // Correlation ID: one ID per web request. Reuses the caller's X-Correlation-Id if sane, otherwise creates one.
 // Every log line written while the request runs carries it.
@@ -289,10 +278,15 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseSerilogRequestLogging();
 
 app.UseRouting();
+if (threeTier) app.UseServiceApi();
 app.UseAuthentication();
+if (threeTier) app.UseServiceApiIdentity();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", site = "NEET BEE" }));
+
+if (threeTier)
+    app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "NEET BEE API" }));
 
 app.MapControllerRoute(
     name: "default",
@@ -320,7 +314,7 @@ static async Task RefreshSessionIfNeededAsync(CookieValidatePrincipalContext con
         return;
     }
 
-    var gateway = context.HttpContext.RequestServices.GetRequiredService<GatewayClient>();
+    var gateway = context.HttpContext.RequestServices.GetRequiredService<IIdentityClient>();
     var refreshed = await gateway.RefreshAsync(refreshToken, context.HttpContext.RequestAborted);
 
     if (!refreshed.Ok || refreshed.Value is null)

@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Only Program.cs is compiled here. The rest is Modules/iTutor.Modules.Authentication. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>iTutor.AuthenticationService</RootNamespace>
       <UserSecretsId>8ed20775-edd5-4ecd-ac0a-c01b01927e03</UserSecretsId>
   </PropertyGroup>
@@ -21,6 +23,11 @@
   <ItemGroup>
     <!-- Shared logging setup and NotificationService contract/client. -->
     <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Authentication\iTutor.Modules.Authentication.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
   </ItemGroup>
 
 </Project>

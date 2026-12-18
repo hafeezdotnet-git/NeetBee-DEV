@@ -4,7 +4,7 @@ using iTutor.Web.Models;
 namespace iTutor.Web.Services;
 
 /// <summary>Sends email through the notification service, in batches, with the shared API key.</summary>
-public sealed class EmailDeliveryClient(HttpClient http, IConfiguration configuration, ILogger<EmailDeliveryClient> logger)
+public sealed class EmailDeliveryClient(HttpClient http, IConfiguration configuration, ILogger<EmailDeliveryClient> logger) : IEmailDeliveryClient
 {
     private const int BatchSize = 500;
 

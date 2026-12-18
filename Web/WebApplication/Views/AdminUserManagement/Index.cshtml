@@ -232,7 +232,7 @@
                 <label for="um2-new-mobile">Mobile Number (Optional)</label>
                 <div class="um2-input">
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-                    <input id="um2-new-mobile" name="mobile" type="tel" maxlength="20" placeholder="9876543210">
+                    <input id="um2-new-mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="10-digit mobile number starting with 6, 7, 8 or 9" placeholder="9876543210" data-digits-only>
                 </div>
             </div>
             <div class="um2-field">
@@ -330,5 +330,16 @@ NeetBeeSelect.enhance(document.querySelectorAll('.um2-select select'));
         document.getElementById('um2-create-form').reset();
     });
 })();
+</script>
+<script>
+    // Mobile number: digits only, at most 10 (the server checks it again).
+    (function () {
+        var m = document.getElementById('um2-new-mobile');
+        if (!m) return;
+        m.addEventListener('input', function () {
+            var d = m.value.replace(/\D/g, '').slice(0, 10);
+            if (d !== m.value) m.value = d;
+        });
+    })();
 </script>
 }

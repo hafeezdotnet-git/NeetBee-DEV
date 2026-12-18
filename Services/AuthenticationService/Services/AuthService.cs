@@ -10,6 +10,7 @@ using iTutor.AuthenticationService.Data;
 using iTutor.AuthenticationService.Entities;
 using iTutor.AuthenticationService.Models;
 using iTutor.Common.Notifications;
+using iTutor.Common.Validation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -936,23 +937,26 @@ public sealed class AuthService(
     /// </summary>
     public async Task<AuthOutcome> UpdateProfileAsync(int userId, ProfileRequest request, CancellationToken cancellationToken)
     {
-        var mobile = ProfileDigits(request.MobileNumber);
-        var pin = ProfileDigits(request.Pin);
-        var firstName = ProfileText(request.FirstName);
-        var lastName = ProfileText(request.LastName);
+        // Same rules as the browser and the web app (iTutor.Common.Validation.ProfileRules).
+        // Every rule is run so each out value is assigned; the first error found is reported.
         var gender = ProfileText(request.Gender);
-        var address = ProfileText(request.Address);
-        var city = ProfileText(request.City);
-        var state = ProfileText(request.State);
-
-        if (mobile.Length != 10) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter a valid 10-digit mobile number.");
-        if (firstName.Length is < 1 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your first name.");
-        if (lastName.Length is < 1 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your last name.");
-        if (gender is not ("Male" or "Female" or "Other")) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Select your gender.");
-        if (address.Length is < 5 or > 300) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your address (5 to 300 characters).");
-        if (city.Length is < 2 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your city.");
-        if (state.Length is < 2 or > 100) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter your state.");
-        if (pin.Length != 6) return new AuthOutcome(AuthStatus.ValidationFailed, Message: "Enter a valid 6-digit PIN code.");
+        var errors = new[]
+        {
+            ProfileRules.ValidateMobile(request.MobileNumber, out var mobile),
+            ProfileRules.ValidateName(request.FirstName, "first name", out var firstName),
+            ProfileRules.ValidateName(request.LastName, "last name", out var lastName),
+            gender is "Male" or "Female" or "Other" ? null : "Select your gender.",
+            ProfileRules.ValidateAddress(request.Address, out var address),
+            ProfileRules.ValidatePlace(request.City, "city", out var city),
+            ProfileRules.ValidatePlace(request.State, "state", out var state),
+            ProfileRules.ValidatePin(request.Pin, out var pin),
+        };
+        var error = errors.FirstOrDefault(e => e is not null);
+        if (error is not null)
+        {
+            logger.LogInformation("Profile update rejected for UserId {UserId}: {Reason}", userId, error);
+            return new AuthOutcome(AuthStatus.ValidationFailed, Message: error);
+        }
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user is null || !user.IsActive)
@@ -977,13 +981,14 @@ public sealed class AuthService(
         return new AuthOutcome(AuthStatus.Ok);
     }
 
-    private static string ProfileDigits(string? value) => new string((value ?? string.Empty).Where(char.IsDigit).ToArray());
-
     private static string ProfileText(string? value) => (value ?? string.Empty).Trim();
 
-    /// <summary>True when any detail the app needs is still missing, so the user must complete the profile first.</summary>
+    /// <summary>
+    /// True when any detail the app needs is still missing, or the saved mobile number is not a valid
+    /// 10-digit number, so the user must complete (or correct) the profile first.
+    /// </summary>
     private static bool IsProfileIncomplete(User user) =>
-        string.IsNullOrWhiteSpace(user.MobileNumber)
+        !ProfileRules.IsValidMobile(user.MobileNumber)
         || string.IsNullOrWhiteSpace(user.FirstName)
         || string.IsNullOrWhiteSpace(user.LastName)
         || string.IsNullOrWhiteSpace(user.Gender)

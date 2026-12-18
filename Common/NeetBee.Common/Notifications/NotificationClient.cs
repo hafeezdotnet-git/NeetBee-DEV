@@ -87,6 +87,12 @@ public static class NotificationClientRegistration
             client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
             client.Timeout = TimeSpan.FromSeconds(20);   // longer than the 15 s mail server limit in SmtpEmailSender
         });
+        return services.AddNeetBeeNotificationQueue();
+    }
+
+    /// <summary>Registers only <see cref="INotificationQueue"/>. The host registers its own <see cref="INotificationClient"/>.</summary>
+    public static IServiceCollection AddNeetBeeNotificationQueue(this IServiceCollection services)
+    {
         services.AddSingleton<NotificationQueue>();
         services.AddSingleton<INotificationQueue>(sp => sp.GetRequiredService<NotificationQueue>());
         services.AddHostedService(sp => sp.GetRequiredService<NotificationQueue>());

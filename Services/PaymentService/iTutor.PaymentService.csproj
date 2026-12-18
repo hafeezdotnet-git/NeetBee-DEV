@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Only Program.cs is compiled here. The rest is Modules/iTutor.Modules.Payment. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>iTutor.PaymentService</RootNamespace>
   </PropertyGroup>
 
@@ -19,6 +21,11 @@
   <ItemGroup>
     <!-- Shared logging setup and NotificationService contract/client. -->
     <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Payment\iTutor.Modules.Payment.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
   </ItemGroup>
 
 </Project>

@@ -7,7 +7,7 @@ namespace iTutor.Web.Controllers;
 
 /// <summary>Admin pages. Only a signed-in admin can open them. Sign-in and sign-out are in AdminAccountController.</summary>
 [Authorize(AuthenticationSchemes = Scheme, Roles = "Admin")]
-public sealed class AdminController(GatewayClient gateway, ILogger<AdminController> logger) : Controller
+public sealed class AdminController(IIdentityClient gateway, ILogger<AdminController> logger) : Controller
 {
     /// <summary>The admin sign-in cookie scheme. Registered in Program.cs.</summary>
     public const string Scheme = "AdminCookie";

@@ -1,14 +1,12 @@
+using iTutor.PaymentService;
+using iTutor.PaymentService.Controllers;
 using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using iTutor.PaymentService.Configuration;
-using iTutor.PaymentService.Data;
 using iTutor.Common.Logging;
 using iTutor.Common.Notifications;
-using iTutor.PaymentService.Payments;
 using Serilog;
 using Serilog.Context;
 
@@ -45,24 +43,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
-// ---- Persistence (SQL Server, same NEET_BEE database) -----------------------------
-builder.Services.AddDbContext<PaymentDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("NeetBee")));
-
-// ---- Payments (gateway chosen by "Payments:Gateway"; only the fake gateway exists today) ---------------
-builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection(PaymentOptions.SectionName));
-var payments = builder.Configuration.GetSection(PaymentOptions.SectionName).Get<PaymentOptions>() ?? new PaymentOptions();
-if (!payments.IsFake)
-    throw new InvalidOperationException(
-        $"Payments:Gateway '{payments.Gateway}' is not implemented. Use 'Fake', or add an IPaymentGateway for it and register it here.");
-builder.Services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
-builder.Services.AddScoped<IPaymentService, PaymentProcessor>();
+// ---- Payment logic and data access (shared with the web app's three-tier mode) ----
+builder.Services.AddPaymentModule(builder.Configuration);
 
 // ---- Notifications: calls NotificationService over HTTP ("NotificationService" section) ----
 builder.Services.AddNeetBeeNotificationClient(builder.Configuration);
 
 // ---- Web / API ----------------------------------------------------------------
 builder.Services.AddControllers()
+    .AddApplicationPart(typeof(PaymentsController).Assembly)
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();

@@ -3,6 +3,7 @@ WORKDIR /src
 
 COPY ["Services/NotificationService/iTutor.NotificationService.csproj", "Services/NotificationService/"]
 COPY ["Common/NeetBee.Common/iTutor.Common.csproj", "Common/NeetBee.Common/"]
+COPY ["Modules/iTutor.Modules.Notification/iTutor.Modules.Notification.csproj", "Modules/iTutor.Modules.Notification/"]
 RUN dotnet restore "Services/NotificationService/iTutor.NotificationService.csproj"
 
 COPY . .

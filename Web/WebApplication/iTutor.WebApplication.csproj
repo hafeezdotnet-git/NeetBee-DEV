@@ -20,6 +20,11 @@
   <ItemGroup>
     <!-- Shared Redis cache and question bank (Common/NeetBee.Common). -->
     <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
+    <!-- Business and data access layers hosted in this process in three-tier mode. -->
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Authentication\iTutor.Modules.Authentication.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Notification\iTutor.Modules.Notification.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Payment\iTutor.Modules.Payment.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Tutorial\iTutor.Modules.Tutorial.csproj" />
   </ItemGroup>
 
 </Project>

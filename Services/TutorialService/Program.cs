@@ -6,7 +6,8 @@ using iTutor.Common.Caching;
 using iTutor.Common.Logging;
 using Serilog;
 using Serilog.Context;
-using iTutor.TutorialService.Services;
+using iTutor.TutorialService;
+using iTutor.TutorialService.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,19 +42,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
-// ---- Voice Q&A: questions and saved progress from SQL Server (dbo.Questions, "NeetBee" connection string) ----
-builder.Services.AddScoped<IVoiceQuestionService, SqlVoiceQuestionService>();
+// ---- Voice Q&A and speech (shared with the web app's three-tier mode) ----
+builder.Services.AddTutorialModule();
 
 // ---- Redis cache ("Redis" section) with the question bank loaded when the service starts ----
 builder.Services.AddNeetBeeCache(builder.Configuration);
 builder.Services.AddQuestionCatalog();
 
-// ---- Azure AI Speech (optional; without a key the Voice Q&A page uses browser speech instead) ----
-builder.Services.AddMemoryCache();
-builder.Services.AddHttpClient<AzureSpeechService>(client => client.Timeout = TimeSpan.FromSeconds(15));
-
 // ---- Web / API ----------------------------------------------------------------
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddApplicationPart(typeof(TutorialController).Assembly);
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

@@ -3,6 +3,10 @@ WORKDIR /src
 
 COPY ["Web/WebApplication/iTutor.WebApplication.csproj", "Web/WebApplication/"]
 COPY ["Common/NeetBee.Common/iTutor.Common.csproj", "Common/NeetBee.Common/"]
+COPY ["Modules/iTutor.Modules.Authentication/iTutor.Modules.Authentication.csproj", "Modules/iTutor.Modules.Authentication/"]
+COPY ["Modules/iTutor.Modules.Notification/iTutor.Modules.Notification.csproj", "Modules/iTutor.Modules.Notification/"]
+COPY ["Modules/iTutor.Modules.Payment/iTutor.Modules.Payment.csproj", "Modules/iTutor.Modules.Payment/"]
+COPY ["Modules/iTutor.Modules.Tutorial/iTutor.Modules.Tutorial.csproj", "Modules/iTutor.Modules.Tutorial/"]
 RUN dotnet restore "Web/WebApplication/iTutor.WebApplication.csproj"
 
 COPY . .

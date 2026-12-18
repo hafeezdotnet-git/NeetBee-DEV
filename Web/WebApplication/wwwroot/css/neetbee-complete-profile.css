@@ -316,3 +316,9 @@ body.dark .cp-alert { background: #3b1620; border-color: #7f1d1d; color: #fecaca
 @media (min-width: 761px) {
     .cp-card { zoom: 0.8; }
 }
+
+/* Field that failed validation (set by the page script) */
+.cp-input input[aria-invalid="true"],
+.cp-input select[aria-invalid="true"],
+.cp-input textarea[aria-invalid="true"],
+.cp-phone:has(input[aria-invalid="true"]) { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14); }

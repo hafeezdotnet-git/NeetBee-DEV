@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Only Program.cs is compiled here. The rest is Modules/iTutor.Modules.Tutorial. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>iTutor.TutorialService</RootNamespace>
   </PropertyGroup>
 
@@ -20,6 +22,11 @@
   <ItemGroup>
     <!-- Shared logging setup. -->
     <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Tutorial\iTutor.Modules.Tutorial.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
   </ItemGroup>
 
 </Project>

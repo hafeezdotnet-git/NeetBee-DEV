@@ -125,7 +125,7 @@ public sealed class QuestionCache(
     {
         var started = DateTime.UtcNow;
         using var scope = scopes.CreateScope();
-        var tutorial = scope.ServiceProvider.GetRequiredService<TutorialClient>();
+        var tutorial = scope.ServiceProvider.GetRequiredService<ITutorialClient>();
 
         var meta = await tutorial.GetMetaAsync(accessToken, ct);
         var years = await tutorial.GetYearsAsync(accessToken, ct);

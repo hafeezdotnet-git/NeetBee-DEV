@@ -11,7 +11,7 @@ namespace iTutor.Web.Controllers;
 [Route("Admin/Email")]
 public sealed class AdminEmailController(
     EmailRecipientStore recipients,
-    EmailDeliveryClient delivery,
+    IEmailDeliveryClient delivery,
     ProviderSettingsStore providers,
     ILogger<AdminEmailController> logger) : Controller
 {

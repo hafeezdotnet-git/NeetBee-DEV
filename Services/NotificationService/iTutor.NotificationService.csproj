@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Only Program.cs is compiled here. The rest is Modules/iTutor.Modules.Notification. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>iTutor.NotificationService</RootNamespace>
       <UserSecretsId>ddf5f3bb-dcd4-4194-b6ed-23f455349098</UserSecretsId>
   </PropertyGroup>
@@ -19,6 +21,11 @@
   <ItemGroup>
     <!-- Shared logging setup and NotificationService contract/client. -->
     <ProjectReference Include="..\..\Common\NeetBee.Common\iTutor.Common.csproj" />
+    <ProjectReference Include="..\..\Modules\iTutor.Modules.Notification\iTutor.Modules.Notification.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
   </ItemGroup>
 
 </Project>

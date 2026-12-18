@@ -1,8 +1,7 @@
+using iTutor.NotificationService;
+using iTutor.NotificationService.Controllers;
 using System.Text.Json.Serialization;
-using iTutor.NotificationService.Configuration;
-using iTutor.NotificationService.Email;
 using iTutor.Common.Logging;
-using iTutor.NotificationService.Notifications;
 using Serilog;
 using Serilog.Context;
 
@@ -11,26 +10,12 @@ var builder = WebApplication.CreateBuilder(args);
 // ---- Logging (console + logs\notification-service-<date>.log, levels from appsettings "Serilog") ----
 builder.AddNeetBeeLogging("notification-service");
 
-// ---- Configuration -------------------------------------------------------------
-builder.Services.Configure<NotificationApiOptions>(builder.Configuration.GetSection(NotificationApiOptions.SectionName));
-builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
-builder.Services.Configure<MessagingOptions>(builder.Configuration.GetSection(MessagingOptions.SectionName));
-
-// ---- Email (SMTP, "Email" section) -----------------------------------------------
-builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
-builder.Services.AddSingleton<EmailSettingsStore>();
-
-// ---- SMS / WhatsApp provider: settings come from Admin > WhatsApp Provider (Messaging section is the fallback) ----
-builder.Services.AddSingleton<MessagingSettingsStore>();
-builder.Services.AddSingleton<StubMessagingProvider>();
-builder.Services.AddHttpClient<TwilioMessagingProvider>(client => client.Timeout = TimeSpan.FromSeconds(15));
-builder.Services.AddScoped<IMessagingProvider, ConfiguredMessagingProvider>();
-
-builder.Services.AddSingleton<iTutor.NotificationService.Notifications.EmailTemplateStore>();
-builder.Services.AddScoped<INotificationService, NotificationDispatcher>();
+// ---- Delivery, settings and templates (shared with the web app's three-tier mode) ----
+builder.Services.AddNotificationModule(builder.Configuration);
 
 // ---- Web / API ----------------------------------------------------------------
 builder.Services.AddControllers()
+    .AddApplicationPart(typeof(NotificationsController).Assembly)
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();

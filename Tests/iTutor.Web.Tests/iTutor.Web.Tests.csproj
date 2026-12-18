@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\Web\WebApplication\iTutor.WebApplication.csproj" />
+  </ItemGroup>
+</Project>

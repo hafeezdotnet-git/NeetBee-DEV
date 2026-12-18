@@ -7,7 +7,7 @@ using iTutor.Web.Models;
 namespace iTutor.Web.Services;
 
 /// <summary>Sends the "user created" welcome emails, using the templates saved in Message Templates.</summary>
-public sealed class UserCreatedEmailService(IConfiguration configuration, EmailDeliveryClient delivery)
+public sealed class UserCreatedEmailService(IConfiguration configuration, IEmailDeliveryClient delivery)
 {
     public const string AdminTemplate = "User created - Admin";
     public const string StaffTemplate = "User created - Staff";

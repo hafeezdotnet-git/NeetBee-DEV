@@ -9,7 +9,7 @@ using iTutor.Web.Services;
 
 namespace iTutor.Web.Controllers;
 
-public sealed class AccountController(GatewayClient gateway, IConfiguration configuration, ILogger<AccountController> logger, QuestionCache questionCache) : Controller
+public sealed class AccountController(IIdentityClient gateway, IConfiguration configuration, ILogger<AccountController> logger, QuestionCache questionCache) : Controller
 {
     /// <summary>Name of the temporary cookie that holds the Google sign-in result.</summary>
     public const string ExternalScheme = "External";

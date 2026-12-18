@@ -25,7 +25,7 @@ public sealed record AvailabilityResult(bool UserNameTaken, bool EmailTaken);
 public sealed record ProfileInput(string MobileNumber, string FirstName, string LastName, string Gender, string Address, string City, string State, string Pin);
 
 /// <summary>Calls the API Gateway (and through it, the authentication service) from the server.</summary>
-public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
+public sealed class GatewayClient(HttpClient http, IConfiguration configuration) : IIdentityClient
 {
     private const string Unreachable = "Cannot reach the sign-in service. Please try again shortly.";
     private const string Unexpected = "Unexpected response from the sign-in service.";

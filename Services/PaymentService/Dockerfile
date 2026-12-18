@@ -3,6 +3,7 @@ WORKDIR /src
 
 COPY ["Services/PaymentService/iTutor.PaymentService.csproj", "Services/PaymentService/"]
 COPY ["Common/NeetBee.Common/iTutor.Common.csproj", "Common/NeetBee.Common/"]
+COPY ["Modules/iTutor.Modules.Payment/iTutor.Modules.Payment.csproj", "Modules/iTutor.Modules.Payment/"]
 RUN dotnet restore "Services/PaymentService/iTutor.PaymentService.csproj"
 
 COPY . .

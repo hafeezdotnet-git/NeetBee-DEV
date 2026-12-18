@@ -14,7 +14,7 @@ namespace iTutor.Web.Controllers;
 public sealed class AdminAccountController(
     IOptions<AdminOptions> options,
     AdminSubUserStore subUsers,
-    GatewayClient gateway,
+    IIdentityClient gateway,
     ILogger<AdminAccountController> logger) : Controller
 {
     private const string LoginView = "~/Views/Admin/Login.cshtml";
