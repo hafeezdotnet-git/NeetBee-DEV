@@ -206,28 +206,50 @@
     // ---------- Browser speech ----------
     // Device voices differ by browser: Edge has Neerja / Prabhat, Safari (Mac, iPhone) has Rishi / Veena,
     // Android Chrome has Google's Indian English voices, Chrome and Firefox on Windows usually only US/UK voices.
-    const FEMALE = /neerja|aashi|kavya|ananya|aarti|heera|veena|lekha|isha|zira|hazel|susan|samantha|karen|moira|catherine|female|woman/i;
-    const MALE = /prabhat|aarav|kunal|rehaan|arjun|ravi|rishi|david|mark|george|daniel|james|\bmale\b/i;
-    function pickBrowserVoice() {
-        if (!synth) return null;
+    const FEMALE = /neerja|aashi|kavya|ananya|aarti|heera|veena|lekha|isha|zira|hazel|susan|sonia|libby|maisie|jenny|aria|emma|ava|michelle|natasha|samantha|karen|moira|catherine|female|woman/i;
+    const MALE = /prabhat|aarav|kunal|rehaan|arjun|ravi|rishi|david|mark|george|daniel|james|ryan|thomas|guy|christopher|eric|roger|william|\bmale\b/i;
+    // Each option in the Voice list gets its own device voice where the device has more than one:
+    // 1. a device voice whose name contains the option's hint (e.g. "Neerja" in Edge's "Microsoft Neerja Online"),
+    // 2. otherwise a voice of the same gender, taking the option's position among same-gender options
+    //    (Neerja = 1st female, Aashi = 2nd, Kavya = 3rd), so different options give different voices
+    //    (Indian ones first, then UK / US ones when the device has fewer Indian voices than options),
+    // 3. otherwise (voice names with no gender, such as Android's "en-in-x-ena-local") the option's position in the list.
+    // Indian English voices come first, then UK, then other English voices.
+    function englishVoices() {
+        if (!synth) return [];
         const voices = synth.getVoices();
-        const chosen = els.voice.selectedOptions[0];
-        const hint = (chosen?.dataset.hint || "").toLowerCase();
-        const wantFemale = /female/i.test(chosen?.textContent || "");
         const isIndian = (v) => /en[-_]in/i.test(v.lang) || /india/i.test(v.name);
-        const sameGender = (v) => (wantFemale ? FEMALE.test(v.name) && !/\bmale\b/i.test(v.name) : MALE.test(v.name));
         const indian = voices.filter(isIndian);
-        const english = voices.filter((v) => /^en/i.test(v.lang));
-        const british = english.filter((v) => /^en[-_]GB/i.test(v.lang));
-        // Exact voice, then an Indian English voice (same gender first), then a UK / other English voice.
-        return voices.find((v) => isIndian(v) && v.name.toLowerCase().includes(hint))
-            || indian.find(sameGender)
-            || indian[0]
-            || british.find(sameGender)
-            || english.find(sameGender)
-            || british[0]
-            || english[0]
-            || null;
+        const british = voices.filter((v) => !isIndian(v) && /^en[-_]GB/i.test(v.lang));
+        const other = voices.filter((v) => !isIndian(v) && /^en/i.test(v.lang) && !/^en[-_]GB/i.test(v.lang));
+        return [...indian, ...british, ...other];
+    }
+    const isFemaleVoice = (v) => FEMALE.test(v.name) && !/\bmale\b/i.test(v.name);
+    const isMaleVoice = (v) => MALE.test(v.name) && !FEMALE.test(v.name);
+
+    function pickBrowserVoice() {
+        const english = englishVoices();
+        if (!english.length) return null;
+        const chosen = els.voice.selectedOptions[0];
+        if (!chosen) return english[0];
+        const hint = (chosen.dataset.hint || "").toLowerCase();
+        const wantFemale = /female/i.test(chosen.textContent || "");
+
+        const exact = hint && english.find((v) => v.name.toLowerCase().includes(hint));
+        if (exact) return exact;
+
+        const options = [...els.voice.options];
+        const sameGenderOptions = options.filter((o) => /female/i.test(o.textContent || "") === wantFemale);
+        const rank = Math.max(0, sameGenderOptions.indexOf(chosen));
+        const sameGender = english.filter(wantFemale ? isFemaleVoice : isMaleVoice);
+        // Indian voices of that gender come first in the list, so the first option of each gender gets an Indian voice.
+        if (sameGender.length) return sameGender[rank % sameGender.length];
+
+        // No gender in the voice names: spread the options over the voices that have no gender.
+        const unknown = english.filter((v) => !isFemaleVoice(v) && !isMaleVoice(v));
+        const indianUnknown = unknown.filter((v) => /en[-_]in/i.test(v.lang) || /india/i.test(v.name));
+        const pool = indianUnknown.length ? indianUnknown : unknown.length ? unknown : english;
+        return pool[Math.max(0, options.indexOf(chosen)) % pool.length];
     }
 
     function describeBrowserVoice() {
@@ -241,7 +263,18 @@
         if (!voice) {
             showNote("This browser has no English voice installed, so questions cannot be read aloud here.");
         } else if (indian) {
-            showNote("");   // an Indian English voice from this device is in use
+            const chosen = els.voice.selectedOptions[0];
+            const hint = (chosen?.dataset.hint || "").toLowerCase();
+            const distinct = new Set([...els.voice.options].map((o) => {
+                const was = els.voice.value; els.voice.value = o.value;
+                const v = pickBrowserVoice(); els.voice.value = was; return v && v.name;
+            })).size;
+            if (hint && !voice.name.toLowerCase().includes(hint)) {
+                showNote(`${chosen.textContent.trim()} is not on this device, so "${voice.name}" is used.` +
+                    (distinct < els.voice.options.length ? ` This device has ${distinct} English voice${distinct === 1 ? "" : "s"}, so some choices sound the same.` : ""));
+            } else {
+                showNote("");   // the chosen Indian English voice is on this device
+            }
         } else {
             showNote(`This browser has no Indian English voice, so "${voice.name}" is used. ` +
                 "For Indian voices, open this page in Microsoft Edge, Safari or Chrome on Android.");
@@ -265,6 +298,19 @@
         return pieces.length ? pieces : [text];
     }
 
+    // How far speech has had to fall back on this device, kept for the rest of the visit:
+    // 0 = the chosen voice, 1 = no voice but Indian English, 2 = no voice but English, 3 = the device's default voice at normal speed.
+    // Phones often list a voice (for example an Indian English one) whose voice data is not downloaded;
+    // speaking with it fails with "synthesis-failed", while the default voice works.
+    let speechFallback = 0;
+    const FALLBACK_NOTES = [
+        "",
+        "The selected voice is not installed on this device, so another Indian English voice is used.",
+        "No Indian English voice is installed on this device, so an English voice is used. " +
+            "To add one: Settings > Text-to-speech > Google > Install voice data > English (India).",
+        "This device's default voice is used. For a better voice, install English (India) in Settings > Text-to-speech.",
+    ];
+
     function speakBrowser(seg, id) {
         return new Promise((resolve, reject) => {
             if (!synth) { reject(new Error("Speech is not supported in this browser")); return; }
@@ -272,16 +318,37 @@
             const pieces = chunkText(speechText(seg));
             let next = 0;
             finishCurrent = resolve;
+            const speakPiece = (text) => {
+                if (id !== session) { resolve(); return; }
+                const u = new SpeechSynthesisUtterance(text);
+                const rate = Number(els.rate.value) || 1;
+                if (speechFallback === 0 && voice) { u.voice = voice; u.lang = voice.lang; }
+                else if (speechFallback <= 1) u.lang = "en-IN";
+                else if (speechFallback === 2) u.lang = "en";
+                u.rate = speechFallback >= 3 ? 1 : rate;
+                u.onend = speakNext;
+                u.onerror = (e) => {
+                    if (e.error === "interrupted" || e.error === "canceled") { resolve(); return; }
+                    if (id !== session) { resolve(); return; }
+                    if (speechFallback < 3) {
+                        // Try the same piece again with simpler settings.
+                        speechFallback++;
+                        if (speechFallback === 1 && !voice) speechFallback = 2;
+                        showNote(FALLBACK_NOTES[speechFallback]);
+                        synth.cancel();
+                        setTimeout(() => speakPiece(text), 60);
+                        return;
+                    }
+                    reject(new Error(e.error === "synthesis-failed"
+                        ? "this device could not speak the text. Check that a text-to-speech engine and an English voice are installed (Settings > Text-to-speech)."
+                        : e.error));
+                };
+                synth.speak(u);
+            };
             const speakNext = () => {
                 if (id !== session) { resolve(); return; }
                 if (next >= pieces.length) { resolve(); return; }
-                const u = new SpeechSynthesisUtterance(pieces[next++]);
-                if (voice) u.voice = voice;
-                u.lang = voice ? voice.lang : "en-IN";
-                u.rate = Number(els.rate.value) || 1;
-                u.onend = speakNext;
-                u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? resolve() : reject(new Error(e.error)));
-                synth.speak(u);
+                speakPiece(pieces[next++]);
             };
             speakNext();
         });
@@ -315,6 +382,7 @@
     }
 
     function stop() {
+        restartOnResume = false;
         session++;
         haltOutput();
         queue = [];
@@ -406,8 +474,27 @@
         setStatus("Paused");
     }
 
+    // Voice changed while reading: read the current piece again from its start with the new voice.
+    // While paused, the restart waits for Resume.
+    let restartOnResume = false;
+    function restartCurrentPiece() {
+        if (state === "paused") { restartOnResume = true; return; }
+        if (state !== "playing" || !queue.length) return;
+        session++;
+        const id = session;
+        if (synth && !useAzure) synth.resume();   // Chrome keeps a paused queue paused even after cancel()
+        haltOutput();
+        setTimeout(() => run(id), synth && !useAzure ? 60 : 0);
+    }
+
     function resume() {
         if (state !== "paused") return;
+        if (restartOnResume) {
+            restartOnResume = false;
+            setState("playing");
+            restartCurrentPiece();
+            return;
+        }
         if (audio) audio.play().catch(() => { });
         else if (synth && !useAzure) synth.resume();
         setState("playing");
@@ -624,7 +711,12 @@
             repeat: els.repeat ? els.repeat.value : "1" };
         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(value)); } catch { /* storage blocked */ }
     }
-    els.voice.addEventListener("change", () => { saveSettings(); describeBrowserVoice(); });
+    els.voice.addEventListener("change", () => {
+        saveSettings();
+        speechFallback = 0;          // try the newly chosen voice, even if an earlier one failed
+        describeBrowserVoice();
+        restartCurrentPiece();       // so the new voice is heard straight away
+    });
     els.rate.addEventListener("change", saveSettings);
     if (els.mode) els.mode.addEventListener("change", saveSettings);
     if (els.repeat) els.repeat.addEventListener("change", saveSettings);

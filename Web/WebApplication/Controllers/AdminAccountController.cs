@@ -14,11 +14,16 @@ namespace iTutor.Web.Controllers;
 public sealed class AdminAccountController(
     IOptions<AdminOptions> options,
     AdminSubUserStore subUsers,
+    AdminLoginOtpService otp,
     IIdentityClient gateway,
     ILogger<AdminAccountController> logger) : Controller
 {
     private const string LoginView = "~/Views/Admin/Login.cshtml";
     private const string ChangePasswordView = "~/Views/Admin/ChangePassword.cshtml";
+    private const string VerifyCodeView = "~/Views/Admin/VerifyCode.cshtml";
+
+    /// <summary>Holds only the id of the pending sign-in (the code and claims stay on the server).</summary>
+    private const string OtpCookie = "NeetBee.AdminOtp";
 
     [HttpGet]
     [AllowAnonymous]
@@ -28,6 +33,11 @@ public sealed class AdminAccountController(
         if (current.Succeeded && current.Principal?.IsInRole("Admin") == true)
         {
             return RedirectToAction("Dashboard", "Admin");
+        }
+
+        if (TempData["AdminLoginError"] is string message)
+        {
+            ModelState.AddModelError(string.Empty, message);
         }
 
         var form = new AdminLoginForm();
@@ -62,6 +72,7 @@ public sealed class AdminAccountController(
         var adminConfigured = !string.IsNullOrWhiteSpace(admin.UserName) && !string.IsNullOrWhiteSpace(admin.PasswordHash);
 
         List<Claim>? claims = null;
+        string? codeEmail = null;   // where the sign-in code (OTP) is emailed
 
         // The main admin comes from configuration and has every permission.
         if (adminConfigured
@@ -75,6 +86,7 @@ public sealed class AdminAccountController(
                 new Claim("admin", "full"),
                 .. PermissionClaims(reset: true, messages: true, email: true)
             ];
+            codeEmail = admin.Email;
         }
         else
         {
@@ -102,6 +114,7 @@ public sealed class AdminAccountController(
                     claims.Add(new Claim("admin", "full"));
                     claims.AddRange(PermissionClaims(true, true, true));
                 }
+                codeEmail = sub.Email;
             }
         }
 
@@ -119,16 +132,134 @@ public sealed class AdminAccountController(
             return View(LoginView, model);
         }
 
-        var identity = new ClaimsIdentity(claims, AdminController.Scheme);
-        await HttpContext.SignInAsync(AdminController.Scheme, new ClaimsPrincipal(identity), new AuthenticationProperties
+        // Password and security check passed. The session starts only after the code emailed to the account is entered.
+        if (string.IsNullOrWhiteSpace(codeEmail) || !codeEmail.Contains('@'))
         {
-            IsPersistent = false,
-            ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8),
-            AllowRefresh = false
+            logger.LogWarning("Admin sign-in stopped for {UserName}: no email address for the sign-in code", typedName);
+            ModelState.AddModelError(string.Empty, "No email address is set for this account, so the sign-in code cannot be sent. Please contact the main admin.");
+            await RefreshCaptchaAsync(model, ct);
+            model.Password = "";
+            return View(LoginView, model);
+        }
+
+        var userName = claims.First(c => c.Type == ClaimTypes.Name).Value;
+        var (pendingId, sendError) = await otp.StartAsync(userName, codeEmail.Trim(),
+            claims.Select(c => new AdminPendingClaim(c.Type, c.Value)).ToList(), ct);
+        if (pendingId is null)
+        {
+            ModelState.AddModelError(string.Empty, sendError ?? "The sign-in code could not be emailed. Please try again.");
+            await RefreshCaptchaAsync(model, ct);
+            model.Password = "";
+            return View(LoginView, model);
+        }
+
+        Response.Cookies.Append(OtpCookie, pendingId, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
+            Path = "/Admin",
+            MaxAge = TimeSpan.FromMinutes(15),
+            IsEssential = true
         });
 
-        logger.LogInformation("Admin signed in: {UserName}", typedName);
-        return RedirectToAction("Dashboard", "Admin");
+        logger.LogInformation("Admin password accepted for {UserName}; waiting for the emailed code", typedName);
+        return RedirectToAction(nameof(VerifyCode));
+    }
+
+    /// <summary>Second step: enter the 6-digit code emailed after the password was accepted.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult VerifyCode()
+    {
+        var pending = otp.Find(Request.Cookies[OtpCookie]);
+        if (pending is null) return BackToLogin("Your sign-in has expired. Please sign in again.");
+
+        if (TempData["AdminOtpError"] is string otpError)
+        {
+            ModelState.AddModelError(string.Empty, otpError);
+        }
+
+        return View(VerifyCodeView, new AdminOtpForm
+        {
+            MaskedEmail = AdminLoginOtpService.Mask(pending.Email),
+            Info = TempData["AdminOtpInfo"] as string
+        });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> VerifyCode(AdminOtpForm model)
+    {
+        var id = Request.Cookies[OtpCookie];
+        var pending = otp.Find(id);
+        if (pending is null) return BackToLogin("Your sign-in has expired. Please sign in again.");
+
+        model.MaskedEmail = AdminLoginOtpService.Mask(pending.Email);
+        if (!ModelState.IsValid)
+        {
+            model.Code = "";
+            return View(VerifyCodeView, model);
+        }
+
+        var (result, triesLeft, claims, userName) = otp.Check(id, model.Code);
+        switch (result)
+        {
+            case AdminOtpCheck.Ok:
+                Response.Cookies.Delete(OtpCookie, new CookieOptions { Path = "/Admin" });
+                var identity = new ClaimsIdentity(claims!.Select(c => new Claim(c.Type, c.Value)), AdminController.Scheme);
+                await HttpContext.SignInAsync(AdminController.Scheme, new ClaimsPrincipal(identity), new AuthenticationProperties
+                {
+                    IsPersistent = false,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8),
+                    AllowRefresh = false
+                });
+                logger.LogInformation("Admin signed in with emailed code: {UserName}", userName);
+                return RedirectToAction("Dashboard", "Admin");
+
+            case AdminOtpCheck.Wrong:
+                logger.LogWarning("Wrong admin sign-in code for {UserName}, {TriesLeft} tries left", userName, triesLeft);
+                ModelState.AddModelError(string.Empty, $"That code is not correct. {triesLeft} {(triesLeft == 1 ? "try" : "tries")} left.");
+                break;
+
+            case AdminOtpCheck.Expired:
+                ModelState.AddModelError(string.Empty, "That code has expired. Press \"Send a new code\" to get another one.");
+                break;
+
+            case AdminOtpCheck.Locked:
+                logger.LogWarning("Admin sign-in for {UserName} stopped after too many wrong codes", userName);
+                return BackToLogin("Too many wrong codes. Please sign in again.");
+
+            default:
+                return BackToLogin("Your sign-in has expired. Please sign in again.");
+        }
+
+        model.Code = "";
+        return View(VerifyCodeView, model);
+    }
+
+    /// <summary>Emails a fresh code for the pending sign-in (at most once a minute, five times in all).</summary>
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResendCode(CancellationToken ct)
+    {
+        var id = Request.Cookies[OtpCookie];
+        if (otp.Find(id) is null) return BackToLogin("Your sign-in has expired. Please sign in again.");
+
+        var error = await otp.ResendAsync(id, ct);
+        if (error is null) TempData["AdminOtpInfo"] = "A new code has been sent. The earlier code no longer works.";
+        else TempData["AdminOtpError"] = error;
+        return RedirectToAction(nameof(VerifyCode));
+    }
+
+    private RedirectToActionResult BackToLogin(string message)
+    {
+        otp.Remove(Request.Cookies[OtpCookie]);
+        Response.Cookies.Delete(OtpCookie, new CookieOptions { Path = "/Admin" });
+        TempData["AdminLoginError"] = message;
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpPost]

@@ -36,7 +36,7 @@ public sealed class AdminSubUserStore(IConfiguration configuration)
     public async Task<AdminSubUserLogin?> FindForLoginAsync(string userName, CancellationToken ct)
     {
         const string sql = """
-            SELECT Id, UserName, PasswordHash, Role, CanResetPassword, CanMessages, CanEmailUsers, IsActive
+            SELECT Id, UserName, PasswordHash, Role, CanResetPassword, CanMessages, CanEmailUsers, IsActive, Email
             FROM dbo.AdminSubUsers
             WHERE UserName = @UserName;
             """;
@@ -50,7 +50,8 @@ public sealed class AdminSubUserStore(IConfiguration configuration)
 
         return new AdminSubUserLogin(
             reader.GetInt32(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
-            reader.GetBoolean(4), reader.GetBoolean(5), reader.GetBoolean(6), reader.GetBoolean(7));
+            reader.GetBoolean(4), reader.GetBoolean(5), reader.GetBoolean(6), reader.GetBoolean(7),
+            reader.IsDBNull(8) ? "" : reader.GetString(8));
     }
 
     /// <summary>Adds a user. Throws SqlException 2601/2627 when the user name is taken.</summary>

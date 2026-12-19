@@ -411,6 +411,12 @@ body.dark .app-promo { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
   .topbar .tools { margin-left: auto; }
 }
 
+/* Extra section links (Audio Learning, Voice Q&A, Mock Tests, Study Planner) only fit in the hamburger menu. */
+.topbar .nav > a.nav-extra { display: none; }
+@media (max-width: 1000px) {
+  .topbar .nav > a.nav-extra { display: flex; }
+}
+
 /* ---- Shared "Please wait..." indicator (Views/Shared/_LoadingIndicator.cshtml, js/loading.js) ---- */
 .loading-overlay {
   position: fixed;

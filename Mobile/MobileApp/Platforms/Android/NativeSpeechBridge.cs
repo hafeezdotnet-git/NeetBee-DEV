@@ -6,6 +6,8 @@ using Android.Speech.Tts;
 using Android.Webkit;
 using Java.Interop;
 using AWebView = Android.Webkit.WebView;
+// MAUI also has Microsoft.Maui.Media.TextToSpeech, so name Android's one explicitly.
+using AndroidTts = Android.Speech.Tts.TextToSpeech;
 
 namespace iTutor.Mobile;
 
@@ -18,21 +20,21 @@ namespace iTutor.Mobile;
 /// Events go back to the page as calls to <c>window.__neetbeeNativeSpeech.onNative(id, type, detail)</c>,
 /// with type "ready", "unavailable", "start", "end" or "error".
 /// </summary>
-public sealed class NativeSpeechBridge : Java.Lang.Object, TextToSpeech.IOnInitListener
+public sealed class NativeSpeechBridge : Java.Lang.Object, AndroidTts.IOnInitListener
 {
 	public const string JavaScriptName = "NeetBeeNativeTts";
 
 	static readonly ConditionalWeakTable<AWebView, NativeSpeechBridge> Attached = new();
 
 	readonly WeakReference<AWebView> _webView;
-	readonly TextToSpeech _tts;
+	readonly AndroidTts _tts;
 	volatile bool _ready;
 	volatile bool _failed;
 
 	NativeSpeechBridge(AWebView webView)
 	{
 		_webView = new WeakReference<AWebView>(webView);
-		_tts = new TextToSpeech(webView.Context, this);
+		_tts = new AndroidTts(webView.Context, this);
 		_tts.SetOnUtteranceProgressListener(new ProgressListener(this));
 	}
 
@@ -82,7 +84,7 @@ public sealed class NativeSpeechBridge : Java.Lang.Object, TextToSpeech.IOnInitL
 			{
 				if (voice.IsNetworkConnectionRequired)
 					continue;
-				if (voice.Features?.Contains(TextToSpeech.Engine.KeyFeatureNotInstalled) == true)
+				if (voice.Features?.Contains(AndroidTts.Engine.KeyFeatureNotInstalled) == true)
 					continue;
 				array.Add(new JsonObject
 				{
@@ -121,7 +123,7 @@ public sealed class NativeSpeechBridge : Java.Lang.Object, TextToSpeech.IOnInitL
 			_tts.SetPitch((float)Math.Clamp(double.IsFinite(pitch) ? pitch : 1, 0.1, 4));
 
 			var parameters = new Android.OS.Bundle();
-			parameters.PutFloat(TextToSpeech.Engine.KeyParamVolume, (float)Math.Clamp(double.IsFinite(volume) ? volume : 1, 0, 1));
+			parameters.PutFloat(AndroidTts.Engine.KeyParamVolume, (float)Math.Clamp(double.IsFinite(volume) ? volume : 1, 0, 1));
 
 			var result = _tts.Speak(text ?? string.Empty, QueueMode.Flush, parameters, id);
 			if (result != OperationResult.Success)

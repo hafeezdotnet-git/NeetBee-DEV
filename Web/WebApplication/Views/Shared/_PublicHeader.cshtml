@@ -6,12 +6,23 @@
     <button class="hamburger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="site-nav">☰</button>
 
     <nav class="nav" id="site-nav" aria-label="Primary">
-        <a href="/index.html">Home</a>
-        <a href="/courses.html">Courses</a>
-        <a href="/previous-year-papers.html">Previous Year Papers</a>
-        <a href="/mcq-practice.html">MCQ Practice</a>
-        <a href="/pricing.html">Pricing</a>
-        <a href="/about.html">About Us</a>
+        @* All public pages are sections of the single-page index.html, so each link opens its section.
+           nav-extra links appear only in the mobile (hamburger) menu, where there is room for them (app.css). *@
+        <a href="/index.html#home">Home</a>
+        <a href="/index.html#courses">Courses</a>
+        <a href="/index.html#papers">Previous Year Papers</a>
+        <a href="/index.html#mcq">MCQ Practice</a>
+        <a class="nav-extra" href="/index.html#audio">Audio Learning</a>
+        <a class="nav-extra" href="/index.html#voice">Voice Q&amp;A</a>
+        <a class="nav-extra" href="/index.html#mock">Mock Tests</a>
+        <a class="nav-extra" href="/index.html#planner">Study Planner</a>
+        <a href="/index.html#pricing">Pricing</a>
+        <a href="/index.html#about">About Us</a>
+        @* Shown only in the mobile menu (style.css hides the header Login / Sign Up buttons below 1000px). *@
+        <div class="mobile-account">
+            <a class="btn login" asp-controller="Account" asp-action="Login">Login</a>
+            <a class="btn signup" asp-controller="Account" asp-action="Register">Sign Up</a>
+        </div>
     </nav>
 
     <div class="tools">

@@ -32,6 +32,13 @@
                 var open = nav.classList.toggle('open');
                 toggle.setAttribute('aria-expanded', String(open));
             });
+            // Close the menu once a link is chosen (the page then opens that section of index.html).
+            nav.addEventListener('click', function (e) {
+                if (e.target.closest('a')) {
+                    nav.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
         })();
     </script>
     <script>
@@ -91,12 +98,16 @@
                     if (e.key === 'Enter') {
                         var q = searchBox.value.trim().toLowerCase();
                         if (!q) return;
-                        location.href = q.includes('audio') ? '/audio-learning.html'
-                            : q.includes('paper') ? '/previous-year-papers.html'
-                            : q.includes('mock') ? '/mock-tests.html'
-                            : q.includes('price') ? '/pricing.html'
-                            : q.includes('course') ? '/courses.html'
-                            : '/mcq-practice.html';
+                        // Each topic is a section of the single-page index.html.
+                        location.href = q.includes('audio') ? '/index.html#audio'
+                            : q.includes('voice') ? '/index.html#voice'
+                            : q.includes('paper') || q.includes('pyq') ? '/index.html#papers'
+                            : q.includes('mock') ? '/index.html#mock'
+                            : q.includes('plan') && !q.includes('price') ? '/index.html#planner'
+                            : q.includes('price') || q.includes('pricing') ? '/index.html#pricing'
+                            : q.includes('course') ? '/index.html#courses'
+                            : q.includes('about') ? '/index.html#about'
+                            : '/index.html#mcq';
                     }
                     if (e.key === 'Escape') setSearch(false);
                 });

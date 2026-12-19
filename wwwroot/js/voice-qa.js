@@ -1,3 +1,182 @@
+// ---- Bundled for upload without a new iTutor.WebApplication.dll: native-speech.js (Android app speech) runs first. ----
+// Text-to-speech inside the NEET BEE Android app.
+//
+// Android's in-app browser (WebView) has no window.speechSynthesis, so the audio learning page said
+// "Speech is not supported in this browser". The app gives the page the phone's own text-to-speech as
+// window.NeetBeeNativeTts (Mobile/MobileApp/Platforms/Android/NativeSpeechBridge.cs). This file wraps it
+// in the standard speechSynthesis / SpeechSynthesisUtterance API, so voice-qa.js works unchanged.
+// In ordinary browsers (and in the app on a device whose WebView does support speech) it does nothing.
+// Must load before voice-qa.js, which reads window.speechSynthesis when it starts.
+(function () {
+    "use strict";
+
+    var bridge = window.NeetBeeNativeTts;
+    if (!bridge || "speechSynthesis" in window) return;
+
+    function on(target, type, fn) { (target._listeners[type] = target._listeners[type] || []).push(fn); }
+    function off(target, type, fn) {
+        var list = target._listeners[type];
+        if (list) target._listeners[type] = list.filter(function (f) { return f !== fn; });
+    }
+    function emit(target, type, extra) {
+        var ev = { type: type, target: target, utterance: target, charIndex: 0, elapsedTime: 0 };
+        if (extra) for (var key in extra) ev[key] = extra[key];
+        var handler = target["on" + type];
+        try { if (typeof handler === "function") handler.call(target, ev); } catch (e) { console.error(e); }
+        (target._listeners[type] || []).slice().forEach(function (fn) {
+            try { fn.call(target, ev); } catch (e) { console.error(e); }
+        });
+    }
+
+    function Utterance(text) {
+        this.text = text == null ? "" : String(text);
+        this.lang = "";
+        this.voice = null;
+        this.rate = 1;
+        this.pitch = 1;
+        this.volume = 1;
+        this.onstart = this.onend = this.onerror = this.onpause = this.onresume = this.onboundary = this.onmark = null;
+        this._listeners = {};
+    }
+    Utterance.prototype.addEventListener = function (type, fn) { on(this, type, fn); };
+    Utterance.prototype.removeEventListener = function (type, fn) { off(this, type, fn); };
+
+    var queue = [];
+    var current = null;     // the utterance being spoken (or paused)
+    var currentId = null;   // id of the native request for it; null while paused
+    var seq = 0;
+    var paused = false;
+    var voices = [];
+
+    function loadVoices() {
+        var list = [];
+        try { list = JSON.parse(bridge.getVoices() || "[]"); } catch (e) { list = []; }
+        voices = list.map(function (v) {
+            return { name: v.name, lang: v.lang, voiceURI: v.name, localService: true, "default": !!v["default"] };
+        });
+        return voices.length > 0;
+    }
+
+    function update() {
+        synth.speaking = !!current;
+        synth.pending = queue.length > 0;
+        synth.paused = paused;
+    }
+
+    function start(u) {
+        var id = "nb" + (++seq);
+        currentId = id;
+        var text = (u.text || "").trim();
+        if (!text) {
+            // Nothing to say (used to "unlock" speech on the first tap): finish straight away.
+            setTimeout(function () { finish(id, "end"); }, 0);
+            return;
+        }
+        var lang = u.lang || (u.voice && u.voice.lang) || "";
+        var rate = Number(u.rate), pitch = Number(u.pitch), volume = u.volume == null ? 1 : Number(u.volume);
+        bridge.speak(id, text, lang, u.voice ? u.voice.name : "",
+            isFinite(rate) ? rate : 1, isFinite(pitch) ? pitch : 1, isFinite(volume) ? volume : 1);
+    }
+
+    function next() {
+        if (paused || current) return;
+        current = queue.shift() || null;
+        update();
+        if (current) start(current);
+    }
+
+    function finish(id, type, detail) {
+        if (id !== currentId || !current) return;
+        var u = current;
+        current = null;
+        currentId = null;
+        update();
+        if (type === "end") emit(u, "end");
+        else emit(u, "error", { error: "synthesis-failed", detail: detail || "" });
+        next();
+    }
+
+    var synth = {
+        speaking: false,
+        pending: false,
+        paused: false,
+        onvoiceschanged: null,
+        _listeners: {},
+        getVoices: function () {
+            if (!voices.length) loadVoices();
+            return voices.slice();
+        },
+        speak: function (u) {
+            if (!(u instanceof Utterance)) return;
+            queue.push(u);
+            update();
+            next();
+        },
+        cancel: function () {
+            var waiting = queue, spoken = current;
+            queue = [];
+            current = null;
+            currentId = null;
+            paused = false;
+            update();
+            try { bridge.stop(); } catch (e) { /* ignore */ }
+            if (spoken) emit(spoken, "error", { error: "interrupted" });
+            waiting.forEach(function (u) { emit(u, "error", { error: "canceled" }); });
+        },
+        // The phone's engine cannot pause mid-sentence: pause stops the current sentence, and
+        // resume says that sentence again from its start.
+        pause: function () {
+            if (paused) return;
+            paused = true;
+            if (current) {
+                currentId = null;
+                try { bridge.stop(); } catch (e) { /* ignore */ }
+                emit(current, "pause");
+            }
+            update();
+        },
+        resume: function () {
+            if (!paused) return;
+            paused = false;
+            update();
+            if (current) {
+                emit(current, "resume");
+                start(current);
+            } else {
+                next();
+            }
+        },
+        addEventListener: function (type, fn) { on(synth, type, fn); },
+        removeEventListener: function (type, fn) { off(synth, type, fn); }
+    };
+
+    // Called by the app (NativeSpeechBridge.Raise).
+    window.__neetbeeNativeSpeech = {
+        onNative: function (id, type, detail) {
+            if (type === "ready") {
+                if (loadVoices()) emit(synth, "voiceschanged");
+                return;
+            }
+            if (type === "unavailable") return;
+            if (id !== currentId || !current) return;
+            if (type === "start") emit(current, "start");
+            else if (type === "end" || type === "error") finish(id, type, detail);
+        }
+    };
+
+    window.SpeechSynthesisUtterance = Utterance;
+    window.speechSynthesis = synth;
+
+    // Stop talking when leaving the page.
+    window.addEventListener("pagehide", function () {
+        queue = [];
+        current = null;
+        currentId = null;
+        try { bridge.stop(); } catch (e) { /* ignore */ }
+    });
+})();
+
+// ---- voice-qa.js ----
 // Voice Q&A page: reads questions, options and answers aloud.
 // Uses Azure AI Speech through POST /Study/Speak when the server has a key; otherwise the browser's own
 // speech synthesis. Only one speech session runs at a time: starting a new one stops the previous one.
@@ -77,6 +256,15 @@
         if (mode === "answer") return [answer];
         if (mode === "qa") return [q, answer];
         return [q, ...options, answer];
+    }
+
+    // Text to speak for a segment. In "qa" mode the answer must not say option letters (A, B, C...).
+    function speechText(seg) {
+        let text = seg.dataset.say || "";
+        if (els.mode && els.mode.value === "qa") {
+            text = text.replace(/\boption\s+[A-Ea-e]\b[,.:;]?\s*/g, "");
+        }
+        return text;
     }
 
     // How many times each question (as set by the "Read" option) is read before moving on.
@@ -175,12 +363,12 @@
     async function speakAzure(seg, id) {
         const voice = els.voice.value;
         const rate = els.rate.value;
-        const url = await fetchAudio(seg.dataset.say, voice, rate);
+        const url = await fetchAudio(speechText(seg), voice, rate);
         if (id !== session) return;
 
         // Fetch the next piece while this one plays, so there is no gap.
         const nextSeg = queue[index + 1];
-        if (nextSeg) fetchAudio(nextSeg.dataset.say, voice, rate).catch(() => { });
+        if (nextSeg) fetchAudio(speechText(nextSeg), voice, rate).catch(() => { });
 
         await new Promise((resolve, reject) => {
             audio = sharedAudio;
@@ -197,28 +385,50 @@
     // ---------- Browser speech ----------
     // Device voices differ by browser: Edge has Neerja / Prabhat, Safari (Mac, iPhone) has Rishi / Veena,
     // Android Chrome has Google's Indian English voices, Chrome and Firefox on Windows usually only US/UK voices.
-    const FEMALE = /neerja|aashi|kavya|ananya|aarti|heera|veena|lekha|isha|zira|hazel|susan|samantha|karen|moira|catherine|female|woman/i;
-    const MALE = /prabhat|aarav|kunal|rehaan|arjun|ravi|rishi|david|mark|george|daniel|james|\bmale\b/i;
-    function pickBrowserVoice() {
-        if (!synth) return null;
+    const FEMALE = /neerja|aashi|kavya|ananya|aarti|heera|veena|lekha|isha|zira|hazel|susan|sonia|libby|maisie|jenny|aria|emma|ava|michelle|natasha|samantha|karen|moira|catherine|female|woman/i;
+    const MALE = /prabhat|aarav|kunal|rehaan|arjun|ravi|rishi|david|mark|george|daniel|james|ryan|thomas|guy|christopher|eric|roger|william|\bmale\b/i;
+    // Each option in the Voice list gets its own device voice where the device has more than one:
+    // 1. a device voice whose name contains the option's hint (e.g. "Neerja" in Edge's "Microsoft Neerja Online"),
+    // 2. otherwise a voice of the same gender, taking the option's position among same-gender options
+    //    (Neerja = 1st female, Aashi = 2nd, Kavya = 3rd), so different options give different voices
+    //    (Indian ones first, then UK / US ones when the device has fewer Indian voices than options),
+    // 3. otherwise (voice names with no gender, such as Android's "en-in-x-ena-local") the option's position in the list.
+    // Indian English voices come first, then UK, then other English voices.
+    function englishVoices() {
+        if (!synth) return [];
         const voices = synth.getVoices();
-        const chosen = els.voice.selectedOptions[0];
-        const hint = (chosen?.dataset.hint || "").toLowerCase();
-        const wantFemale = /female/i.test(chosen?.textContent || "");
         const isIndian = (v) => /en[-_]in/i.test(v.lang) || /india/i.test(v.name);
-        const sameGender = (v) => (wantFemale ? FEMALE.test(v.name) && !/\bmale\b/i.test(v.name) : MALE.test(v.name));
         const indian = voices.filter(isIndian);
-        const english = voices.filter((v) => /^en/i.test(v.lang));
-        const british = english.filter((v) => /^en[-_]GB/i.test(v.lang));
-        // Exact voice, then an Indian English voice (same gender first), then a UK / other English voice.
-        return voices.find((v) => isIndian(v) && v.name.toLowerCase().includes(hint))
-            || indian.find(sameGender)
-            || indian[0]
-            || british.find(sameGender)
-            || english.find(sameGender)
-            || british[0]
-            || english[0]
-            || null;
+        const british = voices.filter((v) => !isIndian(v) && /^en[-_]GB/i.test(v.lang));
+        const other = voices.filter((v) => !isIndian(v) && /^en/i.test(v.lang) && !/^en[-_]GB/i.test(v.lang));
+        return [...indian, ...british, ...other];
+    }
+    const isFemaleVoice = (v) => FEMALE.test(v.name) && !/\bmale\b/i.test(v.name);
+    const isMaleVoice = (v) => MALE.test(v.name) && !FEMALE.test(v.name);
+
+    function pickBrowserVoice() {
+        const english = englishVoices();
+        if (!english.length) return null;
+        const chosen = els.voice.selectedOptions[0];
+        if (!chosen) return english[0];
+        const hint = (chosen.dataset.hint || "").toLowerCase();
+        const wantFemale = /female/i.test(chosen.textContent || "");
+
+        const exact = hint && english.find((v) => v.name.toLowerCase().includes(hint));
+        if (exact) return exact;
+
+        const options = [...els.voice.options];
+        const sameGenderOptions = options.filter((o) => /female/i.test(o.textContent || "") === wantFemale);
+        const rank = Math.max(0, sameGenderOptions.indexOf(chosen));
+        const sameGender = english.filter(wantFemale ? isFemaleVoice : isMaleVoice);
+        // Indian voices of that gender come first in the list, so the first option of each gender gets an Indian voice.
+        if (sameGender.length) return sameGender[rank % sameGender.length];
+
+        // No gender in the voice names: spread the options over the voices that have no gender.
+        const unknown = english.filter((v) => !isFemaleVoice(v) && !isMaleVoice(v));
+        const indianUnknown = unknown.filter((v) => /en[-_]in/i.test(v.lang) || /india/i.test(v.name));
+        const pool = indianUnknown.length ? indianUnknown : unknown.length ? unknown : english;
+        return pool[Math.max(0, options.indexOf(chosen)) % pool.length];
     }
 
     function describeBrowserVoice() {
@@ -232,7 +442,18 @@
         if (!voice) {
             showNote("This browser has no English voice installed, so questions cannot be read aloud here.");
         } else if (indian) {
-            showNote("");   // an Indian English voice from this device is in use
+            const chosen = els.voice.selectedOptions[0];
+            const hint = (chosen?.dataset.hint || "").toLowerCase();
+            const distinct = new Set([...els.voice.options].map((o) => {
+                const was = els.voice.value; els.voice.value = o.value;
+                const v = pickBrowserVoice(); els.voice.value = was; return v && v.name;
+            })).size;
+            if (hint && !voice.name.toLowerCase().includes(hint)) {
+                showNote(`${chosen.textContent.trim()} is not on this device, so "${voice.name}" is used.` +
+                    (distinct < els.voice.options.length ? ` This device has ${distinct} English voice${distinct === 1 ? "" : "s"}, so some choices sound the same.` : ""));
+            } else {
+                showNote("");   // the chosen Indian English voice is on this device
+            }
         } else {
             showNote(`This browser has no Indian English voice, so "${voice.name}" is used. ` +
                 "For Indian voices, open this page in Microsoft Edge, Safari or Chrome on Android.");
@@ -256,23 +477,57 @@
         return pieces.length ? pieces : [text];
     }
 
+    // How far speech has had to fall back on this device, kept for the rest of the visit:
+    // 0 = the chosen voice, 1 = no voice but Indian English, 2 = no voice but English, 3 = the device's default voice at normal speed.
+    // Phones often list a voice (for example an Indian English one) whose voice data is not downloaded;
+    // speaking with it fails with "synthesis-failed", while the default voice works.
+    let speechFallback = 0;
+    const FALLBACK_NOTES = [
+        "",
+        "The selected voice is not installed on this device, so another Indian English voice is used.",
+        "No Indian English voice is installed on this device, so an English voice is used. " +
+            "To add one: Settings > Text-to-speech > Google > Install voice data > English (India).",
+        "This device's default voice is used. For a better voice, install English (India) in Settings > Text-to-speech.",
+    ];
+
     function speakBrowser(seg, id) {
         return new Promise((resolve, reject) => {
             if (!synth) { reject(new Error("Speech is not supported in this browser")); return; }
             const voice = pickBrowserVoice();
-            const pieces = chunkText(seg.dataset.say);
+            const pieces = chunkText(speechText(seg));
             let next = 0;
             finishCurrent = resolve;
+            const speakPiece = (text) => {
+                if (id !== session) { resolve(); return; }
+                const u = new SpeechSynthesisUtterance(text);
+                const rate = Number(els.rate.value) || 1;
+                if (speechFallback === 0 && voice) { u.voice = voice; u.lang = voice.lang; }
+                else if (speechFallback <= 1) u.lang = "en-IN";
+                else if (speechFallback === 2) u.lang = "en";
+                u.rate = speechFallback >= 3 ? 1 : rate;
+                u.onend = speakNext;
+                u.onerror = (e) => {
+                    if (e.error === "interrupted" || e.error === "canceled") { resolve(); return; }
+                    if (id !== session) { resolve(); return; }
+                    if (speechFallback < 3) {
+                        // Try the same piece again with simpler settings.
+                        speechFallback++;
+                        if (speechFallback === 1 && !voice) speechFallback = 2;
+                        showNote(FALLBACK_NOTES[speechFallback]);
+                        synth.cancel();
+                        setTimeout(() => speakPiece(text), 60);
+                        return;
+                    }
+                    reject(new Error(e.error === "synthesis-failed"
+                        ? "this device could not speak the text. Check that a text-to-speech engine and an English voice are installed (Settings > Text-to-speech)."
+                        : e.error));
+                };
+                synth.speak(u);
+            };
             const speakNext = () => {
                 if (id !== session) { resolve(); return; }
                 if (next >= pieces.length) { resolve(); return; }
-                const u = new SpeechSynthesisUtterance(pieces[next++]);
-                if (voice) u.voice = voice;
-                u.lang = voice ? voice.lang : "en-IN";
-                u.rate = Number(els.rate.value) || 1;
-                u.onend = speakNext;
-                u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? resolve() : reject(new Error(e.error)));
-                synth.speak(u);
+                speakPiece(pieces[next++]);
             };
             speakNext();
         });
@@ -306,6 +561,7 @@
     }
 
     function stop() {
+        restartOnResume = false;
         session++;
         haltOutput();
         queue = [];
@@ -397,8 +653,27 @@
         setStatus("Paused");
     }
 
+    // Voice changed while reading: read the current piece again from its start with the new voice.
+    // While paused, the restart waits for Resume.
+    let restartOnResume = false;
+    function restartCurrentPiece() {
+        if (state === "paused") { restartOnResume = true; return; }
+        if (state !== "playing" || !queue.length) return;
+        session++;
+        const id = session;
+        if (synth && !useAzure) synth.resume();   // Chrome keeps a paused queue paused even after cancel()
+        haltOutput();
+        setTimeout(() => run(id), synth && !useAzure ? 60 : 0);
+    }
+
     function resume() {
         if (state !== "paused") return;
+        if (restartOnResume) {
+            restartOnResume = false;
+            setState("playing");
+            restartCurrentPiece();
+            return;
+        }
         if (audio) audio.play().catch(() => { });
         else if (synth && !useAzure) synth.resume();
         setState("playing");
@@ -615,26 +890,66 @@
             repeat: els.repeat ? els.repeat.value : "1" };
         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(value)); } catch { /* storage blocked */ }
     }
-    els.voice.addEventListener("change", () => { saveSettings(); describeBrowserVoice(); });
+    els.voice.addEventListener("change", () => {
+        saveSettings();
+        speechFallback = 0;          // try the newly chosen voice, even if an earlier one failed
+        describeBrowserVoice();
+        restartCurrentPiece();       // so the new voice is heard straight away
+    });
     els.rate.addEventListener("change", saveSettings);
     if (els.mode) els.mode.addEventListener("change", saveSettings);
     if (els.repeat) els.repeat.addEventListener("change", saveSettings);
 
     // ---------- Kebab menu ----------
-    const menuBtn = $("vqa-menu-btn");
+    // One settings panel (Voice, Speed, Read, Speak only), opened from the header button or from the play bar's
+    // "Voice settings" buttons (main Play bar and floating play bar). It moves under whichever button opened it, so the same controls (and their saved
+    // values) are used in both places.
+    let menuBtn = $("vqa-menu-btn");
+    const headerMenuBtn = menuBtn;
+    const miniMenuBtn = $("vqa-mini-settings");
+    const playMenuBtn = $("vqa-play-settings");
     const menuPanel = $("vqa-menu-panel");
+    const headerMenuHome = menuPanel ? menuPanel.parentElement : null;
+    const miniMenuHome = miniMenuBtn ? miniMenuBtn.parentElement : null;
+    const playMenuHome = playMenuBtn ? playMenuBtn.parentElement : null;
     function setMenu(open, fromKeyboard) {
         if (!menuBtn || !menuPanel) return;
         menuPanel.hidden = !open;
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        for (const b of [headerMenuBtn, miniMenuBtn, playMenuBtn]) if (b) b.setAttribute("aria-expanded", open && b === menuBtn ? "true" : "false");
         // Move focus into the menu only for keyboard users; on phones it would pop the picker or zoom.
         if (open && fromKeyboard) els.voice.focus();
     }
-    if (menuBtn && menuPanel) {
-        menuBtn.addEventListener("click", (event) => {
+    function openFrom(button, home, fromKeyboard) {
+        const sameButton = button === menuBtn && !menuPanel.hidden;
+        if (sameButton) { setMenu(false); return; }
+        menuBtn = button;
+        if (home && menuPanel.parentElement !== home) home.appendChild(menuPanel);
+        setMenu(true, fromKeyboard);
+    }
+    // Used by the play bar: when it hides, a panel opened from it closes and goes back under the header button.
+    const closeMiniMenu = () => {
+        if (!menuPanel || menuBtn !== miniMenuBtn) return;
+        setMenu(false);
+        menuBtn = headerMenuBtn;
+        if (headerMenuHome && menuPanel.parentElement !== headerMenuHome) headerMenuHome.appendChild(menuPanel);
+    };
+    if (headerMenuBtn && menuPanel) {
+        headerMenuBtn.addEventListener("click", (event) => {
             event.stopPropagation();
-            setMenu(menuPanel.hidden, event.detail === 0);
+            openFrom(headerMenuBtn, headerMenuHome, event.detail === 0);
         });
+        if (miniMenuBtn) {
+            miniMenuBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                openFrom(miniMenuBtn, miniMenuHome, event.detail === 0);
+            });
+        }
+        if (playMenuBtn) {
+            playMenuBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                openFrom(playMenuBtn, playMenuHome, event.detail === 0);
+            });
+        }
         document.addEventListener("click", (event) => {
             if (!menuPanel.hidden && !menuPanel.contains(event.target)) setMenu(false);
         });
@@ -717,19 +1032,36 @@
 
         const topbar = document.querySelector(".nb-topbar");
         // Line the bar up with the page column, just below the sticky site header.
+        // Screen positions already include the page zoom (layout 0.8 x Voice Q&A 1.1), and the bar's own
+        // left/width are zoomed again, so divide by the bar's effective zoom to land on the same pixels.
+        const effectiveZoom = (el) => {
+            if (typeof el.currentCSSZoom === "number" && el.currentCSSZoom > 0) return el.currentCSSZoom;
+            let z = 1;
+            for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+                const v = parseFloat(getComputedStyle(node).zoom);
+                if (v > 0) z *= v;
+            }
+            return z || 1;
+        };
+        // Same left edge and width as the question cards.
         const place = () => {
-            const box = root.getBoundingClientRect();
+            const target = cards()[0] || root;
+            const box = target.getBoundingClientRect();
             const top = topbar ? Math.max(0, topbar.getBoundingClientRect().bottom) : 0;
-            els.mini.style.setProperty("--vqa-mini-top", `${Math.round(top + 8)}px`);
-            els.mini.style.setProperty("--vqa-mini-left", `${Math.round(box.left)}px`);
-            els.mini.style.setProperty("--vqa-mini-width", `${Math.round(box.width)}px`);
+            const z = effectiveZoom(els.mini);
+            els.mini.style.setProperty("--vqa-mini-top", `${Math.round((top + 8) / z)}px`);
+            els.mini.style.setProperty("--vqa-mini-left", `${Math.round(box.left / z)}px`);
+            els.mini.style.setProperty("--vqa-mini-width", `${Math.round(box.width / z)}px`);
         };
         // Show the bar whenever the main Play controls have scrolled up behind the sticky header.
         // Checked on every scroll and resize (two cheap position reads), so it reappears every time.
         const update = () => {
             const headerBottom = topbar ? Math.max(0, topbar.getBoundingClientRect().bottom) : 0;
             const hidden = controlsBlock.getBoundingClientRect().bottom > headerBottom;
-            if (els.mini.hidden !== hidden) els.mini.hidden = hidden;
+            if (els.mini.hidden !== hidden) {
+                els.mini.hidden = hidden;
+                if (hidden) closeMiniMenu();
+            }
             if (!hidden) place();
         };
         window.addEventListener("scroll", update, { passive: true });
@@ -771,6 +1103,26 @@
 
     // ---------- Start-up ----------
     loadSettings();
+
+    // "Speak only" switch: on = question and answer only (the "qa" reading mode), off = the full reading.
+    const qaSwitch = $("vqa-qa-only");
+    function syncQaSwitch() {
+        if (!qaSwitch || !els.mode) return;
+        const on = els.mode.value === "qa";
+        qaSwitch.classList.toggle("is-on", on);
+        qaSwitch.setAttribute("aria-checked", on ? "true" : "false");
+        root.classList.toggle("is-qa-only", on);
+    }
+    if (qaSwitch && els.mode) {
+        qaSwitch.addEventListener("click", () => {
+            els.mode.value = els.mode.value === "qa" ? "full" : "qa";
+            if (window.refreshStyledSelect) window.refreshStyledSelect(els.mode);
+            syncQaSwitch();
+            saveSettings();
+        });
+        els.mode.addEventListener("change", syncQaSwitch);
+        syncQaSwitch();
+    }
     applyBookmarks();
     setState("idle");
     if (!cards().length) els.play.disabled = true;

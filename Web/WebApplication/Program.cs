@@ -79,6 +79,8 @@ builder.Services.AddScoped<iTutor.Web.Services.IPlannerService, iTutor.Web.Servi
 builder.Services.AddSingleton<IHelpDeskTicketStore, HelpDeskTicketStore>();
 builder.Services.AddScoped<iTutor.Web.Services.AdminMessageStore>();
 builder.Services.AddScoped<iTutor.Web.Services.AdminSubUserStore>();
+// Emailed sign-in code (OTP) for every admin portal login: main admin, Admin, Staff and Sub-admin users.
+builder.Services.AddScoped<iTutor.Web.Services.AdminLoginOtpService>(); // state lives in IMemoryCache
 builder.Services.AddScoped<iTutor.Web.Services.UserCreatedEmailService>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailRecipientStore>();
 builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();

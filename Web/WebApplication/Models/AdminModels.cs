@@ -13,6 +13,23 @@ public sealed class AdminOptions
 
     /// <summary>PBKDF2 hash of the admin password, in the form produced by AdminPasswordHasher.Hash.</summary>
     public string? PasswordHash { get; set; }
+
+    /// <summary>Where the main admin's sign-in code (OTP) is emailed. Required: without it the main admin cannot sign in.</summary>
+    public string? Email { get; set; }
+}
+
+/// <summary>Second sign-in step: the 6-digit code emailed to the admin.</summary>
+public sealed class AdminOtpForm
+{
+    [Required(ErrorMessage = "Enter the 6-digit code from the email.")]
+    [RegularExpression(@"^\s*\d{6}\s*$", ErrorMessage = "Enter the 6-digit code from the email.")]
+    public string Code { get; set; } = "";
+
+    /// <summary>The address the code went to, partly hidden.</summary>
+    public string MaskedEmail { get; set; } = "";
+
+    /// <summary>A note such as "A new code has been sent."</summary>
+    public string? Info { get; set; }
 }
 
 public sealed class AdminLoginForm

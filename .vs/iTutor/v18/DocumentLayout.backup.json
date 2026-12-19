@@ -1,12 +1,38 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6A1E5B3C-7D2F-4E8A-9B1C-2F3D4E5A6B04}|Mobile\\MobileApp\\iTutor.Mobile.csproj|d:\\github\\neet-bee\\neetbee-dev\\mobile\\mobileapp\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{6A1E5B3C-7D2F-4E8A-9B1C-2F3D4E5A6B04}|Mobile\\MobileApp\\iTutor.Mobile.csproj|solutionrelative:mobile\\mobileapp\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Mobile\\MobileApp\\appsettings.json",
+              "RelativeDocumentMoniker": "Mobile\\MobileApp\\appsettings.json",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Mobile\\MobileApp\\appsettings.json",
+              "RelativeToolTip": "Mobile\\MobileApp\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-18T04:46:36.877Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
