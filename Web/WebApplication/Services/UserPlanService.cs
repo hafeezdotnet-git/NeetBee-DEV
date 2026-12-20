@@ -11,8 +11,8 @@ public interface IUserPlanService
     Task<bool> HasPremiumAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// The user's highest active plan: "advance", "premium" or "starter", or "free" when they have not paid.
-    /// Decides which sidebar links they see (Admin > Plan Links).
+    /// The user's highest active plan code (a plan in Admin > Payment Plans; the higher its display order, the
+    /// higher the plan), or "free" when they have not paid. Decides which sidebar links they see (Admin > Plan Links).
     /// </summary>
     Task<string> GetPlanCodeAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default);
 
@@ -70,12 +70,14 @@ public sealed class UserPlanService(IConfiguration configuration, IMemoryCache c
         if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return "free";
         if (cache.TryGetValue(PlanCodeKey(userId), out string? cached) && cached is not null) return cached;
 
+        // Only plans that still exist in dbo.PaymentPlans count; the one shown last on the pricing page wins.
         const string sql = """
-            SELECT TOP (1) PlanCode FROM dbo.UserPlans
-            WHERE UserId = @UserId
-              AND StartsAt <= SYSUTCDATETIME()
-              AND (ExpiresAt IS NULL OR ExpiresAt > SYSUTCDATETIME())
-            ORDER BY CASE PlanCode WHEN 'advance' THEN 3 WHEN 'premium' THEN 2 WHEN 'starter' THEN 1 ELSE 0 END DESC;
+            SELECT TOP (1) u.PlanCode FROM dbo.UserPlans u
+            JOIN dbo.PaymentPlans p ON p.PlanKey = u.PlanCode
+            WHERE u.UserId = @UserId
+              AND u.StartsAt <= SYSUTCDATETIME()
+              AND (u.ExpiresAt IS NULL OR u.ExpiresAt > SYSUTCDATETIME())
+            ORDER BY p.SortOrder DESC, u.PlanCode;
             """;
 
         try
@@ -87,7 +89,7 @@ public sealed class UserPlanService(IConfiguration configuration, IMemoryCache c
             await using var command = new SqlCommand(sql, connection);
             command.Parameters.Add(new SqlParameter("@UserId", System.Data.SqlDbType.Int) { Value = userId });
             var code = (await command.ExecuteScalarAsync(cancellationToken) as string)?.Trim().ToLowerInvariant();
-            code = code is "starter" or "premium" or "advance" ? code : "free";
+            code = string.IsNullOrEmpty(code) ? "free" : code;
 
             cache.Set(PlanCodeKey(userId), code, CacheFor);
             return code;

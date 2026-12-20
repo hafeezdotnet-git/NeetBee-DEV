@@ -23,7 +23,12 @@ public sealed class MaintenanceController : Controller
         path.Equals(ImagePath, StringComparison.OrdinalIgnoreCase)
         || MobileImagePaths.Any(p => path.Equals(p, StringComparison.OrdinalIgnoreCase));
 
-    public static bool IsEnabled(IConfiguration configuration)
+    /// <summary>On when switched on in Admin > System Maintenance, or by App:SystemInMaintenance in configuration.</summary>
+    public static bool IsEnabled(IConfiguration configuration) =>
+        iTutor.Web.Services.MaintenanceSwitch.IsOn || IsEnabledInConfiguration(configuration);
+
+    /// <summary>App:SystemInMaintenance = Y / Yes / true (appsettings.json or the App__SystemInMaintenance setting).</summary>
+    public static bool IsEnabledInConfiguration(IConfiguration configuration)
     {
         var value = configuration["App:SystemInMaintenance"]?.Trim();
         return string.Equals(value, "Y", StringComparison.OrdinalIgnoreCase)

@@ -1,0 +1,20 @@
+@* Banner shared by the System Maintenance pages. Model: (Title, Text, IconPath). *@
+@model (string Title, string Text, string Icon)
+<header class="sy-hero">
+    <span class="sy-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(Model.Icon)</svg>
+    </span>
+    <div>
+        <h1>@Model.Title</h1>
+        <p>@Model.Text</p>
+    </div>
+    <svg class="sy-hero-deco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(Model.Icon)</svg>
+</header>
+@if (TempData["Notice"] is string notice)
+{
+    <div class="sy-alert is-ok" role="status">@notice</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="sy-alert is-error" role="alert">@error</div>
+}

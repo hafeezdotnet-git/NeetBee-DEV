@@ -1,0 +1,46 @@
+@model string
+@* Plan picture (books, trophy, rocket, star) shared by Plans and Pricing and Checkout. Model = plan theme. *@
+@{
+    var theme = Model;
+}
+@if (theme == "starter")
+{
+    <svg class="pp-art" viewBox="0 0 120 80" aria-hidden="true">
+        <ellipse cx="60" cy="73" rx="48" ry="5" fill="#0b5aa8" opacity=".12"/>
+        <path d="M18 54h72l14-9v14l-14 9H18z" fill="#0e7fc2"/><rect x="18" y="54" width="72" height="14" rx="3" fill="#36b3ee"/><rect x="24" y="57" width="62" height="7" rx="2" fill="#e8f7ff"/>
+        <path d="M24 38h66l14-9v14l-14 9H24z" fill="#0e7fc2"/><rect x="24" y="38" width="66" height="14" rx="3" fill="#5cc8f5"/><rect x="30" y="41" width="56" height="7" rx="2" fill="#f2fbff"/>
+        <path d="M30 22h60l14-9v14l-14 9H30z" fill="#1192d6"/><rect x="30" y="22" width="60" height="14" rx="3" fill="#7fd6fa"/><rect x="36" y="25" width="50" height="7" rx="2" fill="#fff"/>
+    </svg>
+}
+else if (theme == "premium")
+{
+    <svg class="pp-art" viewBox="0 0 120 80" aria-hidden="true">
+        <path d="M28 42c-8-3-12-9-11-17 6 1 11 5 14 11m-5-2c-6-7-6-14-3-20 6 3 9 9 9 16M92 42c8-3 12-9 11-17-6 1-11 5-14 11m5-2c6-7 6-14 3-20-6 3-9 9-9 16" fill="none" stroke="#e7a316" stroke-width="3" stroke-linecap="round"/>
+        <path d="M41 17H28v8c0 9 6 15 15 16m36-24h13v8c0 9-6 15-15 16" fill="none" stroke="#f0a90d" stroke-width="4"/>
+        <path d="M39 11h42l-4 28c-2 11-9 17-17 17s-15-6-17-17z" fill="#fbbf24" stroke="#d48806" stroke-width="2"/>
+        <path d="M45 15h10l-3 22c-1 6-3 9-5 10" fill="#fde68a" opacity=".8"/>
+        <path d="m60 20 3.3 6.7 7.4.9-5.4 5.2 1.3 7.3-6.6-3.5-6.6 3.5 1.3-7.3-5.4-5.2 7.4-.9z" fill="#fff7d6"/>
+        <path d="M60 56v8" stroke="#d48806" stroke-width="5"/><rect x="47" y="64" width="26" height="8" rx="2" fill="#b45309"/><rect x="44" y="71" width="32" height="5" rx="2" fill="#92400e"/>
+    </svg>
+}
+else if (theme == "advance")
+{
+    <svg class="pp-art" viewBox="0 0 120 80" aria-hidden="true">
+        <path d="M30 66c-6 3-10 7-12 11m20-9c-2 4-3 7-3 10" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <g transform="rotate(42 64 38)">
+            <path d="M64 4c-11 11-16 25-15 42l15 17 15-17c1-17-4-31-15-42z" fill="#8b5cf6"/>
+            <path d="M64 4c-11 11-16 25-15 42l15 17V4z" fill="#a78bfa"/>
+            <path d="m50 36-13 7 8 15 7-4m26-18 13 7-8 15-7-4" fill="#6d28d9"/>
+            <circle cx="64" cy="30" r="7" fill="#e0f2fe" stroke="#4c1d95" stroke-width="2.5"/>
+            <path d="M57 62c1 8 3 12 7 17 4-5 6-9 7-17l-7 3z" fill="#f59e0b"/>
+        </g>
+        <path d="m96 12 4-5m-3 13 7 1" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+}
+else
+{
+    <svg class="pp-art" viewBox="0 0 120 80" aria-hidden="true">
+        <circle cx="60" cy="40" r="30" fill="#ffedd5"/>
+        <path d="m60 16 7.4 15 16.6 2.4-12 11.7 2.8 16.5L60 53.8l-14.8 7.8 2.8-16.5-12-11.7 16.6-2.4z" fill="#fb923c" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+}

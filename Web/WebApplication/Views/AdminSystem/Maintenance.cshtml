@@ -1,0 +1,53 @@
+@model iTutor.Web.Controllers.MaintenanceViewModel
+@{
+    ViewData["Title"] = "Maintenance Mode";
+    Layout = "_AdminLayout";
+    (string Title, string Text, string Icon) hero = ("Maintenance Mode", "Show visitors the System Under Maintenance page while you update the site. The admin portal keeps working.", @"<path d=""M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z""/>");
+    var on = Model.Switch.On || Model.OnInConfiguration;
+}
+@section Styles { <link rel="stylesheet" href="/css/neetbee-admin-system.css?v=1"> }
+
+<div class="sy-page">
+    <partial name="~/Views/AdminSystem/_Hero.cshtml" model="hero" />
+
+    <section class="sy-card sy-state @(on ? "is-on" : "is-off")">
+        <div class="sy-state-badge">@(on ? "ON" : "OFF")</div>
+        <div>
+            <h2>@(on ? "Visitors see the maintenance page" : "The site is open to everyone")</h2>
+            @if (Model.Switch.ChangedUtc is { } when)
+            {
+                <p class="sy-muted">Last changed by @Model.Switch.ChangedBy on @when.ToOffset(TimeSpan.FromHours(5.5)).ToString("dd MMM yyyy, HH:mm") (India time)@(Model.Switch.Note is null ? "" : ": " + Model.Switch.Note)</p>
+            }
+            @if (Model.OnInConfiguration)
+            {
+                <p class="sy-warn">It is also switched on in Web.config (<code>App__SystemInMaintenance</code> = Y). Remove that setting there to switch it off; this page cannot change Web.config.</p>
+            }
+        </div>
+        <a class="sy-btn sy-btn-ghost" href="/maintenance" target="_blank" rel="noopener">Preview page</a>
+    </section>
+
+    <section class="sy-card">
+        <form method="post" asp-action="SetMaintenance" class="sy-form">
+            @Html.AntiForgeryToken()
+            @if (!Model.Switch.On)
+            {
+                <input type="hidden" name="on" value="true">
+                <label for="sy-note">Note for the record (optional)</label>
+                <input id="sy-note" name="note" maxlength="200" placeholder="e.g. Deploying the new version">
+                <button type="submit" class="sy-btn sy-btn-danger" onclick="return confirm('Switch maintenance mode ON? Visitors and members will see the maintenance page until you switch it off.');">
+                    Switch maintenance mode ON
+                </button>
+            }
+            else
+            {
+                <input type="hidden" name="on" value="false">
+                <button type="submit" class="sy-btn sy-btn-primary">Switch maintenance mode OFF</button>
+            }
+        </form>
+        <ul class="sy-list">
+            <li>While it is on, every page shows the maintenance page (status 503, so search engines wait), except the admin portal.</li>
+            <li>The switch is saved in <code>App_Data\maintenance-mode.json</code>, so it stays on after a restart until you switch it off.</li>
+            <li>Tip for updates on GrabWeb: switch it on, copy the new files (with <code>app_offline.htm</code>), then switch it off.</li>
+        </ul>
+    </section>
+</div>

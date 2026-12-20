@@ -9,16 +9,54 @@ namespace iTutor.Web.Services;
 /// for members without a paid plan (dbo.WelcomePage). Both from Database\046_sidebar_link_plans.sql and
 /// edited in Admin > Plan Links. Links are only hidden from the menu; the pages themselves are not blocked.
 /// </summary>
-public sealed class PlanLinkStore(IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache, ILogger<PlanLinkStore> logger)
+public sealed class PlanLinkStore(
+    IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache, PaymentPlanStore paymentPlans, ILogger<PlanLinkStore> logger)
 {
-    /// <summary>The plan codes, in the order the admin page shows them. "free" means no paid plan.</summary>
-    public static readonly IReadOnlyList<(string Code, string Label)> Plans =
-    [
-        ("free", "No plan (free)"),
-        ("starter", "Starter"),
-        ("premium", "Premium"),
-        ("advance", "Advance")
-    ];
+    /// <summary>Plan code for members who have not paid.</summary>
+    public const string FreeCode = "free";
+
+    /// <summary>Used when dbo.PaymentPlans cannot be read.</summary>
+    private static readonly IReadOnlyList<PlanColumn> DefaultPlans =
+        [new("starter", "Starter"), new("premium", "Premium"), new("advance", "Advance")];
+
+    /// <summary>
+    /// The plan columns of Admin > Plan Links: "No plan (free)" first, then every plan in Admin > Payment Plans in its
+    /// display order. Adding or removing a payment plan adds or removes its column.
+    /// </summary>
+    public async Task<IReadOnlyList<PlanColumn>> PlansAsync(CancellationToken ct)
+    {
+        IReadOnlyList<PlanColumn> paid;
+        try
+        {
+            paid = (await paymentPlans.ListAsync(ct)).Select(p => new PlanColumn(p.Key.ToLowerInvariant(), p.Name)).ToList();
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning(ex, "Payment plans could not be read for Plan Links; using the built-in plans");
+            paid = DefaultPlans;
+        }
+        return [new PlanColumn(FreeCode, "No plan (free)"), .. paid];
+    }
+
+    /// <summary>
+    /// Gives a new plan the same menu links as another plan (or "free"). Links that every plan sees need no rows.
+    /// </summary>
+    public async Task CopyLinksAsync(string fromCode, string toCode, CancellationToken ct)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand("""
+            IF OBJECT_ID('dbo.SidebarLinkPlans', 'U') IS NOT NULL
+                INSERT INTO dbo.SidebarLinkPlans (LinkId, PlanCode)
+                SELECT s.LinkId, @To FROM dbo.SidebarLinkPlans s
+                WHERE s.PlanCode = @From
+                  AND NOT EXISTS (SELECT 1 FROM dbo.SidebarLinkPlans x WHERE x.LinkId = s.LinkId AND x.PlanCode = @To);
+            """, connection);
+        command.Parameters.Add("@From", SqlDbType.VarChar, 20).Value = fromCode;
+        command.Parameters.Add("@To", SqlDbType.VarChar, 20).Value = toCode;
+        await command.ExecuteNonQueryAsync(ct);
+        await cache.RemoveAsync(WebCacheKeys.PlanLinks, ct);
+    }
 
     public static readonly WelcomePageText DefaultWelcome = new(
         "Welcome to NEETBee!",

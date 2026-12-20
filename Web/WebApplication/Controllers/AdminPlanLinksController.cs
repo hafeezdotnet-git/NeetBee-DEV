@@ -23,7 +23,7 @@ public sealed class AdminPlanLinksController(SidebarLinkStore links, PlanLinkSto
         ViewData["Title"] = "Plan Links";
         ViewData["Active"] = "plan-links";
 
-        var model = new AdminPlanLinksViewModel { Welcome = await planLinks.GetWelcomeAsync(ct) };
+        var model = new AdminPlanLinksViewModel { Welcome = await planLinks.GetWelcomeAsync(ct), Plans = await planLinks.PlansAsync(ct) };
         try
         {
             model.Links = await links.GetAllAsync(ct);
@@ -56,7 +56,7 @@ public sealed class AdminPlanLinksController(SidebarLinkStore links, PlanLinkSto
         // Only ids that really exist are saved, whatever the form sends.
         var known = all.Select(l => l.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var listed = form["links"].Where(id => id is not null && known.Contains(id)).Select(id => id!).Distinct().ToList();
-        var ticked = PlanLinkStore.Plans.ToDictionary(
+        var ticked = (await planLinks.PlansAsync(ct)).ToDictionary(
             p => p.Code,
             p => (IReadOnlySet<string>)form["plan_" + p.Code].Where(id => id is not null && known.Contains(id)).Select(id => id!).ToHashSet(StringComparer.OrdinalIgnoreCase));
 

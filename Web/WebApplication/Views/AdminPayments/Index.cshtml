@@ -1,0 +1,334 @@
+@model AdminPaymentsViewModel
+@using iTutor.Web.Controllers
+@{
+    ViewData["Title"] = "Payments";
+    Layout = "_AdminLayout";
+    var india = iTutor.Web.Services.PaymentAdminStore.India;
+    string D(DateTime? utc) => utc is { } d ? (d + india).ToString("dd MMM yyyy") : "-";
+    string DT(DateTime? utc) => utc is { } d ? (d + india).ToString("dd MMM yyyy, hh:mm tt") : "-";
+    var f = Model.Filter;
+    var sel = Model.SelectedMember;
+    var todayIndia = DateOnly.FromDateTime(DateTime.UtcNow + india);
+    var json = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-admin-payments.css?v=2">
+}
+
+<div class="pa-page">
+    <header class="pa-hero">
+        <span class="pa-hero-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4M15 15h3"/></svg>
+        </span>
+        <div class="pa-hero-text">
+            <h1>Payments</h1>
+            <p>Check whether a member has paid, see every payment, record payments received outside the site and download reports.</p>
+        </div>
+        <div class="pa-hero-actions">
+            <button type="button" class="pa-hero-btn" data-open="pa-report">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                Generate report
+            </button>
+            <button type="button" class="pa-hero-btn is-solid" data-open="pa-record">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Record payment
+            </button>
+        </div>
+    </header>
+
+    @if (TempData["Notice"] is string notice) { <div class="pa-alert is-ok" role="status">@notice</div> }
+    @if (TempData["Error"] is string error) { <div class="pa-alert is-error" role="alert">@error</div> }
+    @if (Model.LoadError is not null) { <div class="pa-alert is-error" role="alert">@Model.LoadError</div> }
+
+    @* ---- Has this member paid? ---- *@
+    <section class="pa-card pa-find">
+        <form method="get" asp-action="Index" class="pa-find-form" role="search">
+            <label for="pa-find-input">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5 1.5 0 2.8.4 3.9 1.1"/><circle cx="17.5" cy="16.5" r="3.5"/><path d="m22 21-2-2"/></svg>
+                Has this member paid?
+            </label>
+            <input id="pa-find-input" name="find" value="@Model.MemberSearch" placeholder="Name, email, user name, mobile number or member #" maxlength="100" autocomplete="off">
+            <button type="submit" class="pa-btn pa-btn-primary">Search</button>
+        </form>
+
+        @if (Model.MemberSearch is { Length: > 0 })
+        {
+            @if (Model.Members.Count == 0)
+            {
+                <p class="pa-none">No member matches "@Model.MemberSearch".</p>
+            }
+            else
+            {
+                <p class="pa-hint">@Model.Members.Count @(Model.Members.Count == 1 ? "member" : "members") found. Click a member for their payment details.</p>
+                <div class="pa-table-wrap">
+                    <table class="pa-table pa-members">
+                        <thead><tr><th>Member</th><th>Email</th><th>Mobile</th><th>Paid?</th><th>Current plan</th><th>Total paid</th><th>Last payment</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var m in Model.Members)
+                            {
+                                <tr class="pa-row" tabindex="0" data-member="@m.UserId" aria-label="Payment details for @m.UserName">
+                                    <td><b>@(m.FullName ?? m.UserName)</b><small>@m.UserName · #@m.UserId</small></td>
+                                    <td>@m.Email</td>
+                                    <td>@(m.Mobile ?? "-")</td>
+                                    <td>@if (m.HasPaid) { <span class="pa-badge is-paid">Paid</span> } else { <span class="pa-badge is-unpaid">Not paid</span> }</td>
+                                    <td>@(m.CurrentPlanName is null ? "-" : m.CurrentPlanName + (m.PlanExpiresUtc is null ? "" : " (till " + D(m.PlanExpiresUtc) + ")"))</td>
+                                    <td class="pa-amt">@AdminPaymentsController.Money(m.TotalPaid)</td>
+                                    <td>@D(m.LastPaidUtc)</td>
+                                    <td><a class="pa-link" asp-action="Index" asp-route-user="@m.UserId" data-stop>Show payments</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </section>
+
+    @* ---- Summary ---- *@
+    <section class="pa-stats" aria-label="Payment totals">
+        <div class="pa-stat is-green"><span>Total collected</span><strong>@AdminPaymentsController.Money(Model.Summary.TotalCollected)</strong></div>
+        <div class="pa-stat is-blue"><span>This month</span><strong>@AdminPaymentsController.Money(Model.Summary.ThisMonth)</strong></div>
+        <div class="pa-stat is-purple"><span>Paid payments</span><strong>@Model.Summary.SuccessfulPayments</strong></div>
+        <div class="pa-stat is-orange"><span>Members who paid</span><strong>@Model.Summary.PayingMembers</strong></div>
+        <div class="pa-stat is-red"><span>Failed payments</span><strong>@Model.Summary.FailedPayments</strong></div>
+    </section>
+
+    @* ---- Payments ---- *@
+    <section class="pa-card">
+        <div class="pa-card-head">
+            <h2>@(sel is null ? "All payments" : "Payments by " + (sel.FullName ?? sel.UserName))</h2>
+            @if (sel is not null)
+            {
+                <span class="pa-badge @(sel.HasPaid ? "is-paid" : "is-unpaid")">@(sel.HasPaid ? "Paid · " + sel.CurrentPlanName : "Not paid")</span>
+                <a class="pa-link" asp-action="Index">Show all members</a>
+            }
+        </div>
+
+        <form method="get" asp-action="Index" class="pa-filters">
+            @if (sel is not null) { <input type="hidden" name="user" value="@sel.UserId"> }
+            <input name="Search" value="@f.Search" placeholder="Member, email, mobile or reference" aria-label="Search payments">
+            <select name="Status" aria-label="Status">
+                <option value="">All statuses</option>
+                <option value="success" selected="@(f.Status == "success")">Paid</option>
+                <option value="failed" selected="@(f.Status == "failed")">Failed</option>
+                <option value="pending" selected="@(f.Status == "pending")">Pending</option>
+            </select>
+            <select name="Plan" aria-label="Plan">
+                <option value="">All plans</option>
+                @foreach (var p in Model.Plans) { <option value="@p.Key" selected="@(f.Plan == p.Key)">@p.Name</option> }
+            </select>
+            <select name="Method" aria-label="Method">
+                <option value="">All methods</option>
+                @foreach (var m in new[] { "upi", "banktransfer", "cash", "cheque", "card", "netbanking", "other" })
+                {
+                    <option value="@m" selected="@(f.Method == m)">@iTutor.Web.Models.PaymentLabels.Method(m)</option>
+                }
+            </select>
+            <label>From <input type="date" name="From" value="@f.From?.ToString("yyyy-MM-dd")"></label>
+            <label>To <input type="date" name="To" value="@f.To?.ToString("yyyy-MM-dd")"></label>
+            <button type="submit" class="pa-btn pa-btn-primary">Apply</button>
+            <a class="pa-btn pa-btn-ghost" asp-action="Index" asp-route-user="@sel?.UserId">Clear</a>
+        </form>
+
+        @if (Model.Payments.Count == 0)
+        {
+            <p class="pa-none">No payments match.</p>
+        }
+        else
+        {
+            <div class="pa-table-wrap">
+                <table class="pa-table" id="pa-payments">
+                    <thead><tr><th>#</th><th>Paid on</th><th>Member</th><th>Plan</th><th class="pa-amt">Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.Payments)
+                        {
+                            var detail = new
+                            {
+                                id = r.Id, member = r.FullName ?? r.UserName, userName = r.UserName, userId = r.UserId, email = r.Email, mobile = r.Mobile,
+                                plan = r.PlanName ?? r.PlanCode ?? r.Description, amount = AdminPaymentsController.Money(r.Amount), currency = r.Currency,
+                                method = iTutor.Web.Models.PaymentLabels.Method(r.Method), methodDetail = r.MethodDetail,
+                                status = iTutor.Web.Models.PaymentLabels.Status(r.Status), statusCode = r.Status,
+                                reference = r.Reference, gateway = r.Gateway == "manual" ? "Recorded by admin" : "Online (" + r.Gateway + ")",
+                                paidOn = DT(r.PaidUtc), createdOn = DT(r.CreatedUtc), recordedBy = r.RecordedBy, notes = r.Notes, failure = r.FailureReason,
+                                planFrom = D(r.PlanStartsUtc), planUntil = r.PlanStartsUtc is null ? "-" : r.PlanExpiresUtc is null ? "No end date" : D(r.PlanExpiresUtc)
+                            };
+                            <tr class="pa-row" tabindex="0" data-payment="@System.Text.Json.JsonSerializer.Serialize(detail, json)" aria-label="Details of payment @r.Id">
+                                <td>@r.Id</td>
+                                <td>@D(r.PaidUtc ?? r.CreatedUtc)</td>
+                                <td><b>@(r.FullName ?? r.UserName)</b><small>@r.Email</small></td>
+                                <td>@(r.PlanName ?? r.PlanCode ?? r.Description ?? "-")</td>
+                                <td class="pa-amt">@AdminPaymentsController.Money(r.Amount)</td>
+                                <td>@iTutor.Web.Models.PaymentLabels.Method(r.Method)</td>
+                                <td><span class="pa-status is-@r.Status">@iTutor.Web.Models.PaymentLabels.Status(r.Status)</span></td>
+                                <td>@(r.Reference ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="pa-hint">@Model.Payments.Count @(Model.Payments.Count == 1 ? "payment" : "payments") shown @(Model.Truncated ? "(the newest " + iTutor.Web.Services.PaymentAdminStore.MaxRows + "; narrow the filters or use a report to see all)" : "").
+                Click a payment for its details.</p>
+        }
+    </section>
+</div>
+
+@* ---- Popup: payment or member details ---- *@
+<dialog class="pa-dialog" id="pa-detail" aria-labelledby="pa-pop-title">
+    <button type="button" class="pa-close" data-close aria-label="Close">&times;</button>
+    <div id="pa-detail-body"></div>
+</dialog>
+
+@* ---- Record payment ---- *@
+<dialog class="pa-dialog" id="pa-record" aria-labelledby="pa-record-title">
+    <button type="button" class="pa-close" data-close aria-label="Close">&times;</button>
+    <form method="post" asp-action="Record" class="pa-form">
+        @Html.AntiForgeryToken()
+        <h2 id="pa-record-title">Record a payment</h2>
+        <p class="pa-hint">For money received outside the site (UPI, bank transfer, cash, cheque). Saving it gives the member the plan straight away.</p>
+        <div class="pa-grid">
+            <label class="pa-wide">Member <b>*</b>
+                <input name="member" id="pa-record-member" required maxlength="256" value="@sel?.Email" placeholder="Exact email, user name or mobile number">
+            </label>
+            <label>Plan <b>*</b>
+                <select name="plan" id="pa-record-plan" required>
+                    <option value="">Choose a plan</option>
+                    @foreach (var p in Model.Plans) { <option value="@p.Key" data-price="@p.PriceRupees">@p.Name (₹@(p.PriceRupees))</option> }
+                </select>
+            </label>
+            <label>Amount received (₹) <b>*</b>
+                <input name="amount" id="pa-record-amount" type="number" min="1" max="100000" step="0.01" required>
+            </label>
+            <label>Paid by <b>*</b>
+                <select name="method" required>
+                    @foreach (var m in iTutor.Web.Models.PaymentLabels.ManualMethods) { <option value="@m.Code">@m.Label</option> }
+                </select>
+            </label>
+            <label>Reference (UTR / transaction id / cheque no.)
+                <input name="reference" maxlength="100" placeholder="Needed for UPI, bank transfer and cheque">
+            </label>
+            <label>Paid on <b>*</b>
+                <input name="paidOn" type="date" required value="@todayIndia.ToString("yyyy-MM-dd")" max="@todayIndia.ToString("yyyy-MM-dd")">
+            </label>
+            <label>Plan valid until
+                <input name="validUntil" type="date" value="@todayIndia.AddYears(1).ToString("yyyy-MM-dd")">
+                <small>Leave empty for no end date.</small>
+            </label>
+            <label class="pa-wide">Notes
+                <textarea name="notes" rows="2" maxlength="400" placeholder="e.g. Paid at the centre, receipt no. 1042"></textarea>
+            </label>
+        </div>
+        <div class="pa-form-actions">
+            <button type="button" class="pa-btn pa-btn-ghost" data-close>Cancel</button>
+            <button type="submit" class="pa-btn pa-btn-primary">Save payment</button>
+        </div>
+    </form>
+</dialog>
+
+@* ---- Generate report ---- *@
+<dialog class="pa-dialog" id="pa-report" aria-labelledby="pa-report-title">
+    <button type="button" class="pa-close" data-close aria-label="Close">&times;</button>
+    <form method="get" asp-action="Report" class="pa-form" id="pa-report-form">
+        <h2 id="pa-report-title">Generate report</h2>
+        <fieldset class="pa-scope">
+            <legend>For</legend>
+            <label><input type="radio" name="scope" value="all" checked="@(sel is null)"> All members</label>
+            <label class="@(sel is null ? "is-disabled" : null)"><input type="radio" name="scope" value="member" checked="@(sel is not null)" disabled="@(sel is null)">
+                @(sel is null ? "One member (search for a member and open their payments first)" : "Only " + (sel.FullName ?? sel.UserName))</label>
+            @if (sel is not null) { <input type="hidden" name="user" value="@sel.UserId"> }
+        </fieldset>
+        <div class="pa-grid">
+            <label>From <input type="date" name="From" value="@f.From?.ToString("yyyy-MM-dd")"></label>
+            <label>To <input type="date" name="To" value="@f.To?.ToString("yyyy-MM-dd")"></label>
+            <label>Status
+                <select name="Status">
+                    <option value="success">Paid only</option>
+                    <option value="">All (paid, failed, pending)</option>
+                </select>
+            </label>
+            <label>Plan
+                <select name="Plan">
+                    <option value="">All plans</option>
+                    @foreach (var p in Model.Plans) { <option value="@p.Key">@p.Name</option> }
+                </select>
+            </label>
+        </div>
+        <div class="pa-form-actions">
+            <button type="button" class="pa-btn pa-btn-ghost" data-close>Cancel</button>
+            <button type="submit" name="format" value="print" class="pa-btn pa-btn-ghost" formtarget="_blank">Printable / PDF</button>
+            <button type="submit" name="format" value="csv" class="pa-btn pa-btn-primary">Download Excel (CSV)</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script>
+        (function () {
+            function open(id) { var d = document.getElementById(id); if (d && !d.open) d.showModal(); return d; }
+            document.querySelectorAll("[data-open]").forEach(function (b) { b.addEventListener("click", function () { open(b.dataset.open); }); });
+            document.addEventListener("click", function (e) {
+                var c = e.target.closest("[data-close]");
+                if (c) c.closest("dialog").close();
+                var r = e.target.closest("[data-record-for]");
+                if (r) {
+                    document.getElementById("pa-detail").close();
+                    document.getElementById("pa-record-member").value = r.dataset.recordFor;
+                    open("pa-record");
+                }
+            });
+            // Clicking the dark area around a popup closes it.
+            document.querySelectorAll("dialog.pa-dialog").forEach(function (d) {
+                d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+            });
+
+            // Choosing a plan fills in its price (it can still be changed).
+            var plan = document.getElementById("pa-record-plan"), amount = document.getElementById("pa-record-amount");
+            plan.addEventListener("change", function () {
+                var o = plan.selectedOptions[0];
+                if (o && o.dataset.price) amount.value = o.dataset.price;
+            });
+
+            function esc(v) { return String(v == null || v === "" ? "-" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+            var body = document.getElementById("pa-detail-body");
+            var listUrl = "@Url.Action("Index", "AdminPayments")", reportUrl = "@Url.Action("Report", "AdminPayments")";
+
+            // Payment row -> popup with that payment's details.
+            function showPayment(p) {
+                var rows = [
+                    ["Member", p.member + " (" + p.userName + ", #" + p.userId + ")"], ["Email", p.email], ["Mobile", p.mobile],
+                    ["Plan", p.plan], ["Amount", p.amount + " " + p.currency], ["Paid by", p.method], ["Method detail", p.methodDetail],
+                    ["Reference", p.reference], ["Paid on", p.paidOn], ["Entered on", p.createdOn], ["Source", p.gateway],
+                    ["Recorded by", p.recordedBy], ["Plan active", p.planFrom === "-" ? "-" : p.planFrom + " to " + p.planUntil],
+                    ["Notes", p.notes], ["Failure reason", p.failure]
+                ].filter(function (r) { return r[1] != null && r[1] !== ""; });
+                body.innerHTML =
+                    '<div class="pa-pop-head"><span class="pa-avatar" aria-hidden="true">₹</span><div><h2 id="pa-pop-title">Payment #' + esc(p.id) +
+                    '</h2><p>' + esc(p.member) + ' · ' + esc(p.amount) + '</p></div><span class="pa-status is-' + esc(p.statusCode) + '">' + esc(p.status) + '</span></div>' +
+                    '<dl class="pa-facts">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join("") + '</dl>' +
+                    '<div class="pa-pop-actions"><a class="pa-btn pa-btn-ghost" href="' + listUrl + '?user=' + encodeURIComponent(p.userId) + '">All payments by this member</a>' +
+                    '<a class="pa-btn pa-btn-ghost" target="_blank" rel="noopener" href="' + reportUrl + '?format=print&scope=member&user=' + encodeURIComponent(p.userId) + '">Member report</a></div>';
+                open("pa-detail");
+            }
+
+            // Member row -> popup with the member's plan, totals and payment history (loaded from the server).
+            function showMember(id) {
+                body.innerHTML = '<p class="pa-none">Loading…</p>';
+                open("pa-detail");
+                fetch("@Url.Action("MemberDetails", "AdminPayments", new { id = 0 })".replace(/0$/, id), { credentials: "same-origin" })
+                    .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+                    .then(function (html) { body.innerHTML = html; })
+                    .catch(function () { body.innerHTML = '<p class="pa-none">The details could not be loaded. Please try again.</p>'; });
+            }
+
+            function activate(row) {
+                if (row.dataset.payment) showPayment(JSON.parse(row.dataset.payment));
+                else if (row.dataset.member) showMember(row.dataset.member);
+            }
+            document.querySelectorAll(".pa-row").forEach(function (row) {
+                row.addEventListener("click", function (e) { if (!e.target.closest("[data-stop]")) activate(row); });
+                row.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(row); } });
+            });
+
+        })();
+    </script>
+}

@@ -23,13 +23,10 @@ public sealed class MemberSettingsViewModel
     public string Initials =>
         string.Concat(FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
 
-    public string PlanLabel => PlanCode switch
-    {
-        "advance" => "Advance Member",
-        "premium" => "Premium Member",
-        "starter" => "Starter Member",
-        _ => "Free Member"
-    };
+    /// <summary>The plan's name from Admin > Payment Plans; null for members without a paid plan.</summary>
+    public string? PlanName { get; set; }
+
+    public string PlanLabel => PlanName is { Length: > 0 } name ? $"{name} Member" : "Free Member";
 
     /// <summary>Share of the eight profile details that are filled in.</summary>
     public int CompletionPercent

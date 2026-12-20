@@ -1,0 +1,63 @@
+@model (iTutor.Web.Models.PaymentMember Member, IReadOnlyList<iTutor.Web.Models.PaymentRow> Payments)
+@using iTutor.Web.Controllers
+@{
+    var m = Model.Member;
+    var india = iTutor.Web.Services.PaymentAdminStore.India;
+    string D(DateTime? utc) => utc is { } d ? (d + india).ToString("dd MMM yyyy") : "-";
+}
+<div class="pa-pop-head">
+    <span class="pa-avatar" aria-hidden="true">@((m.FullName ?? m.UserName)[..1].ToUpperInvariant())</span>
+    <div>
+        <h2 id="pa-pop-title">@(m.FullName ?? m.UserName)</h2>
+        <p>@(m.UserName + " · " + m.Email + (m.Mobile is null ? "" : " · " + m.Mobile))</p>
+    </div>
+    @if (m.HasPaid)
+    {
+        <span class="pa-badge is-paid">Paid</span>
+    }
+    else
+    {
+        <span class="pa-badge is-unpaid">Not paid</span>
+    }
+</div>
+<dl class="pa-facts">
+    <div><dt>Current plan</dt><dd>@(m.CurrentPlanName ?? "No plan (free)")</dd></div>
+    <div><dt>Plan valid until</dt><dd>@(m.HasPaid ? (m.PlanExpiresUtc is null ? "No end date" : D(m.PlanExpiresUtc)) : "-")</dd></div>
+    <div><dt>Total paid</dt><dd>@AdminPaymentsController.Money(m.TotalPaid)</dd></div>
+    <div><dt>Payments</dt><dd>@m.PaymentCount</dd></div>
+    <div><dt>Last payment</dt><dd>@D(m.LastPaidUtc)</dd></div>
+    <div><dt>Account</dt><dd>@(m.IsActive ? "Active" : "Disabled") · Member #@m.UserId</dd></div>
+</dl>
+<h3 class="pa-pop-sub">Payment history</h3>
+@if (Model.Payments.Count == 0)
+{
+    <p class="pa-none">No payments recorded for this member.</p>
+}
+else
+{
+    <div class="pa-table-wrap">
+        <table class="pa-table pa-table-small">
+            <thead><tr><th>#</th><th>Paid on</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th><th>Valid until</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Payments)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        <td>@D(r.PaidUtc ?? r.CreatedUtc)</td>
+                        <td>@(r.PlanName ?? r.PlanCode ?? r.Description ?? "-")</td>
+                        <td class="pa-amt">@AdminPaymentsController.Money(r.Amount)</td>
+                        <td>@iTutor.Web.Models.PaymentLabels.Method(r.Method)</td>
+                        <td><span class="pa-status is-@r.Status">@iTutor.Web.Models.PaymentLabels.Status(r.Status)</span></td>
+                        <td>@(r.Reference ?? "-")</td>
+                        <td>@(r.PlanStartsUtc is null ? "-" : r.PlanExpiresUtc is null ? "No end date" : D(r.PlanExpiresUtc))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<div class="pa-pop-actions">
+    <a class="pa-btn pa-btn-ghost" href="@Url.Action("Report", "AdminPayments", new { format = "csv", scope = "member", user = m.UserId })">Download report (Excel)</a>
+    <a class="pa-btn pa-btn-ghost" target="_blank" rel="noopener" href="@Url.Action("Report", "AdminPayments", new { format = "print", scope = "member", user = m.UserId })">Printable report</a>
+    <button type="button" class="pa-btn pa-btn-primary" data-record-for="@m.Email">Record payment</button>
+</div>

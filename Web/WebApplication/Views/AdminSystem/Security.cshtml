@@ -1,0 +1,67 @@
+@model iTutor.Web.Controllers.SecurityViewModel
+@{
+    ViewData["Title"] = "Security";
+    Layout = "_AdminLayout";
+    (string Title, string Text, string Icon) hero = ("Security", "How the admin portal is protected, and the latest admin sign-ins since the site last started.", @"<path d=""M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z""/><path d=""m9 12 2 2 4-4""/>");
+    var india = TimeSpan.FromHours(5.5);
+}
+@section Styles { <link rel="stylesheet" href="/css/neetbee-admin-system.css?v=1"> }
+
+<div class="sy-page">
+    <partial name="~/Views/AdminSystem/_Hero.cshtml" model="hero" />
+
+    <div class="sy-grid">
+        <section class="sy-card sy-tile @(Model.RequireEmailCode ? "is-ok" : "is-fail")">
+            <h2>Admin email code</h2>
+            @if (Model.RequireEmailCode)
+            {
+                <p><b>Required</b> for every admin portal sign-in.</p>
+                <p class="sy-muted">The main admin's code goes to @Model.MainAdminEmail. Other admin users get it at the address on Staff Users.</p>
+            }
+            else
+            {
+                <p><b>OFF.</b> Admins sign in with a password only.</p>
+                <p class="sy-warn">Remove <code>Admin__RequireEmailCode</code> from Web.config as soon as email works (check it on System Health).</p>
+            }
+        </section>
+        <section class="sy-card sy-tile @(Model.AllowedIpRanges.Count > 0 ? "is-ok" : "is-info")">
+            <h2>Admin IP restriction</h2>
+            @if (Model.AllowedIpRanges.Count > 0)
+            {
+                <p>Only these addresses can open the admin portal:</p>
+                <ul class="sy-tags">@foreach (var r in Model.AllowedIpRanges) { <li>@r</li> }</ul>
+            }
+            else
+            {
+                <p><b>Not restricted.</b> The admin portal opens from any address (still needs the password and email code).</p>
+                <p class="sy-muted">To restrict it, add your office address to <code>AdminAccess__AllowedIpRanges__0</code> in Web.config.</p>
+            }
+            <p class="sy-muted">Your address now: <code>@(Model.YourIp ?? "unknown")</code></p>
+        </section>
+    </div>
+
+    <section class="sy-card">
+        <h2>Recent admin sign-ins</h2>
+        <p class="sy-muted">Successful and failed attempts since the site last started (up to @iTutor.Web.Services.AdminSignInLog.Capacity, newest first). Every attempt is also in the log files.</p>
+        <div class="sy-table-wrap">
+            <table class="sy-table">
+                <thead><tr><th>Time (India)</th><th>User</th><th>Address</th><th>What happened</th></tr></thead>
+                <tbody>
+                    @if (Model.Attempts.Count == 0)
+                    {
+                        <tr><td colspan="4" class="sy-none">No admin sign-ins since the site started.</td></tr>
+                    }
+                    @foreach (var a in Model.Attempts)
+                    {
+                        <tr>
+                            <td class="sy-nowrap">@a.Timestamp.ToOffset(india).ToString("dd MMM HH:mm:ss")</td>
+                            <td><b>@a.UserName</b></td>
+                            <td><code>@(a.IpAddress ?? "-")</code></td>
+                            <td><span class="sy-pill is-@a.Kind">@(a.Kind == "ok" ? "Signed in" : a.Kind == "fail" ? "Refused" : "Step")</span> @a.Outcome</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

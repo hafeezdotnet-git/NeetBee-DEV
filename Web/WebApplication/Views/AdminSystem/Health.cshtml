@@ -1,0 +1,59 @@
+@model iTutor.Web.Controllers.SystemHealthViewModel
+@{
+    ViewData["Title"] = "System Health";
+    Layout = "_AdminLayout";
+    (string Title, string Text, string Icon) hero = ("System Health", "Live checks of the database, email, sign-in and server settings. Checked " + Model.CheckedAt.ToOffset(TimeSpan.FromHours(5.5)).ToString("dd MMM yyyy, HH:mm:ss") + " (India time).", @"<path d=""M3 12h4l3-8 4 16 3-8h4""/>");
+    var fails = Model.Checks.Count(c => c.Status == "fail");
+    var warns = Model.Checks.Count(c => c.Status == "warn");
+}
+@section Styles { <link rel="stylesheet" href="/css/neetbee-admin-system.css?v=1"> }
+
+<div class="sy-page">
+    <partial name="~/Views/AdminSystem/_Hero.cshtml" model="hero" />
+
+    <div class="sy-summary @(fails > 0 ? "is-fail" : warns > 0 ? "is-warn" : "is-ok")">
+        @if (fails > 0) { <b>@fails @(fails == 1 ? "problem needs" : "problems need") fixing.</b> }
+        else if (warns > 0) { <b>Working, with @warns @(warns == 1 ? "thing" : "things") to check.</b> }
+        else { <b>Everything checked is working.</b> }
+        <a class="sy-btn sy-btn-ghost" asp-action="Health">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"/><path d="M19.1 15a8 8 0 0 1-13.2 2L4 12"/></svg>
+            Check again
+        </a>
+    </div>
+
+    @foreach (var group in Model.Checks.GroupBy(c => c.Group))
+    {
+        <section class="sy-card">
+            <h2>@group.Key</h2>
+            <ul class="sy-checks">
+                @foreach (var c in group)
+                {
+                    <li class="sy-check is-@c.Status">
+                        <span class="sy-dot" aria-label="@c.Status"></span>
+                        <span class="sy-name">@c.Name</span>
+                        <span class="sy-value">@c.Value
+                            @if (c.Help is not null) { <small>@c.Help</small> }
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="sy-card" id="test-email">
+        <h2>Send test email</h2>
+        <p class="sy-muted">Sends a short message through the same mail settings the site uses for sign-in codes and welcome emails. If it fails, the mail server's answer is shown here.</p>
+        @if (Model.TestEmailResult is not null)
+        {
+            <div class="sy-alert @(Model.TestEmailOk == true ? "is-ok" : "is-error")" role="status">@Model.TestEmailResult</div>
+        }
+        <form method="post" asp-action="TestEmail" class="sy-inline">
+            @Html.AntiForgeryToken()
+            <input type="email" name="to" value="@Model.TestEmailTo" placeholder="name@example.com" required maxlength="254" aria-label="Send the test email to">
+            <button type="submit" class="sy-btn sy-btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                Send test email
+            </button>
+        </form>
+    </section>
+</div>

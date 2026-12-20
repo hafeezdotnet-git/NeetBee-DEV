@@ -9,6 +9,9 @@ public sealed record SidebarGroup(string? Heading, IReadOnlyList<SidebarLink> It
 /// <summary>Link id -> plan codes that show it (dbo.SidebarLinkPlans). Available is false before script 046 has run.</summary>
 public sealed record PlanLinkMatrix(bool Available, Dictionary<string, List<string>> Plans);
 
+/// <summary>One plan column on Admin > Plan Links: its code ("free" for no paid plan) and name.</summary>
+public sealed record PlanColumn(string Code, string Label);
+
 /// <summary>Editable text of the Welcome page for members without a paid plan (dbo.WelcomePage).</summary>
 public sealed record WelcomePageText(string Heading, string Message, string ButtonText);
 

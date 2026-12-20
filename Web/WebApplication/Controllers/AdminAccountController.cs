@@ -61,6 +61,7 @@ public sealed class AdminAccountController(
         if (!captchaOk.Ok)
         {
             logger.LogWarning("Admin sign-in blocked by the security check: {Error}", captchaOk.Error);
+            AdminSignInLog.Fail(HttpContext, model.UserName, "Security check failed");
             ModelState.AddModelError(string.Empty, captchaOk.Error ?? "The security check is incorrect or expired. Please try again.");
             await RefreshCaptchaAsync(model, ct);
             model.Password = "";
@@ -126,16 +127,28 @@ public sealed class AdminAccountController(
             }
 
             logger.LogWarning("Admin sign-in failed for {UserName}", typedName);
+            AdminSignInLog.Fail(HttpContext, typedName, "Wrong user name or password");
             ModelState.AddModelError(string.Empty, "Incorrect admin user name or password.");
             await RefreshCaptchaAsync(model, ct);
             model.Password = "";
             return View(LoginView, model);
         }
 
+        // Emergency switch (Admin:RequireEmailCode=false): password and security check only, while email is broken.
+        if (!admin.RequireEmailCode)
+        {
+            logger.LogWarning("Admin {UserName} signed in WITHOUT the emailed code, because Admin:RequireEmailCode is false. " +
+                "Turn it back on in Web.config once email works.", typedName);
+            await SignInAdminAsync(claims);
+            AdminSignInLog.Ok(HttpContext, typedName, "Signed in WITHOUT the email code (emergency switch is on)");
+            return RedirectToAction("Dashboard", "Admin");
+        }
+
         // Password and security check passed. The session starts only after the code emailed to the account is entered.
         if (string.IsNullOrWhiteSpace(codeEmail) || !codeEmail.Contains('@'))
         {
             logger.LogWarning("Admin sign-in stopped for {UserName}: no email address for the sign-in code", typedName);
+            AdminSignInLog.Fail(HttpContext, typedName, "No email address for the sign-in code");
             ModelState.AddModelError(string.Empty, "No email address is set for this account, so the sign-in code cannot be sent. Please contact the main admin.");
             await RefreshCaptchaAsync(model, ct);
             model.Password = "";
@@ -147,6 +160,7 @@ public sealed class AdminAccountController(
             claims.Select(c => new AdminPendingClaim(c.Type, c.Value)).ToList(), ct);
         if (pendingId is null)
         {
+            AdminSignInLog.Fail(HttpContext, typedName, "Password accepted, but the sign-in code could not be emailed");
             ModelState.AddModelError(string.Empty, sendError ?? "The sign-in code could not be emailed. Please try again.");
             await RefreshCaptchaAsync(model, ct);
             model.Password = "";
@@ -164,6 +178,7 @@ public sealed class AdminAccountController(
         });
 
         logger.LogInformation("Admin password accepted for {UserName}; waiting for the emailed code", typedName);
+        AdminSignInLog.Info(HttpContext, typedName, "Password accepted, sign-in code emailed");
         return RedirectToAction(nameof(VerifyCode));
     }
 
@@ -208,27 +223,25 @@ public sealed class AdminAccountController(
         {
             case AdminOtpCheck.Ok:
                 Response.Cookies.Delete(OtpCookie, new CookieOptions { Path = "/Admin" });
-                var identity = new ClaimsIdentity(claims!.Select(c => new Claim(c.Type, c.Value)), AdminController.Scheme);
-                await HttpContext.SignInAsync(AdminController.Scheme, new ClaimsPrincipal(identity), new AuthenticationProperties
-                {
-                    IsPersistent = false,
-                    ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8),
-                    AllowRefresh = false
-                });
+                await SignInAdminAsync(claims!.Select(c => new Claim(c.Type, c.Value)));
                 logger.LogInformation("Admin signed in with emailed code: {UserName}", userName);
+                AdminSignInLog.Ok(HttpContext, userName, "Signed in with the email code");
                 return RedirectToAction("Dashboard", "Admin");
 
             case AdminOtpCheck.Wrong:
                 logger.LogWarning("Wrong admin sign-in code for {UserName}, {TriesLeft} tries left", userName, triesLeft);
+                AdminSignInLog.Fail(HttpContext, userName, $"Wrong email code ({triesLeft} tries left)");
                 ModelState.AddModelError(string.Empty, $"That code is not correct. {triesLeft} {(triesLeft == 1 ? "try" : "tries")} left.");
                 break;
 
             case AdminOtpCheck.Expired:
+                AdminSignInLog.Fail(HttpContext, userName, "Email code expired");
                 ModelState.AddModelError(string.Empty, "That code has expired. Press \"Send a new code\" to get another one.");
                 break;
 
             case AdminOtpCheck.Locked:
                 logger.LogWarning("Admin sign-in for {UserName} stopped after too many wrong codes", userName);
+                AdminSignInLog.Fail(HttpContext, userName, "Stopped after too many wrong email codes");
                 return BackToLogin("Too many wrong codes. Please sign in again.");
 
             default:
@@ -254,6 +267,17 @@ public sealed class AdminAccountController(
         return RedirectToAction(nameof(VerifyCode));
     }
 
+    /// <summary>Starts the admin session (8 hours, ends when the browser closes).</summary>
+    private Task SignInAdminAsync(IEnumerable<Claim> claims) =>
+        HttpContext.SignInAsync(AdminController.Scheme,
+            new ClaimsPrincipal(new ClaimsIdentity(claims, AdminController.Scheme)),
+            new AuthenticationProperties
+            {
+                IsPersistent = false,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8),
+                AllowRefresh = false
+            });
+
     private RedirectToActionResult BackToLogin(string message)
     {
         otp.Remove(Request.Cookies[OtpCookie]);
@@ -267,6 +291,7 @@ public sealed class AdminAccountController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
+        AdminSignInLog.Info(HttpContext, User.Identity?.Name, "Signed out");
         await HttpContext.SignOutAsync(AdminController.Scheme);
         logger.LogInformation("Admin signed out");
         return RedirectToAction(nameof(Login));

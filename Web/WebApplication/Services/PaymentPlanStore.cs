@@ -10,9 +10,15 @@ public sealed class PaymentPlanStore(IConfiguration configuration, iTutor.Common
     private string ConnectionString => configuration.GetConnectionString("NeetBee")
         ?? throw new InvalidOperationException("ConnectionStrings:NeetBee is not configured.");
 
-    private const string SelectColumns = """
-        SELECT PlanKey, Name, Subtitle, HeaderText, OldPriceRupees, PriceRupees, IsFeatured, Features, UpgradeToKey, SortOrder
-        FROM dbo.PaymentPlans
+    // IsActive comes from Database\050_payment_plans_active.sql. Until that script has run, every plan reads as active.
+    private const string SelectSql = """
+        IF COL_LENGTH('dbo.PaymentPlans', 'IsActive') IS NULL
+            SELECT PlanKey, Name, Subtitle, HeaderText, OldPriceRupees, PriceRupees, IsFeatured, Features, UpgradeToKey, SortOrder,
+                   CAST(1 AS bit) AS IsActive
+            FROM dbo.PaymentPlans ORDER BY SortOrder, PlanKey;
+        ELSE
+            EXEC (N'SELECT PlanKey, Name, Subtitle, HeaderText, OldPriceRupees, PriceRupees, IsFeatured, Features, UpgradeToKey, SortOrder, IsActive
+                    FROM dbo.PaymentPlans ORDER BY SortOrder, PlanKey;');
         """;
 
     /// <summary>Every plan in display order (cached; cleared whenever a plan is saved).</summary>
@@ -24,10 +30,32 @@ public sealed class PaymentPlanStore(IConfiguration configuration, iTutor.Common
         var rows = new List<PaymentPlanRow>();
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(ct);
-        await using var command = new SqlCommand(SelectColumns + " ORDER BY SortOrder, PlanKey;", connection);
+        await using var command = new SqlCommand(SelectSql, connection);
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct)) rows.Add(Read(reader));
         return rows;
+    }
+
+    /// <summary>Only the plans members can see and buy (switched on in Admin > Payment Plans).</summary>
+    public async Task<IReadOnlyList<PaymentPlanRow>> ListActiveAsync(CancellationToken ct) =>
+        (await ListAsync(ct)).Where(p => p.IsActive).ToList();
+
+    /// <summary>Switches a plan on or off. Needs Database\050_payment_plans_active.sql.</summary>
+    public async Task<bool> SetActiveAsync(string key, bool active, string actor, CancellationToken ct)
+    {
+        const string sql = """
+            UPDATE dbo.PaymentPlans SET IsActive = @Active, ModifiedBy = @Actor, ModifiedUtc = SYSUTCDATETIME()
+            WHERE PlanKey = @Key;
+            """;
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add(new SqlParameter("@Key", SqlDbType.NVarChar, 20) { Value = key });
+        command.Parameters.Add(new SqlParameter("@Active", SqlDbType.Bit) { Value = active });
+        command.Parameters.Add(new SqlParameter("@Actor", SqlDbType.NVarChar, 100) { Value = actor });
+        var changed = await command.ExecuteNonQueryAsync(ct);
+        await cache.RemoveAsync(WebCacheKeys.PaymentPlans, ct);
+        return changed > 0;
     }
 
     /// <summary>One plan by key, or null when it does not exist (from the cached list).</summary>
@@ -77,6 +105,74 @@ public sealed class PaymentPlanStore(IConfiguration configuration, iTutor.Common
         return changed > 0;
     }
 
+    /// <summary>Adds a plan. Throws SqlException 2627 when the plan code is already used.</summary>
+    public async Task AddAsync(
+        string key, string name, string subtitle, string headerText, int oldPrice, int price,
+        IReadOnlyList<string> features, int sortOrder, string actor, CancellationToken ct)
+    {
+        const string sql = """
+            INSERT INTO dbo.PaymentPlans (PlanKey, Name, Subtitle, HeaderText, OldPriceRupees, PriceRupees, IsFeatured, Features, UpgradeToKey, SortOrder, ModifiedBy, ModifiedUtc)
+            VALUES (@Key, @Name, @Subtitle, @Header, @OldPrice, @Price, 0, @Features, NULL, @Sort, @Actor, SYSUTCDATETIME());
+            """;
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add(new SqlParameter("@Key", SqlDbType.NVarChar, 20) { Value = key });
+        command.Parameters.Add(new SqlParameter("@Name", SqlDbType.NVarChar, 40) { Value = name });
+        command.Parameters.Add(new SqlParameter("@Subtitle", SqlDbType.NVarChar, 120) { Value = subtitle });
+        command.Parameters.Add(new SqlParameter("@Header", SqlDbType.NVarChar, 120) { Value = headerText });
+        command.Parameters.Add(new SqlParameter("@OldPrice", SqlDbType.Int) { Value = oldPrice });
+        command.Parameters.Add(new SqlParameter("@Price", SqlDbType.Int) { Value = price });
+        command.Parameters.Add(new SqlParameter("@Features", SqlDbType.NVarChar, -1) { Value = string.Join('\n', features) });
+        command.Parameters.Add(new SqlParameter("@Sort", SqlDbType.Int) { Value = sortOrder });
+        command.Parameters.Add(new SqlParameter("@Actor", SqlDbType.NVarChar, 100) { Value = actor });
+        await command.ExecuteNonQueryAsync(ct);
+        await cache.RemoveAsync(WebCacheKeys.PaymentPlans, ct);
+    }
+
+    /// <summary>How many members have this plan now (not expired). Zero when dbo.UserPlans does not exist.</summary>
+    public async Task<int> ActiveMemberCountAsync(string key, CancellationToken ct)
+    {
+        const string sql = """
+            IF OBJECT_ID('dbo.UserPlans', 'U') IS NULL SELECT 0;
+            ELSE SELECT COUNT(DISTINCT UserId) FROM dbo.UserPlans
+                 WHERE PlanCode = @Key AND (ExpiresAt IS NULL OR ExpiresAt > SYSUTCDATETIME());
+            """;
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add(new SqlParameter("@Key", SqlDbType.NVarChar, 20) { Value = key });
+        return Convert.ToInt32(await command.ExecuteScalarAsync(ct) ?? 0);
+    }
+
+    /// <summary>
+    /// Removes a plan, its menu links (dbo.SidebarLinkPlans) and any "upgrade to" pointing at it.
+    /// The caller checks first that no member still has the plan.
+    /// </summary>
+    public async Task<bool> DeleteAsync(string key, CancellationToken ct)
+    {
+        const string sql = """
+            IF OBJECT_ID('dbo.SidebarLinkPlans', 'U') IS NOT NULL
+                DELETE FROM dbo.SidebarLinkPlans WHERE PlanCode = @Key;
+            UPDATE dbo.PaymentPlans SET UpgradeToKey = NULL WHERE UpgradeToKey = @Key;
+            DELETE FROM dbo.PaymentPlans WHERE PlanKey = @Key;
+            SELECT @@ROWCOUNT;
+            """;
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(ct);
+        int removed;
+        await using (var command = new SqlCommand(sql, connection, transaction))
+        {
+            command.Parameters.Add(new SqlParameter("@Key", SqlDbType.NVarChar, 20) { Value = key });
+            removed = Convert.ToInt32(await command.ExecuteScalarAsync(ct) ?? 0);
+        }
+        await transaction.CommitAsync(ct);
+        await cache.RemoveAsync(WebCacheKeys.PaymentPlans, ct);
+        await cache.RemoveAsync(WebCacheKeys.PlanLinks, ct);
+        return removed > 0;
+    }
+
     private static PaymentPlanRow Read(SqlDataReader reader)
     {
         var features = reader.GetString(7)
@@ -91,6 +187,7 @@ public sealed class PaymentPlanStore(IConfiguration configuration, iTutor.Common
             reader.GetBoolean(6),
             features,
             reader.IsDBNull(8) ? null : reader.GetString(8),
-            reader.GetInt32(9));
+            reader.GetInt32(9),
+            reader.GetBoolean(10));
     }
 }

@@ -19,14 +19,18 @@ public sealed class AdminErrorLogController(ILogger<AdminErrorLogController> log
         ViewData["Title"] = "Error Log";
         ViewData["Active"] = "error-log";
 
+        // "Error" = errors only, "Warning" = warnings only, anything else = both.
+        var filter = string.Equals(level, "Error", StringComparison.OrdinalIgnoreCase) ? "Error"
+            : string.Equals(level, "Warning", StringComparison.OrdinalIgnoreCase) ? "Warning"
+            : "All";
         var entries = RecentLogSink.Instance.Snapshot();
-        if (string.Equals(level, "Error", StringComparison.OrdinalIgnoreCase))
-            entries = entries.Where(e => e.Level is "Error" or "Fatal").ToList();
+        if (filter == "Error") entries = entries.Where(e => e.Level is "Error" or "Fatal").ToList();
+        else if (filter == "Warning") entries = entries.Where(e => e.Level == "Warning").ToList();
 
         return View("~/Views/AdminErrorLog/Index.cshtml", new AdminErrorLogViewModel
         {
             Entries = entries,
-            OnlyErrors = string.Equals(level, "Error", StringComparison.OrdinalIgnoreCase),
+            Filter = filter,
             LogDirectory = LoggingSetup.ActiveLogDirectory,
             SkippedDirectories = LoggingSetup.SkippedDirectories,
             Files = LoggingSetup.AllLogFiles()
@@ -56,7 +60,8 @@ public sealed class AdminErrorLogController(ILogger<AdminErrorLogController> log
 public sealed class AdminErrorLogViewModel
 {
     public IReadOnlyList<RecentLogEntry> Entries { get; init; } = [];
-    public bool OnlyErrors { get; init; }
+    /// <summary>"All", "Error" or "Warning".</summary>
+    public string Filter { get; init; } = "All";
     public string? LogDirectory { get; init; }
     public IReadOnlyList<string> SkippedDirectories { get; init; } = [];
     public IReadOnlyList<FileInfo> Files { get; init; } = [];

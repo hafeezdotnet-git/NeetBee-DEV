@@ -327,3 +327,8 @@
 
 /* Dashboard link: a little taller so it reads like the other links */
 .as-nav > .as-link:first-child { height: 38px; }
+
+/* Admin menu shows every section in full (System Maintenance, Reports, Account included): the sidebar grows
+   with its menu instead of being cut at the screen height with a hidden inner scroller. */
+.as-body > .as-side { position: relative; top: auto; height: auto; max-height: none; align-self: start; overflow: visible; }
+.as-body > .as-side .as-nav { flex: 0 0 auto; min-height: auto; max-height: none; overflow: visible; }

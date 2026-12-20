@@ -16,6 +16,12 @@ public sealed class AdminOptions
 
     /// <summary>Where the main admin's sign-in code (OTP) is emailed. Required: without it the main admin cannot sign in.</summary>
     public string? Email { get; set; }
+
+    /// <summary>
+    /// Emergency switch. True (the default): every admin sign-in needs the emailed code. Set Admin__RequireEmailCode=false
+    /// in Web.config only while email is broken, to get into the admin portal and fix it; then remove it again.
+    /// </summary>
+    public bool RequireEmailCode { get; set; } = true;
 }
 
 /// <summary>Second sign-in step: the 6-digit code emailed to the admin.</summary>
@@ -72,6 +78,9 @@ public sealed class AdminChangePasswordForm
 public sealed class AdminPlanLinksViewModel
 {
     public IReadOnlyList<SidebarLink> Links { get; set; } = [];
+
+    /// <summary>"No plan (free)" and every payment plan, in display order: one column each.</summary>
+    public IReadOnlyList<PlanColumn> Plans { get; set; } = [];
 
     /// <summary>Null before Database\046_sidebar_link_plans.sql has run (then every plan sees every link).</summary>
     public PlanLinkMatrix? Matrix { get; set; }

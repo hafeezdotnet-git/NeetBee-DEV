@@ -1,0 +1,93 @@
+@model PaymentReportViewModel
+@using iTutor.Web.Controllers
+@{
+    Layout = null;
+    var india = iTutor.Web.Services.PaymentAdminStore.India;
+    string D(DateTime? utc) => utc is { } d ? (d + india).ToString("dd MMM yyyy") : "-";
+    var paid = Model.Payments.Where(p => p.Status == "success").ToList();
+    var byPlan = paid.GroupBy(p => p.PlanName ?? p.PlanCode ?? "Other").Select(g => (Plan: g.Key, Count: g.Count(), Total: g.Sum(p => p.Amount))).OrderByDescending(g => g.Total).ToList();
+    var f = Model.Filter;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@Model.Title | NEET BEE</title>
+    <link rel="stylesheet" href="/css/neetbee-admin-payments.css?v=2">
+</head>
+<body class="pr-body">
+    <div class="pr-toolbar">
+        <button type="button" onclick="window.print()" class="pa-btn pa-btn-primary">Print / Save as PDF</button>
+        <a class="pa-btn pa-btn-ghost" href="@Url.Action("Report", "AdminPayments", new { format = "csv", scope = Model.Member is null ? "all" : "member", user = Model.Member?.UserId, From = f.From?.ToString("yyyy-MM-dd"), To = f.To?.ToString("yyyy-MM-dd"), Status = f.Status, Plan = f.Plan })">Download Excel (CSV)</a>
+    </div>
+    <main class="pr-page">
+        <header class="pr-head">
+            <img src="/img/neetbee-logo.png" alt="NEET BEE" width="150" height="77">
+            <div>
+                <h1>@Model.Title</h1>
+                <p>Period: @(f.From?.ToString("dd MMM yyyy") ?? "from the start") to @(f.To?.ToString("dd MMM yyyy") ?? "today")
+                    · Status: @(string.IsNullOrEmpty(f.Status) ? "all" : iTutor.Web.Models.PaymentLabels.Status(f.Status))
+                    @(string.IsNullOrEmpty(f.Plan) ? "" : " · Plan: " + f.Plan)</p>
+                <p>Generated @Model.GeneratedAt.ToString("dd MMM yyyy, hh:mm tt") (India time) by @Model.GeneratedBy</p>
+            </div>
+        </header>
+
+        @if (Model.Member is { } m)
+        {
+            <section class="pr-member">
+                <div><span>Member</span><b>@(m.FullName ?? m.UserName)</b></div>
+                <div><span>User name</span><b>@m.UserName (#@m.UserId)</b></div>
+                <div><span>Email</span><b>@m.Email</b></div>
+                <div><span>Mobile</span><b>@(m.Mobile ?? "-")</b></div>
+                <div><span>Paid?</span><b>@(m.HasPaid ? "Yes: " + m.CurrentPlanName + (m.PlanExpiresUtc is null ? "" : " until " + D(m.PlanExpiresUtc)) : "No current plan")</b></div>
+            </section>
+        }
+
+        <section class="pr-totals">
+            <div><span>Total paid</span><b>@AdminPaymentsController.Money(paid.Sum(p => p.Amount))</b></div>
+            <div><span>Paid payments</span><b>@paid.Count</b></div>
+            <div><span>Members who paid</span><b>@paid.Select(p => p.UserId).Distinct().Count()</b></div>
+            <div><span>Rows in report</span><b>@Model.Payments.Count</b></div>
+        </section>
+
+        @if (byPlan.Count > 1)
+        {
+            <table class="pr-table pr-small">
+                <thead><tr><th>Plan</th><th>Payments</th><th class="pa-amt">Total</th></tr></thead>
+                <tbody>@foreach (var g in byPlan) { <tr><td>@g.Plan</td><td>@g.Count</td><td class="pa-amt">@AdminPaymentsController.Money(g.Total)</td></tr> }</tbody>
+            </table>
+        }
+
+        <table class="pr-table">
+            <thead>
+                <tr><th>#</th><th>Paid on</th>@if (Model.Member is null) { <th>Member</th> }<th>Plan</th><th class="pa-amt">Amount</th><th>Method</th><th>Status</th><th>Reference</th><th>Valid until</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Payments.Count == 0)
+                {
+                    <tr><td colspan="9" class="pa-none">No payments in this period.</td></tr>
+                }
+                @foreach (var r in Model.Payments)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        <td>@D(r.PaidUtc ?? r.CreatedUtc)</td>
+                        @if (Model.Member is null) { <td>@(r.FullName ?? r.UserName)<small>@r.Email</small></td> }
+                        <td>@(r.PlanName ?? r.PlanCode ?? r.Description ?? "-")</td>
+                        <td class="pa-amt">@AdminPaymentsController.Money(r.Amount)</td>
+                        <td>@iTutor.Web.Models.PaymentLabels.Method(r.Method)</td>
+                        <td>@iTutor.Web.Models.PaymentLabels.Status(r.Status)</td>
+                        <td>@(r.Reference ?? "-")</td>
+                        <td>@(r.PlanStartsUtc is null ? "-" : r.PlanExpiresUtc is null ? "No end date" : D(r.PlanExpiresUtc))</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="@(Model.Member is null ? 4 : 3)">Total paid</td><td class="pa-amt">@AdminPaymentsController.Money(paid.Sum(p => p.Amount))</td><td colspan="4"></td></tr>
+            </tfoot>
+        </table>
+        <p class="pr-foot">NEET BEE · https://www.neetbee.com/ · Amounts in Indian Rupees</p>
+    </main>
+</body>
+</html>

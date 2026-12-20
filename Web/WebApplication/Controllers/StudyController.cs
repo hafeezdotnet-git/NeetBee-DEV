@@ -543,7 +543,7 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
         IReadOnlyList<PaymentPlanRow> plans;
         try
         {
-            plans = await paymentPlans.ListAsync(ct);
+            plans = await paymentPlans.ListActiveAsync(ct);
         }
         catch (SqlException ex)
         {
@@ -563,14 +563,18 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
     public async Task<IActionResult> Pricing(CancellationToken ct)
     {
         logger.LogInformation("GET Study/Pricing requested by {UserName}", User.Identity?.Name);
-        return View(await paymentPlans.ListAsync(ct));
+        return View(await paymentPlans.ListActiveAsync(ct));
     }
 
     public async Task<IActionResult> Checkout(string? plan, CancellationToken ct)
     {
         var key = (plan ?? "premium").ToLowerInvariant();
-        var row = await paymentPlans.GetAsync(key, ct) ?? await paymentPlans.GetAsync("premium", ct);
-        if (row is null) return NotFound();
+        // A plan switched off in Admin > Payment Plans cannot be bought: fall back to Premium, then to any active plan.
+        var active = await paymentPlans.ListActiveAsync(ct);
+        var row = active.FirstOrDefault(p => p.Key == key)
+                  ?? active.FirstOrDefault(p => p.Key == "premium")
+                  ?? active.FirstOrDefault();
+        if (row is null) return RedirectToAction(nameof(Pricing));
         logger.LogInformation("GET Study/Checkout ({Plan}) requested by {UserName}", row.Key, User.Identity?.Name);
         return View("Checkout", row);
     }
@@ -593,6 +597,11 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
             UserName = User.Identity?.Name ?? string.Empty,
             PlanCode = await userPlans.GetPlanCodeAsync(User, ct)
         };
+        if (model.PlanCode != "free")
+        {
+            try { model.PlanName = (await paymentPlans.GetAsync(model.PlanCode, ct))?.Name; }
+            catch (SqlException ex) { logger.LogWarning(ex, "Settings: plan name could not be read"); }
+        }
 
         var accessToken = await HttpContext.GetTokenAsync("access_token");
         if (string.IsNullOrEmpty(accessToken))

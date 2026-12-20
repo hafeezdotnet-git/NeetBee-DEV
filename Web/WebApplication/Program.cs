@@ -88,6 +88,8 @@ builder.Services.AddScoped<iTutor.Web.Services.EmailRecipientStore>();
 builder.Services.AddScoped<iTutor.Web.Services.SidebarLinkStore>();
 builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
 builder.Services.AddScoped<iTutor.Web.Services.PaymentPlanStore>();
+// Admin > Payments: payment list, member search, recording payments and reports.
+builder.Services.AddScoped<iTutor.Web.Services.PaymentAdminStore>();
 builder.Services.AddScoped<iTutor.Web.Services.ProviderSettingsStore>();
 builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
 // Performance Test / Mock Test history (Database\040_test_attempts.sql).
@@ -221,15 +223,18 @@ app.Use(async (context, next) =>
     }
 });
 
-// Maintenance mode: when App:SystemInMaintenance is "Y", every request (except the maintenance page itself,
-// its image and /health) is served the maintenance page with 503. Read per request, so editing
-// appsettings.json or the App__SystemInMaintenance app setting takes effect without a code change.
+// Maintenance mode: when it is switched on (Admin > System Maintenance > Maintenance Mode, or App:SystemInMaintenance
+// is "Y"), every request is served the maintenance page with 503, except the maintenance page itself, its image,
+// /health, and the admin portal with the files it needs, so admins can still sign in and switch it off.
+// Read per request, so a change takes effect at once.
+MaintenanceSwitch.Initialize(app.Environment.ContentRootPath, app.Logger);
+string[] maintenanceOpenPaths = ["/health", "/Admin", "/css", "/js", "/img", "/assets", "/Account/NewCaptcha"];
 app.Use(async (context, next) =>
 {
     if (MaintenanceController.IsEnabled(context.RequestServices.GetRequiredService<IConfiguration>()))
     {
         var path = context.Request.Path;
-        if (!path.StartsWithSegments("/health")
+        if (!maintenanceOpenPaths.Any(open => path.StartsWithSegments(open, StringComparison.OrdinalIgnoreCase))
             && !path.StartsWithSegments(MaintenanceController.PagePath)
             && !MaintenanceController.IsMaintenanceImage(path))
         {

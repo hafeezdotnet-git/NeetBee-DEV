@@ -17,7 +17,7 @@
 .pl-alert.is-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
 /* Plan cards */
-.pl-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px; }
+.pl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 0 0 20px; }
 .pl-stat { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border: 1px solid #ece8f8; border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(51, 36, 107, .07); }
 .pl-stat-icon { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: #eef2ff; color: #4f46e5; }
 .pl-stat-icon svg { width: 30px; height: 30px; }
@@ -120,7 +120,6 @@
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-@media (max-width: 1200px) { .pl-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
     .pl-stats { grid-template-columns: 1fr 1fr; }
     .pl-hero-deco { display: none; }

@@ -3,98 +3,187 @@
     ViewData["Title"] = "Error Log";
     Layout = "_AdminLayout";
     var india = TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
+    string Local(DateTime utc) => TimeZoneInfo.ConvertTime(new DateTimeOffset(utc, TimeSpan.Zero), india).ToString("dd MMM yyyy, HH:mm");
+    string Kb(long bytes) => (bytes / 1024.0).ToString("N1", System.Globalization.CultureInfo.InvariantCulture) + " KB";
+    string FilterClass(string f) => Model.Filter == f ? "el-tab is-on" : "el-tab";
+    string? RefreshLevel = Model.Filter == "All" ? null : Model.Filter;
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-admin-plans.css?v=2">
-    <link rel="stylesheet" href="/css/neetbee-admin-errorlog.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-admin-errorlog.css?v=2">
 }
 
-<div class="ap-page el-page">
-    <header class="ap-head">
-        <span class="ap-head-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+<div class="el-page">
+    <header class="el-hero">
+        <span class="el-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
         </span>
-        <div>
+        <div class="el-hero-text">
             <h1>Error Log</h1>
             <p>The latest warnings and errors since the site last started (up to @iTutor.Web.Logging.RecentLogSink.Capacity, newest first). Times are India time.</p>
         </div>
+        <svg class="el-hero-art" viewBox="0 0 220 110" aria-hidden="true">
+            <g fill="none" stroke="#9fb6ff" stroke-width="5" opacity=".45"><circle cx="40" cy="60" r="18"/><path d="M40 34v-8M40 94v-8M14 60H6M74 60h-8M22 42l-6-6M64 84l-6-6M22 78l-6 6M64 36l-6 6"/></g>
+            <rect x="62" y="8" width="128" height="84" rx="6" fill="#1d2b6b" stroke="#c7d2fe" stroke-width="3"/>
+            <rect x="70" y="16" width="112" height="68" rx="3" fill="#24357f"/>
+            <g stroke="#7ea7ff" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M78 26h22M78 34h34M78 42h18M78 50h28M78 58h20M78 66h30"/></g>
+            <path d="M48 92h160l-8 8H56z" fill="#c7d2fe"/>
+            <path d="M146 30 168 70h-44z" fill="#ef233c" stroke="#ffe4e6" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M146 44v12M146 62v1" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        </svg>
     </header>
 
-    <section class="el-card el-file">
-        @if (Model.LogDirectory is not null)
-        {
-            <p><b>Log file folder:</b> <code>@Model.LogDirectory</code></p>
-            <p class="el-help"><code>errors-<i>date</i>.log</code> has only warnings and errors (kept 30 days);
-                <code>web-<i>date</i>.log</code> has everything (kept 14 days).</p>
-            @if (Model.Files.Count > 0)
+    <section class="el-card">
+        <div class="el-folder-head">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 19Z"/><path d="M3 19 5.6 11.4A2 2 0 0 1 7.5 10H21l-2.6 7.6a2 2 0 0 1-1.9 1.4Z"/></svg>
+                Log File Folder
+            </h2>
+            @if (Model.LogDirectory is not null)
             {
-                <table class="el-files">
-                    <thead><tr><th>File</th><th>Size</th><th>Last written (India time)</th><th></th></tr></thead>
-                    <tbody>
-                        @foreach (var f in Model.Files)
-                        {
-                            <tr class="@(f.Name.StartsWith("errors-", StringComparison.OrdinalIgnoreCase) ? "is-errors" : null)">
-                                <td>@f.Name</td>
-                                <td>@((f.Length / 1024.0).ToString("0.#")) KB</td>
-                                <td>@TimeZoneInfo.ConvertTime(new DateTimeOffset(f.LastWriteTimeUtc, TimeSpan.Zero), india).ToString("dd MMM yyyy HH:mm")</td>
-                                <td><a class="el-btn" asp-action="Download" asp-route-name="@f.Name">Download</a></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                <div class="el-path">
+                    <span id="el-path-text">@Model.LogDirectory</span>
+                    <button type="button" class="el-copy" id="el-copy" title="Copy the folder path" aria-label="Copy the folder path">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    </button>
+                </div>
             }
-            else
-            {
-                <p>No log file has been written yet.</p>
-            }
-        }
-        else
+            <span class="el-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+                <span><b>errors-<i>date</i>.log</b> stores warnings and errors (kept 30 days). <b>web-<i>date</i>.log</b> has everything (14 days).</span>
+            </span>
+        </div>
+
+        @if (Model.LogDirectory is null)
         {
             <p class="el-warn"><b>No log file is being written:</b> the hosting does not allow the site to write to any of the folders below.
                 Give the site's application pool write permission on the <code>logs</code> or <code>App_Data</code> folder, then restart the site.
                 Until then, this page is the only place errors are kept.</p>
         }
+
+        <div class="el-table-wrap">
+            <table class="el-table">
+                <thead>
+                    <tr><th class="el-num">#</th><th>File</th><th>Size</th><th>Last Written (India Time)</th><th class="el-act">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @if (Model.Files.Count == 0)
+                    {
+                        <tr><td colspan="5" class="el-none">No log file has been written yet.</td></tr>
+                    }
+                    @{ var n = 0; }
+                    @foreach (var f in Model.Files)
+                    {
+                        n++;
+                        <tr class="@(f.Name.StartsWith("errors-", StringComparison.OrdinalIgnoreCase) ? "is-errors" : null)">
+                            <td class="el-num">@n</td>
+                            <td><span class="el-file">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                                @f.Name</span></td>
+                            <td>@Kb(f.Length)</td>
+                            <td>@Local(f.LastWriteTimeUtc)</td>
+                            <td class="el-act">
+                                <a class="el-download" asp-action="Download" asp-route-name="@f.Name">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>
+                                    Download
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
         @if (Model.SkippedDirectories.Count > 0)
         {
-            <details>
+            <details class="el-skipped">
                 <summary>Folders that could not be written (@Model.SkippedDirectories.Count)</summary>
                 <ul>@foreach (var s in Model.SkippedDirectories) { <li><code>@s</code></li> }</ul>
             </details>
         }
     </section>
 
-    <div class="el-bar">
-        <a class="el-filter@(Model.OnlyErrors ? "" : " is-on")" asp-action="Index">Warnings and errors</a>
-        <a class="el-filter@(Model.OnlyErrors ? " is-on" : "")" asp-action="Index" asp-route-level="Error">Errors only</a>
-        <a class="el-filter" asp-action="Index" asp-route-level="@(Model.OnlyErrors ? "Error" : null)">Refresh</a>
-    </div>
+    <section class="el-card el-entries-card">
+        <div class="el-bar">
+            <a class="@FilterClass("All")" asp-action="Index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                Warnings and Errors
+            </a>
+            <a class="@FilterClass("Error")" asp-action="Index" asp-route-level="Error">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>
+                Errors Only
+            </a>
+            <a class="@FilterClass("Warning")" asp-action="Index" asp-route-level="Warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                Warnings Only
+            </a>
+            <a class="el-tab" asp-action="Index" asp-route-level="@RefreshLevel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"/><path d="M19.1 15a8 8 0 0 1-13.2 2L4 12"/></svg>
+                Refresh
+            </a>
+            <label class="el-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="el-search" placeholder="Search in logs..." aria-label="Search in logs" autocomplete="off">
+            </label>
+        </div>
 
-    @if (Model.Entries.Count == 0)
-    {
-        <section class="el-card"><p>Nothing logged since the site started.</p></section>
-    }
-    else
-    {
-        <section class="el-card el-list">
+        <div class="el-list" id="el-list">
+            @if (Model.Entries.Count == 0)
+            {
+                <p class="el-none">Nothing logged since the site started.</p>
+            }
             @foreach (var e in Model.Entries)
             {
-                <details class="el-entry el-@e.Level.ToLowerInvariant()">
+                var isError = e.Level is "Error" or "Fatal";
+                <details class="el-entry @(isError ? "is-error" : "is-warning")" data-search="@(e.Message + " " + e.Source + " " + e.Exception)">
                     <summary>
-                        <span class="el-level">@e.Level</span>
+                        <span class="el-level">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+                            @(isError ? "Error" : "Warning")
+                        </span>
                         <time>@TimeZoneInfo.ConvertTime(e.Timestamp, india).ToString("dd MMM HH:mm:ss")</time>
                         <span class="el-msg">@e.Message</span>
                     </summary>
-                    <dl>
-                        @if (e.Source is not null) { <dt>Source</dt><dd><code>@e.Source</code></dd> }
-                        @if (e.CorrelationId is not null) { <dt>Request id</dt><dd><code>@e.CorrelationId</code></dd> }
-                    </dl>
-                    @if (e.Exception is not null)
-                    {
-                        <pre>@e.Exception</pre>
-                    }
+                    <div class="el-detail">
+                        <dl>
+                            @if (e.Source is not null) { <dt>Source</dt><dd><code>@e.Source</code></dd> }
+                            @if (e.CorrelationId is not null) { <dt>Request id</dt><dd><code>@e.CorrelationId</code></dd> }
+                        </dl>
+                        @if (e.Exception is not null)
+                        {
+                            <pre>@e.Exception</pre>
+                        }
+                    </div>
                 </details>
             }
-        </section>
-    }
+            <p class="el-none" id="el-nomatch" hidden>No entry matches your search.</p>
+        </div>
+    </section>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var copy = document.getElementById("el-copy");
+            if (copy) copy.addEventListener("click", function () {
+                var text = document.getElementById("el-path-text").textContent.trim();
+                (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+                    copy.classList.add("is-done"); setTimeout(function () { copy.classList.remove("is-done"); }, 1500);
+                }, function () { window.prompt("Copy the folder path:", text); });
+            });
+
+            var search = document.getElementById("el-search");
+            var entries = document.querySelectorAll(".el-entry");
+            var none = document.getElementById("el-nomatch");
+            search.addEventListener("input", function () {
+                var q = search.value.trim().toLowerCase(), shown = 0;
+                entries.forEach(function (e) {
+                    var match = !q || (e.dataset.search || "").toLowerCase().indexOf(q) !== -1;
+                    e.hidden = !match;
+                    if (match) shown++;
+                });
+                none.hidden = shown > 0 || entries.length === 0;
+            });
+        })();
+    </script>
+}
