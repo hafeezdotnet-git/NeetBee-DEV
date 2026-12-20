@@ -25,7 +25,7 @@
     <div class="lk-card">
         <div class="lk-lock" aria-hidden="true">
             <span class="lk-page-icon nb-icon" style="--nb-icon:url('/assets/neetbee/@(Model.Link.Icon).svg')"></span>
-            <span class="lk-badge"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <span class="lk-badge"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
         </div>
         <p class="lk-kicker">Not included in your @(Model.IsFree ? "free access" : Model.CurrentPlanName + " plan")</p>
         <h1 id="lk-title">Unlock @Model.Link.Name</h1>
@@ -52,7 +52,7 @@
                             }
                             <strong>@Rs(plan.PriceRupees)</strong>
                         </span>
-                        <span class="lk-plan-btn">Get @plan.Name <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+                        <span class="lk-plan-btn">Get @plan.Name <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
                     </a>
                 }
             </div>

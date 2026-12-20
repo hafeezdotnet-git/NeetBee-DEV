@@ -1,0 +1,90 @@
+/* ============================================================================
+   NEET BEE - member area shell: professional dark navy sidebar (light and dark themes) and the NEW badge.
+   Loaded by Views/Shared/_DashboardLayout.cshtml after the theme stylesheets, so these rules win.
+   ========================================================================== */
+
+html body.neetbee-theme .nb-sidebar.nb-sidebar-navy {
+    background:
+        radial-gradient(circle at 0% 0%, rgba(34, 211, 238, 0.12), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.18), transparent 45%),
+        linear-gradient(180deg, #0b1f4d 0%, #0a1a40 60%, #081533 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    color: #dbe6ff;
+}
+
+html body.neetbee-theme .nb-sidebar-navy .nb-sidebar-head strong { color: #ffffff; }
+html body.neetbee-theme .nb-sidebar-navy .nb-sidebar-head .nb-icon-btn { color: #ffffff; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); }
+
+html body.neetbee-theme .nb-sidebar-navy .nb-nav-group {
+    color: #67e8f9;
+    opacity: 0.85;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a {
+    position: relative;
+    color: #c9d6f2;
+    border-radius: 12px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a .nb-icon { color: #5fd4f0; }
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a .nb-nav-desc { color: #8ea3c8; }
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
+
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a.active {
+    color: #ffffff;
+    background: linear-gradient(100deg, #06b6d4 0%, #3b82f6 50%, #7c3aed 100%);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+}
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a.active .nb-icon,
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a.active .nb-nav-desc { color: rgba(255, 255, 255, 0.92); }
+
+/* NEW badge (links whose CSS class includes nb-nav-new, e.g. Planner) */
+.nb-nav a .nb-nav-badge {
+    margin-left: auto;
+    align-self: center;
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    background: linear-gradient(100deg, #06b6d4, #7c3aed);
+    box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35);
+}
+html body.neetbee-theme .nb-sidebar-navy .nb-nav a.active .nb-nav-badge { background: #ffffff; color: #6d28d9; }
+
+/* Collapsed sidebar (sidebar-toggle.js): keep the badge from overflowing */
+body.nb-sidebar-collapsed .nb-nav-badge { display: none; }
+
+/* Scrollbar inside the navy sidebar */
+.nb-sidebar-navy { scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+.nb-sidebar-navy::-webkit-scrollbar { width: 8px; }
+.nb-sidebar-navy::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 8px; }
+
+/* Phone bottom bar: five shortcuts now that Planner is included */
+@media (max-width: 760px) {
+    /* Equal columns for however many links the member's plan shows (2 to 5). */
+    .nb-bottom-nav { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .nb-bottom-nav a { font-size: 11px; }
+}
+
+/* Plan badge in the header (next to the bell): the member's plan with a small crown. Links to My Plans. */
+.nb-plan-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    text-decoration: none; white-space: nowrap; color: #5b21b6; background: #f1ebff; border: 1px solid #d8ccfb; transition: filter .15s, transform .15s; }
+.nb-plan-chip:hover { filter: brightness(.97); transform: translateY(-1px); }
+.nb-plan-chip:focus-visible { outline: 3px solid rgba(124, 58, 237, .45); outline-offset: 2px; }
+.nb-plan-chip svg { width: 17px; height: 17px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.nb-plan-chip.is-premium { color: #fff; background: linear-gradient(90deg, #7c3aed, #a855f7); border-color: transparent; }
+.nb-plan-chip.is-premium svg { color: #fde047; }
+.nb-plan-chip.is-advance { color: #fff; background: linear-gradient(90deg, #15803d, #22c55e); border-color: transparent; }
+.nb-plan-chip.is-advance svg { color: #fde047; }
+.nb-plan-chip.is-starter { color: #075985; background: #e0f2fe; border-color: #bae6fd; }
+.nb-plan-chip.is-custom { color: #9a3412; background: #ffedd5; border-color: #fed7aa; }
+.nb-plan-chip.is-free { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+.nb-plan-chip.is-free svg { fill: none; stroke-width: 1.8; }
+@media (max-width: 420px) { .nb-plan-chip { padding: 0 9px; } .nb-plan-chip-text { max-width: 72px; overflow: hidden; text-overflow: ellipsis; } }

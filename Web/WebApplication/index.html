@@ -762,6 +762,7 @@ addEventListener('scroll',mark,{passive:true});mark();
 document.querySelectorAll('[data-course]').forEach(a=>a.addEventListener('click',()=>{document.querySelector(`#courseFilters [data-filter="${a.dataset.course}"]`)?.click();a.blur()}));
 })();
 </script>
+<script src="/js/native-speech.js?v=1"></script>
 <script>
 /* Voice Question & Answer: reads the sample questions (the same "bank" as MCQ Practice) with the device's own voice. */
 (()=>{
@@ -787,6 +788,14 @@ const all=['Biology','Chemistry','Physics'].flatMap(s=>bank[s].map(q=>({s,q:q[0]
 const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
 const say=t=>t.replace(/m\/s²/g,' metres per second squared').replace(/10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,n,d)=>'10 to the power '+(n?'minus ':'')+[...d].map(c=>sup.indexOf(c)).join('')).replace(/mc²/g,'m c squared').replace(/×/g,' times ').replace(/^([A-Z])=([a-zA-Z])([a-zA-Z])(.*)$/,'$1 equals $2 $3$4').replace(/^Na$/,'N a');
 let sub='',year='',i=0,state='idle',parts=[],at=0,run=0,kind='q',round=1,showAll=false,live=null,voices=[];
+/* Online voice: phones whose browser cannot read aloud (some Android and in-app browsers) get MP3 audio from
+   NEET BEE (POST /api/public/speak, Azure AI Speech). srv = {available, voices} once /status has answered. */
+const native=!!(synth&&window.SpeechSynthesisUtterance),au=new Audio(),clips=new Map();let srv=null,forceSrv=false,guard=0;
+au.preload='auto';
+const srvReady=fetch('/api/public/speak/status').then(r=>r.ok?r.json():null).then(j=>{srv=j&&j.available&&j.voices&&j.voices.length?j:null;load()}).catch(()=>{});
+const pick=()=>el('vqVoice').value||'';
+const online=()=>!!srv&&(forceSrv||!native||pick().startsWith('az:')||!voices.length);
+const srvVoice=()=>pick().startsWith('az:')?pick().slice(3):srv.voices[0].id;
 let mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 const list=()=>sub?all.filter(x=>x.s===sub):all,heard=()=>Math.min((mem.heard||{})[sub||'all']||0,list().length);
@@ -816,20 +825,39 @@ function build(){const c=list()[i],m=el('vqMode').value,ans=say(c.o[c.a]);
  const a='Answer. Option '+'ABCD'[c.a]+'. '+ans+'.';
  return m==='answer'?['Question '+(i+1)+'. '+a]:['Question '+(i+1)+'. '+say(c.q),...(m==='full'?c.o.map((o,k)=>'Option '+'ABCD'[k]+'. '+say(o)+'.'):[]),a]}
 /* Pause = cancel and remember the sentence; the browser's own pause() is unreliable on phones */
-function hush(){run++;live=null;if(synth)synth.cancel()}
+function hush(){run++;live=null;clearTimeout(guard);if(synth)synth.cancel();try{au.pause()}catch{}}
 function speak(){const me=++run;state='play';draw();
  if(at>=parts.length)return done();
+ if(online())return speakOnline(me);
  const u=live=new SpeechSynthesisUtterance(parts[at]),v=voices.find(x=>x.voiceURI===el('vqVoice').value);
- u.lang=v?v.lang:'en-IN';if(v)u.voice=v;u.rate=+el('vqRate').value;
+ u.lang=v?v.lang:'en-IN';try{if(v)u.voice=v}catch{};u.rate=+el('vqRate').value;
+ let started=false;u.onstart=()=>{started=true;clearTimeout(guard)};
  u.onend=()=>{if(me===run){at++;speak()}};
- u.onerror=e=>{if(me!==run)return;hush();state='idle';draw();msg('This device could not read the question aloud. Try another voice in Voice settings.')};
- synth.speak(u)}
+ /* The phone's voice failed: use the online voice instead (when the server has one). */
+ const fallback=()=>{if(me!==run)return;if(srv){forceSrv=true;msg('');hush();return speak()}hush();state='idle';draw();msg('This device could not read the question aloud. Try another voice in Voice settings.')};
+ u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;fallback()};
+ /* Some phones accept the request but never speak: if nothing starts within 4 seconds, switch. */
+ clearTimeout(guard);guard=setTimeout(()=>{if(!started&&me===run&&srv)fallback()},4000);
+ try{synth.speak(u)}catch{clearTimeout(guard);fallback()}}
+function clipFor(text){const voice=srvVoice(),rate=+el('vqRate').value,key=voice+'|'+rate+'|'+text;
+ if(!clips.has(key))clips.set(key,fetch('/api/public/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice,rate})})
+  .then(r=>{if(!r.ok){clips.delete(key);throw r.status}return r.blob()}).then(b=>URL.createObjectURL(b)));
+ return clips.get(key)}
+function speakOnline(me){const text=parts[at];
+ clipFor(text).then(url=>{if(me!==run)return;au.src=url;au.onended=()=>{if(me===run){at++;speak()}};
+   au.onerror=()=>{if(me!==run)return;hush();state='idle';draw();msg('The audio could not be played. Please check your internet connection and try again.')};
+   const p=au.play();if(p&&p.catch)p.catch(()=>{if(me!==run)return;hush();state='pause';draw();msg('Tap Play to start the audio.')});
+   if(at+1<parts.length)clipFor(parts[at+1]).catch(()=>{})})
+ .catch(code=>{if(me!==run)return;hush();state='idle';draw();
+   msg(code===429?'Too many requests just now. Please wait a few minutes and try again.':code===503?'Reading aloud is not available on this browser right now. Please try Chrome, Edge or Safari.':'The audio could not be loaded. Please check your internet connection and try again.')})}
 function done(){
  if(kind==='why'){kind='q';state='idle';at=0;return draw()}
  const k=sub||'all';mem.heard=mem.heard||{};if(i+1>(mem.heard[k]||0)){mem.heard[k]=i+1;keep()}
  if(round<+el('vqRepeat').value){round++;at=0;return speak()}
  round=1;if(i<list().length-1){i++;start()}else{state='idle';at=0;draw()}}
-function start(k='q'){if(!synth||!window.SpeechSynthesisUtterance){msg('Your browser does not support reading aloud. Please try Chrome, Edge or Safari.');return}
+function start(k='q'){if(!native&&!srv){msg('Loading the voice…');srvReady.then(()=>{if(srv)start(k);else msg('Your browser does not support reading aloud. Please try Chrome, Edge or Safari.')});return}
+ /* Unlock audio on phones while we are still inside the tap (Play), so the online voice may start later. */
+ if(srv&&online()){try{au.muted=true;const p=au.play();if(p&&p.catch)p.catch(()=>{});au.pause();au.muted=false}catch{}}
  msg('');hush();kind=k;at=0;parts=build();speak()}
 function stop(){hush();state='idle';kind='q';at=0;round=1;draw()}
 function go(n,play){stop();i=Math.max(0,Math.min(list().length-1,n));play?start():draw()}
@@ -848,13 +876,19 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 el('vqYear').insertAdjacentHTML('beforeend',years.map(y=>`<option value="${y}">NEET ${y}</option>`).join(''));
 el('vqYear').addEventListener('change',e=>{const y=e.target.value;el('vqYearNote').hidden=!y;el('vqYearNote').firstElementChild.textContent=`These sample questions are not sorted by year. For NEET ${y} questions, log in.`});
 /* voices: Indian English first */
-function load(){if(!synth)return;const s=el('vqVoice'),was=s.value||mem.voice;voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));const ind=v=>/en[-_]IN/i.test(v.lang);voices.sort((a,b)=>ind(b)-ind(a));
- s.innerHTML='';if(!voices.length)s.add(new Option('Default device voice',''));voices.forEach(v=>s.add(new Option((ind(v)?'Indian English – ':'')+v.name,v.voiceURI)));if(voices.some(v=>v.voiceURI===was))s.value=was;
- el('vqVoiceNote').textContent=voices.some(ind)?'Voices come from your phone or computer.':'No Indian English voice was found on this device, so its default English voice is used.'}
-load();if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',load);
+function load(){const s=el('vqVoice'),was=s.value||mem.voice;voices=native?synth.getVoices().filter(v=>/^en/i.test(v.lang)):[];const ind=v=>/en[-_]IN/i.test(v.lang);voices.sort((a,b)=>ind(b)-ind(a));
+ s.innerHTML='';
+ if(voices.length){const g=document.createElement('optgroup');g.label='Voices on this device';voices.forEach(v=>g.appendChild(new Option((ind(v)?'Indian English – ':'')+v.name,v.voiceURI)));s.appendChild(g)}
+ if(srv){const g=document.createElement('optgroup');g.label='NEET BEE online voices (work on every phone)';srv.voices.forEach(v=>g.appendChild(new Option(v.name+' – Indian English','az:'+v.id)));s.appendChild(g)}
+ if(!s.options.length)s.add(new Option(native?'Default device voice':'No voice available',''));
+ if([...s.options].some(o=>o.value===was))s.value=was;else if(!voices.length&&srv)s.value='az:'+srv.voices[0].id;
+ el('vqVoiceNote').textContent=online()?'Online voice: the audio comes from NEET BEE, so it works on every phone (needs internet).'
+  :voices.some(ind)?'Voices come from your phone or computer.'+(srv?' If you hear nothing, choose a NEET BEE online voice.':'')
+  :'No Indian English voice was found on this device, so its default English voice is used.'+(srv?' Or choose a NEET BEE online voice.':'')}
+load();if(native&&synth.addEventListener)synth.addEventListener('voiceschanged',load);
 if(mem.rate)el('vqRate').value=mem.rate;if(mem.mode)el('vqMode').value=mem.mode;
-panel.addEventListener('change',()=>{mem.voice=el('vqVoice').value;mem.rate=el('vqRate').value;mem.mode=el('vqMode').value;keep();if(state==='play'){hush();parts=build();at=Math.min(at,parts.length-1);speak()}else if(state==='pause'){parts=build();at=Math.min(at,parts.length-1)}});
-addEventListener('pagehide',()=>{if(synth)synth.cancel()});
+panel.addEventListener('change',()=>{forceSrv=false;load();mem.voice=el('vqVoice').value;mem.rate=el('vqRate').value;mem.mode=el('vqMode').value;keep();if(state==='play'){hush();parts=build();at=Math.min(at,parts.length-1);speak()}else if(state==='pause'){parts=build();at=Math.min(at,parts.length-1)}});
+addEventListener('pagehide',()=>{if(synth)synth.cancel();try{au.pause()}catch{}});
 draw();
 })();
 </script>

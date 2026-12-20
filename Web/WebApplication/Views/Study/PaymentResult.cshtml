@@ -35,15 +35,15 @@
         <div class="pr-icon" aria-hidden="true">
             @if (status == "success")
             {
-                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="m19 33 9 9 17-19"/></svg>
+                <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="m19 33 9 9 17-19"/></svg>
             }
             else if (status == "failed")
             {
-                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="M22 22l20 20M42 22 22 42"/></svg>
+                <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="M22 22l20 20M42 22 22 42"/></svg>
             }
             else
             {
-                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="M32 18v15l9 6"/></svg>
+                <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="M32 18v15l9 6"/></svg>
             }
         </div>
 
@@ -68,7 +68,7 @@
         @if (status == "failed" && !string.IsNullOrWhiteSpace(p.FailureReason))
         {
             <div class="pr-reason" role="alert">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v6M12 16.5v.01"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v6M12 16.5v.01"/></svg>
                 <span><b>Reason:</b> @p.FailureReason</span>
             </div>
         }
@@ -92,13 +92,13 @@
         <div class="pr-actions">
             @if (status == "success")
             {
-                <a class="pr-btn-solid" asp-controller="Dashboard" asp-action="Index">Start learning <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+                <a class="pr-btn-solid" asp-controller="Dashboard" asp-action="Index">Start learning <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
                 <a class="pr-btn-ghost" asp-controller="Study" asp-action="MyPlans">View My Plans</a>
                 <button type="button" class="pr-btn-ghost pr-print" onclick="window.print()">Print receipt</button>
             }
             else if (status == "failed")
             {
-                <a class="pr-btn-solid" asp-controller="Study" asp-action="Checkout" asp-route-plan="@planKey">Try again <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+                <a class="pr-btn-solid" asp-controller="Study" asp-action="Checkout" asp-route-plan="@planKey">Try again <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
                 <a class="pr-btn-ghost" asp-controller="Study" asp-action="Pricing">Choose another plan</a>
                 <a class="pr-btn-ghost" asp-controller="Study" asp-action="HelpSupport">Get help</a>
             }

@@ -14,14 +14,14 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-checkout.css?v=10">
+    <link rel="stylesheet" href="/css/neetbee-checkout-page.css?v=1">
     <link rel="stylesheet" href="/css/neetbee-admin-terms.css?v=1">
 }
 
 <div class="at-page">
     <header class="at-hero">
         <span class="at-hero-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h2"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h2"/></svg>
         </span>
         <div class="at-hero-text">
             <h1>Terms &amp; Conditions</h1>
@@ -63,7 +63,7 @@
                 <textarea name="text" id="at-text" rows="12" required spellcheck="true" data-current="@currentText">@editorText</textarea>
             </label>
             <p class="at-tip">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
                 <span>To add a link, write <code>[refund policy](/Study/HelpSupport)</code> or <code>[text](https://...)</code>.
                     Up to @TermsText.MaxTerms terms, @TermsText.MaxTermLength characters each.</span>
             </p>
@@ -73,11 +73,11 @@
             </label>
             <div class="at-actions">
                 <span class="at-dirty" id="at-dirty" hidden>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/></svg>Unsaved changes
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/></svg>Unsaved changes
                 </span>
                 <button type="button" class="at-btn-ghost" id="at-reset">Undo changes</button>
                 <button type="submit" class="at-btn-solid" disabled="@(!Model.TableReady)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
                     Save as new version
                 </button>
             </div>
@@ -92,7 +92,7 @@
             <div class="co-page at-co">
                 <div class="co-card">
                     <h2>
-                        <span class="co-h-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h2"/></svg></span>
+                        <span class="co-h-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h2"/></svg></span>
                         Terms and Conditions
                     </h2>
                     <div class="co-terms at-co-terms" tabindex="0">
@@ -105,7 +105,7 @@
                     </div>
                     <label class="co-accept">
                         <input type="checkbox">
-                        <span class="co-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                        <span class="co-box" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
                         <span>I have read and accept the Terms and Conditions.</span>
                     </label>
                     <p class="co-terms-ver" id="at-preview-ver">Version @(Model.Current.Version > 0 ? Model.Current.Version : 1) · updated @(Model.Current.Version > 0 ? TimeZoneInfo.ConvertTimeFromUtc(Model.Current.CreatedUtc, india).ToString("dd MMM yyyy") : "-")</p>
@@ -147,7 +147,7 @@
                                     @if (h.Added.Count == 0 && h.Removed.Count == 0) { <span class="at-chip">Order only</span> }
                                     <span class="at-chip is-n">@v.Terms.Count terms</span>
                                 </span>
-                                <svg class="at-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                <svg width="24" height="24" class="at-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </summary>
                             <div class="at-vbody">
                                 @if (h.Added.Count > 0 || h.Removed.Count > 0)

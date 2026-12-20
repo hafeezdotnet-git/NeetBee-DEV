@@ -1,0 +1,62 @@
+/* Public header (sign-in, register and other public pages): all ten menu links with their icons, like the home page,
+   and on the right only the app QR, install, light/dark, Login and Sign Up.
+   - 1800px and wider: one row (logo, links, buttons).
+   - 1001px to 1799px: two rows, so every link still shows at 100% zoom: logo and buttons on top, links centred below.
+   - 1000px and narrower: the menu button opens the links (each with its icon).
+   The doubled class / id selectors and !important beat the page-specific header rules in app.css. */
+.pn-header.pn-header.pn-header.topbar { gap: clamp(10px, 1vw, 20px) !important; padding-inline: clamp(12px, 1.6vw, 36px) !important; }
+.pn-header .brand-logo { width: auto !important; height: clamp(54px, 4.3vw, 80px) !important; max-width: none; object-fit: contain; }
+#site-nav.nav { gap: clamp(12px, .9vw, 20px); min-width: 0; margin-left: auto; }
+#site-nav > a.pn-link { display: flex; align-items: center; gap: 7px; height: 100%; font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+#site-nav > a.pn-link.nav-extra { display: flex; }
+#site-nav > a.pn-link .pn-i { width: 19px; height: 19px; flex: none; display: block; color: #fff; transition: color .15s, transform .15s; }
+#site-nav > a.pn-link:hover .pn-i, #site-nav > a.pn-link:focus-visible .pn-i { color: #12e1f3; transform: translateY(-1px); }
+#site-nav > a.pn-link:focus-visible { outline: 2px solid #12e1f3; outline-offset: 4px; border-radius: 4px; }
+
+/* Right side */
+.pn-header .tools { flex: none; gap: 10px; }
+.pn-header .tools > .app-qr-menu-wrap > .app-qr-trigger,
+.pn-header .tools > .install-app-button,
+.pn-header .tools > .theme-toggle { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0;
+    border: 1px solid #8398bb; border-radius: 50%; background: #14294f; color: #fff; cursor: pointer; transition: transform .18s, border-color .18s; }
+.pn-header .tools > .install-app-button[hidden] { display: none; }
+.pn-header .tools > .app-qr-menu-wrap > .app-qr-trigger:hover, .pn-header .tools > .install-app-button:hover,
+.pn-header .tools > .theme-toggle:hover { transform: scale(1.06); border-color: #d4e5ff; }
+.pn-header .tools > .app-qr-menu-wrap > .app-qr-trigger svg, .pn-header .tools > .install-app-button svg { width: 22px; height: 22px; display: block; }
+.pn-header .tools > .btn { padding: 11px 20px; font-size: 14px; border-radius: 12px; }
+
+/* Two rows: logo + buttons, then every link centred underneath. */
+@media (min-width: 1001px) and (max-width: 1799px) {
+    .pn-header.pn-header.pn-header.topbar { height: auto !important; flex-wrap: wrap; row-gap: 0 !important; padding-top: 8px !important; padding-bottom: 0 !important; }
+    .pn-header > .brand { order: 1; }
+    .pn-header > .tools { order: 2; margin-left: auto; }
+    #site-nav.nav { order: 3; flex: 1 0 100%; height: 48px; margin: 6px 0 0; justify-content: center; gap: clamp(14px, 1.9vw, 34px);
+        border-top: 1px solid rgba(255, 255, 255, .14); }
+    #site-nav > a.pn-link { font-size: clamp(12.5px, 1vw, 15px); }
+    #site-nav > a.pn-link .pn-i { width: clamp(16px, 1.25vw, 20px); height: clamp(16px, 1.25vw, 20px); }
+    #site-nav > a.pn-link.active:after, #site-nav > a.pn-link:hover:after { bottom: 5px; }
+}
+
+/* Small laptops: tighter spacing so the ten links still fit on the second row. */
+@media (min-width: 1001px) and (max-width: 1180px) {
+    #site-nav.nav { gap: 11px; }
+    #site-nav > a.pn-link { gap: 5px; font-size: 12px; }
+    #site-nav > a.pn-link .pn-i { width: 15px; height: 15px; }
+}
+
+/* Phone / tablet: menu button, every link with its icon in the drop-down. */
+@media (max-width: 1000px) {
+    .pn-header .brand-logo { height: 56px !important; }
+    #site-nav > a.pn-link { height: auto; gap: 12px; padding: 12px 5px; font-size: 15px; }
+    #site-nav > a.pn-link .pn-i { width: 20px; height: 20px; }
+    .pn-header .tools > .btn { display: none; }
+}
+
+/* Register page: room between the screen edge and the left-hand text ("Join NEETBEE", heading, list).
+   (Kept in this file because it is a new file name and is always uploaded; app.css changes are skipped on the server.) */
+@media (min-width: 1101px) {
+    .page-main .register-layout > .register-promo { padding-left: clamp(32px, 4.5vw, 80px); }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+    .page-main .register-layout > .register-promo { padding-left: 16px; }
+}
