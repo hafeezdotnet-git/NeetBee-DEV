@@ -50,7 +50,9 @@ public static partial class EmailTemplateNames
 
     /// <summary>Fills {{placeholders}}. Values are HTML-encoded in bodies. Unknown placeholders become empty.</summary>
     public static string Fill(string text, IReadOnlyDictionary<string, string> values, bool encode) =>
-        Placeholder().Replace(text, match =>
+        // Saved templates build links as "{{WebsiteUrl}}/Account/Login"; the address already ends with "/",
+        // so drop the extra one: https://www.neetbee.com/Account/Login.
+        Placeholder().Replace(text.Replace("{{WebsiteUrl}}/", "{{WebsiteUrl}}", StringComparison.OrdinalIgnoreCase), match =>
         {
             if (!values.TryGetValue(match.Groups[1].Value, out var value)) return string.Empty;
             return encode ? WebUtility.HtmlEncode(value) : value;

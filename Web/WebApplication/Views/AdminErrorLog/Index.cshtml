@@ -1,0 +1,100 @@
+@model iTutor.Web.Controllers.AdminErrorLogViewModel
+@{
+    ViewData["Title"] = "Error Log";
+    Layout = "_AdminLayout";
+    var india = TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-admin-plans.css?v=2">
+    <link rel="stylesheet" href="/css/neetbee-admin-errorlog.css?v=1">
+}
+
+<div class="ap-page el-page">
+    <header class="ap-head">
+        <span class="ap-head-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        </span>
+        <div>
+            <h1>Error Log</h1>
+            <p>The latest warnings and errors since the site last started (up to @iTutor.Web.Logging.RecentLogSink.Capacity, newest first). Times are India time.</p>
+        </div>
+    </header>
+
+    <section class="el-card el-file">
+        @if (Model.LogDirectory is not null)
+        {
+            <p><b>Log file folder:</b> <code>@Model.LogDirectory</code></p>
+            <p class="el-help"><code>errors-<i>date</i>.log</code> has only warnings and errors (kept 30 days);
+                <code>web-<i>date</i>.log</code> has everything (kept 14 days).</p>
+            @if (Model.Files.Count > 0)
+            {
+                <table class="el-files">
+                    <thead><tr><th>File</th><th>Size</th><th>Last written (India time)</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Model.Files)
+                        {
+                            <tr class="@(f.Name.StartsWith("errors-", StringComparison.OrdinalIgnoreCase) ? "is-errors" : null)">
+                                <td>@f.Name</td>
+                                <td>@((f.Length / 1024.0).ToString("0.#")) KB</td>
+                                <td>@TimeZoneInfo.ConvertTime(new DateTimeOffset(f.LastWriteTimeUtc, TimeSpan.Zero), india).ToString("dd MMM yyyy HH:mm")</td>
+                                <td><a class="el-btn" asp-action="Download" asp-route-name="@f.Name">Download</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p>No log file has been written yet.</p>
+            }
+        }
+        else
+        {
+            <p class="el-warn"><b>No log file is being written:</b> the hosting does not allow the site to write to any of the folders below.
+                Give the site's application pool write permission on the <code>logs</code> or <code>App_Data</code> folder, then restart the site.
+                Until then, this page is the only place errors are kept.</p>
+        }
+        @if (Model.SkippedDirectories.Count > 0)
+        {
+            <details>
+                <summary>Folders that could not be written (@Model.SkippedDirectories.Count)</summary>
+                <ul>@foreach (var s in Model.SkippedDirectories) { <li><code>@s</code></li> }</ul>
+            </details>
+        }
+    </section>
+
+    <div class="el-bar">
+        <a class="el-filter@(Model.OnlyErrors ? "" : " is-on")" asp-action="Index">Warnings and errors</a>
+        <a class="el-filter@(Model.OnlyErrors ? " is-on" : "")" asp-action="Index" asp-route-level="Error">Errors only</a>
+        <a class="el-filter" asp-action="Index" asp-route-level="@(Model.OnlyErrors ? "Error" : null)">Refresh</a>
+    </div>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <section class="el-card"><p>Nothing logged since the site started.</p></section>
+    }
+    else
+    {
+        <section class="el-card el-list">
+            @foreach (var e in Model.Entries)
+            {
+                <details class="el-entry el-@e.Level.ToLowerInvariant()">
+                    <summary>
+                        <span class="el-level">@e.Level</span>
+                        <time>@TimeZoneInfo.ConvertTime(e.Timestamp, india).ToString("dd MMM HH:mm:ss")</time>
+                        <span class="el-msg">@e.Message</span>
+                    </summary>
+                    <dl>
+                        @if (e.Source is not null) { <dt>Source</dt><dd><code>@e.Source</code></dd> }
+                        @if (e.CorrelationId is not null) { <dt>Request id</dt><dd><code>@e.CorrelationId</code></dd> }
+                    </dl>
+                    @if (e.Exception is not null)
+                    {
+                        <pre>@e.Exception</pre>
+                    }
+                </details>
+            }
+        </section>
+    }
+</div>

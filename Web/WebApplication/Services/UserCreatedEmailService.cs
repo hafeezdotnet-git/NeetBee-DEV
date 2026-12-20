@@ -9,6 +9,12 @@ namespace iTutor.Web.Services;
 /// <summary>Sends the "user created" welcome emails, using the templates saved in Message Templates.</summary>
 public sealed class UserCreatedEmailService(IConfiguration configuration, IEmailDeliveryClient delivery)
 {
+    /// <summary>Public address of the website, exactly as every email shows it (same as the notification service's EmailLayout).</summary>
+    public const string WebsiteUrl = "https://www.neetbee.com/";
+
+    /// <summary>A page of the website, e.g. Link("/Admin/Login") is https://www.neetbee.com/Admin/Login.</summary>
+    public static string Link(string path) => WebsiteUrl + path.TrimStart('/');
+
     public const string AdminTemplate = "User created - Admin";
     public const string StaffTemplate = "User created - Staff";
     public const string SubAdminTemplate = "User created - Sub-admin";
@@ -48,16 +54,28 @@ public sealed class UserCreatedEmailService(IConfiguration configuration, IEmail
         if (subject is null || html is null || !active)
             return new EmailSendResult(0, 1, $"The \"{templateName}\" message template is missing or inactive.");
 
+        // The shared layout's links and footer values, so a template edited in Message Templates can use them too.
+        var all = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["WebsiteUrl"] = WebsiteUrl,
+            ["TermsUrl"] = WebsiteUrl,
+            ["PrivacyUrl"] = WebsiteUrl,
+            ["SupportEmail"] = "helpdesk@neetbee.com",
+            ["Year"] = DateTime.UtcNow.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        };
+        foreach (var (key, value) in values) all[key] = value;
+
         return await delivery.SendAsync(
             [toEmail],
-            Render(subject, values, encode: false),
-            Render(html, values, encode: true),
+            Render(subject, all, encode: false),
+            Render(html, all, encode: true),
             ct);
     }
 
     private static string Render(string text, IReadOnlyDictionary<string, string> values, bool encode)
     {
-        var sb = new StringBuilder(text);
+        // "{{WebsiteUrl}}/page" would give a double slash, because the address already ends with "/".
+        var sb = new StringBuilder(text.Replace("{{WebsiteUrl}}/", "{{WebsiteUrl}}", StringComparison.OrdinalIgnoreCase));
         foreach (var (key, value) in values)
         {
             sb.Replace("{{" + key + "}}", encode ? WebUtility.HtmlEncode(value) : value);

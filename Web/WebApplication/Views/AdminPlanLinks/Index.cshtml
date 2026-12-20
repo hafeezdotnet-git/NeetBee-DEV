@@ -4,128 +4,333 @@
     ViewData["Title"] = "Plan Links";
     Layout = "_AdminLayout";
     var plans = PlanLinkStore.Plans;
+    var disabled = Model.Matrix is null;
+
+    // Links outside the study area (Helpdesk, Feedback, and any added later) get their own card.
+    static bool IsAdditional(iTutor.Web.Models.SidebarLink l) =>
+        l.Controller is not ("Study" or "Dashboard" or "Planner");
+    var mainLinks = Model.Links.Where(l => !IsAdditional(l)).ToList();
+    var additionalLinks = Model.Links.Where(IsAdditional).ToList();
+    int Enabled(string plan) => Model.Links.Count(l => PlanLinkStore.Shows(Model.Matrix, l.Id, plan));
+
+    static string GroupIcon(string? group) => (group ?? "").ToLowerInvariant() switch
+    {
+        "learning" or "study" => "<path d=\"M22 10 12 5 2 10l10 5 10-5Z\"/><path d=\"M6 12v5c3 2 9 2 12 0v-5\"/>",
+        "my progress" or "account" or "my account" => "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c.8-4 4-6 8-6s7.2 2 8 6\"/>",
+        _ => "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>"
+    };
+    static string GroupLabel(string? group) => (group ?? "Main").ToUpperInvariant();
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-admin-plans.css?v=2">
-    <link rel="stylesheet" href="/css/neetbee-admin-planlinks.css?v=1">
+    <link rel="stylesheet" href="/css/neetbee-admin-planlinks.css?v=2">
 }
 
-<div class="ap-page pl-page">
-    <header class="ap-head">
-        <span class="ap-head-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/><path d="M19 15v6M16 18h6"/></svg>
+@functions {
+    // One table row: menu icon, name, description and a tick box per plan.
+    private Microsoft.AspNetCore.Html.IHtmlContent Checks(AdminPlanLinksViewModel model, iTutor.Web.Models.SidebarLink link)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var plan in PlanLinkStore.Plans)
+        {
+            var on = PlanLinkStore.Shows(model.Matrix, link.Id, plan.Code);
+            sb.Append("<td class=\"pl-c\"><label class=\"pl-check\"><input type=\"checkbox\" name=\"plan_").Append(plan.Code)
+              .Append("\" value=\"").Append(System.Net.WebUtility.HtmlEncode(link.Id)).Append("\" data-plan=\"").Append(plan.Code).Append('"')
+              .Append(on ? " checked" : "").Append("><span class=\"pl-box\" aria-hidden=\"true\"></span><span class=\"visually-hidden\">")
+              .Append(System.Net.WebUtility.HtmlEncode(link.Name + " for " + plan.Label)).Append("</span></label></td>");
+        }
+        return new Microsoft.AspNetCore.Html.HtmlString(sb.ToString());
+    }
+}
+
+<div class="pl-page">
+    <header class="pl-hero">
+        <span class="pl-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
         </span>
         <div>
             <h1>Plan Links</h1>
-            <p>Choose which menu links members see for each payment plan. "No plan" is for members who have not paid.</p>
+            <p>Choose which menu links members see for each payment plan. “No plan” is for members who have not paid.</p>
         </div>
+        <svg class="pl-hero-deco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
     </header>
 
     @if (TempData["Notice"] is string notice)
     {
-        <div class="ap-alert is-ok" role="status">@notice</div>
+        <div class="pl-alert is-ok" role="status">@notice</div>
     }
     @if (TempData["Error"] is string error)
     {
-        <div class="ap-alert is-error" role="alert">@error</div>
+        <div class="pl-alert is-error" role="alert">@error</div>
     }
     @if (Model.LoadError is not null)
     {
-        <div class="ap-alert is-error" role="alert">@Model.LoadError</div>
+        <div class="pl-alert is-error" role="alert">@Model.LoadError</div>
     }
-    @if (Model.Matrix is null && Model.LoadError is null)
+    @if (disabled && Model.LoadError is null)
     {
-        <div class="ap-alert is-error" role="alert">
+        <div class="pl-alert is-error" role="alert">
             Run <code>Database\046_sidebar_link_plans.sql</code> first. Until then every member sees every link, and changes here cannot be saved.
         </div>
     }
 
-    <form class="pl-card" method="post" asp-controller="AdminPlanLinks" asp-action="Save">
+    <section class="pl-stats" aria-label="Links per plan">
+        <div class="pl-stat pl-stat-total">
+            <span class="pl-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+            <span><b>Total Menu Links</b><strong>@Model.Links.Count</strong></span>
+        </div>
+        <div class="pl-stat pl-stat-free">
+            <span class="pl-stat-icon"><svg viewBox="0 0 24 24"><path fill="#f5b301" d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="#e09a00"/></svg></span>
+            <span><b>No Plan (Free)</b><strong><span data-count="free">@Enabled("free")</span> <small>Enabled</small></strong></span>
+        </div>
+        <div class="pl-stat pl-stat-starter">
+            <span class="pl-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1Z"/><path d="M12 15 9 12a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2Z" fill="#22c55e" stroke="#16a34a"/><path d="M9 12H4s.6-3 2-4c1.6-1 5 0 5 0M12 15v5s3-.6 4-2c1-1.6 0-5 0-5"/></svg></span>
+            <span><b>Starter</b><strong><span data-count="starter">@Enabled("starter")</span> <small>Enabled</small></strong></span>
+        </div>
+        <div class="pl-stat pl-stat-premium">
+            <span class="pl-stat-icon"><svg viewBox="0 0 24 24"><path fill="#f59e0b" stroke="#ea7a00" stroke-width="1.2" stroke-linejoin="round" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9Z"/></svg></span>
+            <span><b>Premium</b><strong><span data-count="premium">@Enabled("premium")</span> <small>Enabled</small></strong></span>
+        </div>
+        <div class="pl-stat pl-stat-advance">
+            <span class="pl-stat-icon"><svg viewBox="0 0 24 24"><path fill="#a855f7" stroke="#7c3aed" stroke-width="1.2" stroke-linejoin="round" d="M6 3h12l4 6-10 12L2 9Z"/><path fill="none" stroke="#f3e8ff" stroke-width="1.2" d="M2 9h20M9 3l3 18 3-18"/></svg></span>
+            <span><b>Advance</b><strong><span data-count="advance">@Enabled("advance")</span> <small>Enabled</small></strong></span>
+        </div>
+    </section>
+
+    <form method="post" asp-controller="AdminPlanLinks" asp-action="Save" id="pl-form">
         @Html.AntiForgeryToken()
-        <div class="pl-table-wrap">
-            <table class="pl-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Menu link</th>
-                        @foreach (var plan in plans)
+
+        <section class="pl-card">
+            <div class="pl-card-head">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>
+                    Menu Link Access by Plan
+                </h2>
+                <label class="pl-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="pl-search" placeholder="Search menu link..." aria-label="Search menu links" autocomplete="off">
+                </label>
+            </div>
+
+            <div class="pl-table-wrap">
+                <table class="pl-table" id="pl-main">
+                    <thead>
+                        <tr>
+                            <th class="pl-num">#</th>
+                            <th>Menu Link</th>
+                            <th>Description</th>
+                            @foreach (var plan in plans)
+                            {
+                                <th class="pl-c"><button type="button" class="pl-col" data-plan="@plan.Code" title="Tick or untick every link for @plan.Label">@(plan.Code == "free" ? "No plan (Free)" : plan.Label)</button></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ var number = 0; }
+                        @foreach (var group in mainLinks.GroupBy(l => l.GroupName))
                         {
-                            <th scope="col" class="pl-plan pl-plan-@plan.Code">
-                                <span>@plan.Label</span>
-                                <button type="button" class="pl-all" data-plan="@plan.Code" aria-label="Tick or untick every link for @plan.Label">All</button>
-                            </th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var group in Model.Links.GroupBy(l => l.GroupName))
-                    {
-                        <tr class="pl-group"><th colspan="@(plans.Count + 1)" scope="colgroup">@(group.Key ?? "Main")</th></tr>
-                        foreach (var link in group)
-                        {
-                            <tr>
-                                <th scope="row">
-                                    <input type="hidden" name="links" value="@link.Id">
-                                    <span class="pl-name">@link.Name</span>
-                                    <span class="pl-desc">@link.Description</span>
-                                    @if (!link.IsEnabled)
-                                    {
-                                        <span class="pl-off" title="Turned off in Manage User Links, so no plan sees it">Off for everyone</span>
-                                    }
+                            <tr class="pl-group">
+                                <th colspan="@(plans.Count + 3)" scope="colgroup">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(GroupIcon(group.Key))</svg>
+                                    @GroupLabel(group.Key)
                                 </th>
+                            </tr>
+                            foreach (var link in group)
+                            {
+                                number++;
+                                <tr class="pl-row" data-search="@(link.Name + " " + link.Description)">
+                                    <td class="pl-num">@number</td>
+                                    <th scope="row">
+                                        <input type="hidden" name="links" value="@link.Id">
+                                        <span class="pl-link">
+                                            <span class="pl-icon" style="--pl-icon:url('/assets/neetbee/@(link.Icon).svg')" aria-hidden="true"></span>
+                                            <span class="pl-name">@link.Name</span>
+                                            @if (!link.IsEnabled)
+                                            {
+                                                <span class="pl-off" title="Turned off in Manage User Links, so no plan sees it">Off</span>
+                                            }
+                                        </span>
+                                    </th>
+                                    <td class="pl-desc">@link.Description</td>
+                                    @Checks(Model, link)
+                                </tr>
+                            }
+                        }
+                        <tr class="pl-empty" hidden><td colspan="@(plans.Count + 3)">No menu link matches your search.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pl-foot">
+                <span id="pl-showing">Showing 1 – @mainLinks.Count of @mainLinks.Count menu links</span>
+                <div class="pl-foot-actions">
+                    <button type="button" class="pl-btn pl-btn-ghost" id="pl-reset">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+                        Reset
+                    </button>
+                    <button type="submit" class="pl-btn pl-btn-primary" disabled="@disabled">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        @if (additionalLinks.Count > 0)
+        {
+            <section class="pl-card">
+                <div class="pl-card-head pl-card-head-soft">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+                        Additional Menu Links
+                    </h2>
+                    <span class="pl-pill">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+                        Configure menu links that appear for selected plans.
+                    </span>
+                </div>
+                <div class="pl-table-wrap">
+                    <table class="pl-table pl-table-extra">
+                        <thead>
+                            <tr>
+                                <th>Menu Link</th>
+                                <th>Description</th>
                                 @foreach (var plan in plans)
                                 {
-                                    var on = PlanLinkStore.Shows(Model.Matrix, link.Id, plan.Code);
-                                    <td>
-                                        <label class="pl-check">
-                                            <input type="checkbox" name="plan_@plan.Code" value="@link.Id" data-plan="@plan.Code" checked="@on">
-                                            <span class="visually-hidden">@link.Name for @plan.Label</span>
-                                        </label>
-                                    </td>
+                                    <th class="pl-c">@(plan.Code == "free" ? "No plan (Free)" : plan.Label)</th>
                                 }
                             </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-        <div class="pl-actions">
-            <p>Links are only hidden from the menu. Members are not blocked from a page if they open its address directly.</p>
-            <button type="submit" class="pl-save" disabled="@(Model.Matrix is null)">Save plan links</button>
-        </div>
+                        </thead>
+                        <tbody>
+                            @foreach (var link in additionalLinks)
+                            {
+                                <tr class="pl-row" data-search="@(link.Name + " " + link.Description)">
+                                    <th scope="row">
+                                        <input type="hidden" name="links" value="@link.Id">
+                                        <span class="pl-link">
+                                            <span class="pl-icon pl-icon-lg" style="--pl-icon:url('/assets/neetbee/@(link.Icon).svg')" aria-hidden="true"></span>
+                                            <span class="pl-name">@link.Name</span>
+                                            @if (!link.IsEnabled)
+                                            {
+                                                <span class="pl-off" title="Turned off in Manage User Links, so no plan sees it">Off</span>
+                                            }
+                                        </span>
+                                    </th>
+                                    <td class="pl-desc">@link.Description</td>
+                                    @Checks(Model, link)
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pl-note-row">
+                    <p class="pl-note">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+                        Links are only hidden from the menu. Members are not blocked from a page if they open its address directly.
+                    </p>
+                    <button type="submit" class="pl-btn pl-btn-primary pl-btn-lg" disabled="@disabled">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>
+                        Save Plan Links
+                    </button>
+                </div>
+            </section>
+        }
     </form>
 
     <form id="welcome-page" class="pl-card pl-welcome" method="post" asp-controller="AdminPlanLinks" asp-action="SaveWelcome">
         @Html.AntiForgeryToken()
-        <h2>Welcome page for members without a paid plan</h2>
-        <p class="pl-help">Members on "No plan" open this page after they sign in. It also lists their free links and the plans with prices from Payment Plans.
-            <a asp-controller="Study" asp-action="Welcome" target="_blank" rel="noopener">See it as a member</a></p>
+        <div class="pl-welcome-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+            <h2>Welcome Page for Members Without a Paid Plan</h2>
+            <span class="pl-welcome-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f5b301" d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/></svg>Free Plan Welcome Page</span>
+        </div>
+        <p class="pl-welcome-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.3 4.5"/></svg>
+            Members on “No plan” open this page after they sign in. It also lists their free links and the plans with prices from Payment Plans.
+            <a asp-controller="Study" asp-action="Welcome" target="_blank" rel="noopener">See it as a member
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg></a>
+        </p>
 
-        <label for="wp-heading">Heading</label>
-        <input id="wp-heading" name="heading" value="@Model.Welcome.Heading" maxlength="120" required>
+        <div class="pl-field">
+            <label for="wp-heading"><span class="pl-field-icon pl-h">H1</span>Heading</label>
+            <input id="wp-heading" name="heading" value="@Model.Welcome.Heading" maxlength="120" required>
+        </div>
+        <div class="pl-field pl-field-top">
+            <label for="wp-message">
+                <svg class="pl-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                Message
+            </label>
+            <textarea id="wp-message" name="message" rows="4" maxlength="2000" required>@Model.Welcome.Message</textarea>
+        </div>
+        <div class="pl-field">
+            <label for="wp-button">
+                <svg class="pl-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 9 11 4-5 2-2 5Z"/><path d="M5 3v3M3 5h3M8 4l1.5 1.5"/></svg>
+                Button text
+            </label>
+            <input id="wp-button" name="buttonText" value="@Model.Welcome.ButtonText" maxlength="40" required>
+        </div>
 
-        <label for="wp-message">Message</label>
-        <textarea id="wp-message" name="message" rows="4" maxlength="2000" required>@Model.Welcome.Message</textarea>
-
-        <label for="wp-button">Button text</label>
-        <input id="wp-button" name="buttonText" value="@Model.Welcome.ButtonText" maxlength="40" required>
-
-        <div class="pl-actions">
-            <p>The button opens Plans &amp; Pricing.</p>
-            <button type="submit" class="pl-save" disabled="@(Model.Matrix is null)">Save Welcome page</button>
+        <div class="pl-note-row">
+            <p class="pl-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+                The button opens Plans &amp; Pricing.
+            </p>
+            <button type="submit" class="pl-btn pl-btn-primary pl-btn-lg" disabled="@disabled">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>
+                Save Welcome Page
+            </button>
         </div>
     </form>
 </div>
 
 @section Scripts {
     <script>
-        // "All" in a column ticks every link for that plan, or unticks them all when they are already ticked.
-        document.querySelectorAll(".pl-all").forEach(function (button) {
-            button.addEventListener("click", function () {
-                var boxes = document.querySelectorAll('input[type=checkbox][data-plan="' + button.dataset.plan + '"]');
-                var allOn = Array.prototype.every.call(boxes, function (b) { return b.checked; });
-                boxes.forEach(function (b) { b.checked = !allOn; });
+        (function () {
+            var form = document.getElementById("pl-form");
+            if (!form) return;
+            var boxes = function (plan) { return form.querySelectorAll('input[type=checkbox][data-plan="' + plan + '"]'); };
+
+            // Live "Enabled" counts in the cards at the top.
+            function recount() {
+                document.querySelectorAll("[data-count]").forEach(function (el) {
+                    el.textContent = Array.prototype.filter.call(boxes(el.dataset.count), function (b) { return b.checked; }).length;
+                });
+            }
+            form.addEventListener("change", recount);
+
+            // A column heading ticks every link for that plan, or unticks them all when they are all ticked.
+            document.querySelectorAll(".pl-col").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    var list = boxes(button.dataset.plan);
+                    var allOn = Array.prototype.every.call(list, function (b) { return b.checked; });
+                    list.forEach(function (b) { b.checked = !allOn; });
+                    recount();
+                });
             });
-        });
+
+            // Reset puts back the saved ticks.
+            document.getElementById("pl-reset").addEventListener("click", function () { form.reset(); recount(); });
+
+            // Search filters the main table by name or description; group headings without a match are hidden.
+            var search = document.getElementById("pl-search");
+            var main = document.getElementById("pl-main");
+            var showing = document.getElementById("pl-showing");
+            var total = main.querySelectorAll(".pl-row").length;
+            search.addEventListener("input", function () {
+                var q = search.value.trim().toLowerCase();
+                var shown = 0, group = null, groupHas = false;
+                function closeGroup() { if (group) group.hidden = !groupHas; }
+                main.querySelectorAll("tbody tr").forEach(function (tr) {
+                    if (tr.classList.contains("pl-group")) { closeGroup(); group = tr; groupHas = false; return; }
+                    if (!tr.classList.contains("pl-row")) return;
+                    var match = !q || (tr.dataset.search || "").toLowerCase().indexOf(q) !== -1;
+                    tr.hidden = !match;
+                    if (match) { shown++; groupHas = true; }
+                });
+                closeGroup();
+                main.querySelector(".pl-empty").hidden = shown > 0;
+                showing.textContent = shown ? "Showing 1 – " + shown + " of " + total + " menu links" : "Showing 0 of " + total + " menu links";
+            });
+        })();
     </script>
 }

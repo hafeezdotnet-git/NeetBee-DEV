@@ -16,8 +16,11 @@ public sealed record EmailContent(
 /// </summary>
 public static class EmailLayout
 {
-    /// <summary>Public address of the website. Links and images in emails use it.</summary>
-    public const string WebsiteUrl = "https://www.neetbee.com";
+    /// <summary>Public address of the website, exactly as every email shows it. Links in emails start with it.</summary>
+    public const string WebsiteUrl = "https://www.neetbee.com/";
+
+    /// <summary>A page of the website, e.g. Link("/Account/Login") is https://www.neetbee.com/Account/Login.</summary>
+    public static string Link(string? path) => WebsiteUrl + (path ?? string.Empty).TrimStart('/');
     public const string SupportEmail = "helpdesk@neetbee.com";
 
     /// <summary>The code box used by the sign-in, registration and password reset emails.</summary>
@@ -32,7 +35,7 @@ public static class EmailLayout
         .Replace("{{MessageBodyHtml}}", content.BodyHtml)
         .Replace("{{AdditionalDetailsHtml}}", content.DetailsHtml)
         .Replace("{{ActionText}}", content.ActionText)
-        .Replace("{{ActionUrl}}", "{{WebsiteUrl}}" + content.ActionPath);
+        .Replace("{{ActionUrl}}", Link(content.ActionPath));
 
     /// <summary>Adds the site values used by the layout (greeting name, links, logo, year).</summary>
     public static void AddSiteValues(IDictionary<string, string> values, string? name)

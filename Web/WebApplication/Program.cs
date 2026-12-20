@@ -196,6 +196,14 @@ else
     app.Logger.LogWarning("Architecture: existing. {Key} is '{Value}'; use Y for three-tier.",
         ArchitectureSettings.ConfigurationKey, architecture.ConfiguredValue);
 
+// Where the daily log file goes (Admin > Error Log shows this and the recent warnings and errors).
+foreach (var skipped in LoggingSetup.SkippedDirectories)
+    app.Logger.LogWarning("Log files cannot be written to {Folder}", skipped);
+if (LoggingSetup.ActiveLogDirectory is { } logFolder)
+    app.Logger.LogInformation("Log files are written to {Folder}", logFolder);
+else
+    app.Logger.LogWarning("No folder could be written, so no log file is kept. Admin > Error Log still shows recent warnings and errors.");
+
 // Correlation ID: one ID per web request. Reuses the caller's X-Correlation-Id if sane, otherwise creates one.
 // Every log line written while the request runs carries it.
 app.Use(async (context, next) =>

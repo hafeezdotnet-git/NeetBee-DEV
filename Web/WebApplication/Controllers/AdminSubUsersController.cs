@@ -14,7 +14,6 @@ namespace iTutor.Web.Controllers;
 public sealed class AdminSubUsersController(
     AdminSubUserStore store,
     UserCreatedEmailService welcome,
-    IConfiguration configuration,
     IOptions<AdminOptions> admin,
     ILogger<AdminSubUsersController> logger) : Controller
 {
@@ -85,7 +84,8 @@ public sealed class AdminSubUsersController(
                 emailUsers ? "Send email to users" : null
             }.Where(f => f is not null));
 
-        var loginUrl = (configuration["Site:BaseUrl"] ?? string.Empty).TrimEnd('/') + "/Admin/Login";
+        // Always the public address, whichever server sends the email: https://www.neetbee.com/Admin/Login
+        var loginUrl = UserCreatedEmailService.Link("/Admin/Login");
         var sent = await welcome.SendAsync(
             UserCreatedEmailService.TemplateFor(roleName),
             address,
