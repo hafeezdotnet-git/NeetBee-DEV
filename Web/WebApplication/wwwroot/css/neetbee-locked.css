@@ -1,0 +1,57 @@
+/* Study/Locked: a page the member's plan does not include. Same look as Plans and Pricing. */
+.lk-page { container: lk / inline-size; width: 100%; max-width: 1100px; margin: 0 auto; padding: 22px clamp(12px, 2vw, 24px) 30px; box-sizing: border-box;
+    border-radius: 18px; color: #14183a; background: radial-gradient(circle at 12% 0, rgba(196, 181, 253, .35), transparent 40%), linear-gradient(180deg, #f6f3ff, #ece8fb); }
+.lk-page *, .lk-page *::before, .lk-page *::after { box-sizing: border-box; }
+.lk-card { padding: 34px clamp(16px, 4vw, 44px) 30px; border-radius: 24px; background: #fff; border: 1px solid #ebe5fb; box-shadow: 0 16px 38px rgba(51, 36, 107, .1); text-align: center; }
+
+.lk-lock { position: relative; width: 92px; height: 92px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; border-radius: 26px;
+    background: linear-gradient(135deg, #f1e9ff, #ddd0fe); box-shadow: inset 0 0 0 1px #d6c7fd, 0 10px 22px rgba(124, 58, 237, .2); }
+.lk-page-icon.nb-icon { width: 46px; height: 46px; background: #7c3aed; -webkit-mask: var(--nb-icon) center / contain no-repeat; mask: var(--nb-icon) center / contain no-repeat; }
+.lk-badge { position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b); border: 3px solid #fff; box-shadow: 0 6px 14px rgba(245, 158, 11, .4); }
+.lk-badge svg { width: 20px; height: 20px; fill: none; stroke: #2b1d00; stroke-width: 2.4; stroke-linecap: round; }
+.lk-kicker { display: inline-block; margin: 6px 0 0; padding: 5px 14px; border-radius: 999px; background: #fff4e5; color: #b45309; font-size: 13px; font-weight: 800; }
+.lk-card h1 { margin: 12px 0 0; font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; color: #121735; }
+.lk-desc { max-width: 620px; margin: 10px auto 0; font-size: 16px; line-height: 1.55; color: #4b5675; }
+
+.lk-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; max-width: 840px; margin: 26px auto 0; }
+.lk-plan { --t: #0ea5e9; --soft: #e3f4ff; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 14px 16px; border-radius: 20px;
+    text-decoration: none; color: inherit; background: linear-gradient(180deg, var(--soft), #fff 55%); border: 1.5px solid #ebe6f8; transition: transform .2s, box-shadow .2s; }
+.lk-plan:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(51, 36, 107, .14); }
+.lk-plan:focus-visible { outline: 3px solid rgba(124, 58, 237, .5); outline-offset: 3px; }
+.lk-t-premium { --t: #7c3aed; --soft: #efe6ff; }
+.lk-t-advance { --t: #16a34a; --soft: #e2f8ec; }
+.lk-t-custom  { --t: #ea580c; --soft: #ffedd5; }
+.lk-plan.is-featured { border: 2.5px solid #8b5cf6; box-shadow: 0 14px 30px rgba(124, 58, 237, .2); }
+.lk-pop { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: linear-gradient(90deg, #6d28d9, #9333ea);
+    color: #fff; font-size: 11.5px; font-weight: 900; letter-spacing: .03em; white-space: nowrap; }
+.lk-plan-art .pp-art { display: block; width: 96px; height: auto; }
+.lk-plan-name { font-size: 22px; font-weight: 900; color: #14183a; }
+.lk-plan-sub { font-size: 13px; color: #4b5675; }
+.lk-plan-price { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.lk-plan-price s { font-size: 15px; font-weight: 700; color: #8a90a8; text-decoration-color: #e11d48; }
+.lk-plan-price strong { padding: 2px 12px; border-radius: 12px; font-size: 26px; font-weight: 900; color: #1b1405; background: linear-gradient(180deg, #ffe36b, #fbbf24); }
+.lk-plan-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 9px 16px; border-radius: 12px; font-size: 15px; font-weight: 900; color: #fff;
+    background: var(--t); }
+.lk-plan.is-featured .lk-plan-btn { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+.lk-plan-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.lk-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.lk-btn-solid, .lk-btn-ghost { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 14px; font-size: 16px; font-weight: 900; text-decoration: none; }
+.lk-btn-solid { color: #fff; background: linear-gradient(90deg, #7c3aed, #a855f7); box-shadow: 0 10px 22px rgba(124, 58, 237, .3); }
+.lk-btn-ghost { color: #5b21b6; background: #fff; border: 2px solid #c4b5fd; }
+.lk-btn-solid:focus-visible, .lk-btn-ghost:focus-visible { outline: 3px solid rgba(124, 58, 237, .5); outline-offset: 3px; }
+
+@container lk (max-width: 520px) {
+    .lk-card { padding: 26px 14px 22px; border-radius: 20px; }
+    .lk-desc { font-size: 14.5px; }
+    .lk-plans { grid-template-columns: 1fr; }
+    .lk-plan { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; text-align: left; column-gap: 12px; padding: 14px; }
+    .lk-plan-art { order: 0; }
+    .lk-plan-art .pp-art { width: 64px; }
+    .lk-plan-name { font-size: 19px; }
+    .lk-plan-price { margin: 0 0 0 auto; }
+    .lk-plan-sub { flex-basis: 100%; margin-top: -4px; }
+    .lk-plan-btn { flex-basis: 100%; justify-content: center; }
+    .lk-actions a { flex: 1 1 100%; }
+}

@@ -1,0 +1,123 @@
+@model iTutor.Web.Models.PaymentResultViewModel
+@using iTutor.Web.Models
+@{
+    var p = Model.Payment;
+    var status = p.Status;   // success | failed | pending
+    ViewData["Title"] = status == "success" ? "Payment successful" : status == "failed" ? "Payment failed" : "Payment processing";
+    ViewData["NoOffers"] = true;
+    Layout = "_DashboardLayout";
+
+    var inr = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
+    var india = TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromMinutes(330), "India", "India");
+    string When(DateTime? utc) => utc is { } u ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), india).ToString("dd MMM yyyy, hh:mm tt") : "-";
+    string Day(DateTime? utc) => utc is { } u ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), india).ToString("dd MMM yyyy") : "No end date";
+    var amount = "₹" + p.Amount.ToString("N0", inr);
+    var planName = p.PlanName ?? Model.Plan?.Name ?? "your plan";
+    var planKey = p.PlanCode ?? Model.Plan?.Key ?? "premium";
+    var txn = Model.IsPreview ? "PREVIEW" : "#" + p.Id;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-myplans.css?v=2">
+    @if (status == "pending" && !Model.IsPreview)
+    {
+        <meta http-equiv="refresh" content="15">
+    }
+}
+
+<section class="pr-page pr-@status" aria-labelledby="pr-title">
+    @if (Model.IsPreview)
+    {
+        <p class="pr-preview" role="note">Preview: this is how the page looks. No payment was made.</p>
+    }
+
+    <div class="pr-card">
+        <div class="pr-icon" aria-hidden="true">
+            @if (status == "success")
+            {
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="m19 33 9 9 17-19"/></svg>
+            }
+            else if (status == "failed")
+            {
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="M22 22l20 20M42 22 22 42"/></svg>
+            }
+            else
+            {
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path class="pr-mark" d="M32 18v15l9 6"/></svg>
+            }
+        </div>
+
+        @if (status == "success")
+        {
+            <h1 id="pr-title">Payment successful!</h1>
+            <p class="pr-lead">You're now on the <strong>@planName</strong> plan. Everything it includes is unlocked.</p>
+        }
+        else if (status == "failed")
+        {
+            <h1 id="pr-title">Payment failed</h1>
+            <p class="pr-lead">Your payment for the <strong>@planName</strong> plan did not go through, so the plan was not added.</p>
+        }
+        else
+        {
+            <h1 id="pr-title">Payment processing</h1>
+            <p class="pr-lead">We're waiting for your bank to confirm the payment for <strong>@planName</strong>. This page checks again every 15 seconds.</p>
+        }
+
+        <div class="pr-amount"><span>@(status == "success" ? "Amount paid" : "Amount")</span><strong>@amount</strong></div>
+
+        @if (status == "failed" && !string.IsNullOrWhiteSpace(p.FailureReason))
+        {
+            <div class="pr-reason" role="alert">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v6M12 16.5v.01"/></svg>
+                <span><b>Reason:</b> @p.FailureReason</span>
+            </div>
+        }
+
+        <dl class="pr-details">
+            <div><dt>Plan</dt><dd>@planName</dd></div>
+            <div><dt>Transaction ID</dt><dd>@txn</dd></div>
+            <div><dt>@(status == "success" ? "Paid on" : "Date")</dt><dd>@When(p.PaidUtc ?? p.CreatedUtc)</dd></div>
+            <div><dt>Payment method</dt><dd>@PaymentLabels.Method(p.Method)@(string.IsNullOrWhiteSpace(p.MethodDetail) || p.MethodDetail == PaymentLabels.Method(p.Method) ? "" : " · " + p.MethodDetail)</dd></div>
+            @if (!string.IsNullOrWhiteSpace(p.Reference))
+            {
+                <div><dt>Reference</dt><dd>@p.Reference</dd></div>
+            }
+            @if (status == "success")
+            {
+                <div><dt>Valid until</dt><dd>@Day(p.PlanExpiresUtc)</dd></div>
+            }
+            <div><dt>Status</dt><dd><span class="pr-pill">@PaymentLabels.Status(status)</span></dd></div>
+        </dl>
+
+        <div class="pr-actions">
+            @if (status == "success")
+            {
+                <a class="pr-btn-solid" asp-controller="Dashboard" asp-action="Index">Start learning <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+                <a class="pr-btn-ghost" asp-controller="Study" asp-action="MyPlans">View My Plans</a>
+                <button type="button" class="pr-btn-ghost pr-print" onclick="window.print()">Print receipt</button>
+            }
+            else if (status == "failed")
+            {
+                <a class="pr-btn-solid" asp-controller="Study" asp-action="Checkout" asp-route-plan="@planKey">Try again <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+                <a class="pr-btn-ghost" asp-controller="Study" asp-action="Pricing">Choose another plan</a>
+                <a class="pr-btn-ghost" asp-controller="Study" asp-action="HelpSupport">Get help</a>
+            }
+            else
+            {
+                <a class="pr-btn-solid" asp-controller="Study" asp-action="MyPlans">View My Plans</a>
+                <a class="pr-btn-ghost" asp-controller="Study" asp-action="HelpSupport">Get help</a>
+            }
+        </div>
+
+        <p class="pr-foot">
+            @if (status == "failed")
+            {
+                <text>If any amount was taken from your account, contact Help &amp; Support with transaction @txn.</text>
+            }
+            else
+            {
+                <text>Keep transaction @txn for your records. Every payment is listed on My Plans.</text>
+            }
+        </p>
+    </div>
+</section>

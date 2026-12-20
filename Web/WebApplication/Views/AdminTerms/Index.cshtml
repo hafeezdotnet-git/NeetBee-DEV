@@ -1,0 +1,246 @@
+@model iTutor.Web.Models.AdminTermsViewModel
+@using iTutor.Web.Models
+@{
+    ViewData["Title"] = "Terms & Conditions";
+    Layout = "_AdminLayout";
+
+    var india = TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromMinutes(330), "India", "India");
+    string When(DateTime utc) => utc == DateTime.MinValue ? "-" : TimeZoneInfo.ConvertTimeFromUtc(utc, india).ToString("dd MMM yyyy, hh:mm tt");
+
+    var draftText = TempData["DraftText"] as string;
+    var draftNote = TempData["DraftNote"] as string;
+    var editorText = draftText ?? string.Join("\n", Model.Current.Terms);
+    var currentText = string.Join("\n", Model.Current.Terms);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-checkout.css?v=10">
+    <link rel="stylesheet" href="/css/neetbee-admin-terms.css?v=1">
+}
+
+<div class="at-page">
+    <header class="at-hero">
+        <span class="at-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h2"/></svg>
+        </span>
+        <div class="at-hero-text">
+            <h1>Terms &amp; Conditions</h1>
+            <p>The terms members must accept on the Checkout page before they pay. Every save is kept as a version, listed below.</p>
+        </div>
+        <div class="at-hero-meta">
+            <span>Live version</span>
+            <b>@(Model.Current.Version > 0 ? "v" + Model.Current.Version : "Built-in")</b>
+            <small>@(Model.Current.Version > 0 ? When(Model.Current.CreatedUtc) : "not saved yet")</small>
+        </div>
+    </header>
+
+    @if (TempData["Notice"] is string notice)
+    {
+        <div class="at-alert is-ok" role="status">@notice</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="at-alert is-error" role="alert">@error</div>
+    }
+    @if (!Model.TableReady)
+    {
+        <div class="at-alert is-warn" role="alert">
+            The terms table does not exist yet, so members see the built-in terms below and saving is turned off.
+            Run <code>Database\051_checkout_terms.sql</code>, then reload this page.
+        </div>
+    }
+
+    <div class="at-grid">
+        @* ---------- Editor ---------- *@
+        <form class="at-card at-editor" method="post" asp-controller="AdminTerms" asp-action="Save" id="at-form">
+            @Html.AntiForgeryToken()
+            <div class="at-card-head">
+                <h2>Edit the terms</h2>
+                <span class="at-count" id="at-count" aria-live="polite"></span>
+            </div>
+            <label class="at-field">
+                <span>Terms <b class="at-req">*</b> <small>One term per line. They are numbered automatically.</small></span>
+                <textarea name="text" id="at-text" rows="12" required spellcheck="true" data-current="@currentText">@editorText</textarea>
+            </label>
+            <p class="at-tip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
+                <span>To add a link, write <code>[refund policy](/Study/HelpSupport)</code> or <code>[text](https://...)</code>.
+                    Up to @TermsText.MaxTerms terms, @TermsText.MaxTermLength characters each.</span>
+            </p>
+            <label class="at-field">
+                <span>What changed? <small>Shown in the history (optional).</small></span>
+                <input name="note" type="text" maxlength="300" value="@draftNote" placeholder="e.g. Added the refund policy link">
+            </label>
+            <div class="at-actions">
+                <span class="at-dirty" id="at-dirty" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/></svg>Unsaved changes
+                </span>
+                <button type="button" class="at-btn-ghost" id="at-reset">Undo changes</button>
+                <button type="submit" class="at-btn-solid" disabled="@(!Model.TableReady)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                    Save as new version
+                </button>
+            </div>
+        </form>
+
+        @* ---------- Preview: the member Checkout terms card ---------- *@
+        <section class="at-card at-preview" aria-labelledby="at-preview-title">
+            <div class="at-card-head">
+                <h2 id="at-preview-title">Preview</h2>
+                <span class="at-badge">As members see it on Checkout</span>
+            </div>
+            <div class="co-page at-co">
+                <div class="co-card">
+                    <h2>
+                        <span class="co-h-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h2"/></svg></span>
+                        Terms and Conditions
+                    </h2>
+                    <div class="co-terms at-co-terms" tabindex="0">
+                        <ol id="at-preview-list">
+                            @foreach (var line in Model.Current.Terms)
+                            {
+                                <li>@TermsText.Render(line)</li>
+                            }
+                        </ol>
+                    </div>
+                    <label class="co-accept">
+                        <input type="checkbox">
+                        <span class="co-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                        <span>I have read and accept the Terms and Conditions.</span>
+                    </label>
+                    <p class="co-terms-ver" id="at-preview-ver">Version @(Model.Current.Version > 0 ? Model.Current.Version : 1) · updated @(Model.Current.Version > 0 ? TimeZoneInfo.ConvertTimeFromUtc(Model.Current.CreatedUtc, india).ToString("dd MMM yyyy") : "-")</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    @* ---------- History ---------- *@
+    <section class="at-card at-history" aria-labelledby="at-history-title">
+        <div class="at-card-head">
+            <h2 id="at-history-title">History</h2>
+            <span class="at-count">@(Model.History.Count == 1 ? "1 version" : Model.History.Count + " versions")</span>
+        </div>
+        @if (Model.History.Count == 0)
+        {
+            <p class="at-empty">No saved versions yet. The first save becomes version 1.</p>
+        }
+        else
+        {
+            <ol class="at-timeline">
+                @foreach (var h in Model.History)
+                {
+                    var v = h.Item;
+                    <li class="at-ver @(h.IsCurrent ? "is-current" : null)">
+                        <span class="at-dot" aria-hidden="true"></span>
+                        <details @(h.IsCurrent ? "open" : null)>
+                            <summary>
+                                <span class="at-vno">@("v" + v.Version)</span>
+                                @if (h.IsCurrent)
+                                {
+                                    <span class="at-live">Live</span>
+                                }
+                                <span class="at-vmeta"><b>@When(v.CreatedUtc)</b> by @v.CreatedBy</span>
+                                <span class="at-vnote">@(string.IsNullOrWhiteSpace(v.ChangeNote) ? "No note" : v.ChangeNote)</span>
+                                <span class="at-chips">
+                                    @if (h.Added.Count > 0) { <span class="at-chip is-add">+@h.Added.Count added</span> }
+                                    @if (h.Removed.Count > 0) { <span class="at-chip is-del">−@h.Removed.Count removed</span> }
+                                    @if (h.Added.Count == 0 && h.Removed.Count == 0) { <span class="at-chip">Order only</span> }
+                                    <span class="at-chip is-n">@v.Terms.Count terms</span>
+                                </span>
+                                <svg class="at-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <div class="at-vbody">
+                                @if (h.Added.Count > 0 || h.Removed.Count > 0)
+                                {
+                                    <div class="at-diff">
+                                        <h3>Changes from the version before</h3>
+                                        <ul>
+                                            @foreach (var line in h.Removed) { <li class="is-del"><span aria-hidden="true">−</span><span class="visually-hidden">Removed: </span>@line</li> }
+                                            @foreach (var line in h.Added) { <li class="is-add"><span aria-hidden="true">+</span><span class="visually-hidden">Added: </span>@line</li> }
+                                        </ul>
+                                    </div>
+                                }
+                                <h3>Full terms in @("v" + v.Version)</h3>
+                                <ol class="at-vterms">
+                                    @foreach (var line in v.Terms) { <li>@TermsText.Render(line)</li> }
+                                </ol>
+                                @if (!h.IsCurrent)
+                                {
+                                    <div class="at-vactions">
+                                        <button type="button" class="at-btn-ghost at-load" data-text="@string.Join("\n", v.Terms)">Load into editor</button>
+                                        <form method="post" asp-controller="AdminTerms" asp-action="Restore"
+                                              onsubmit="return confirm('Make version @v.Version live again? It is saved as a new version, so nothing in the history is lost.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="version" value="@v.Version">
+                                            <button type="submit" class="at-btn-solid">@("Restore v" + v.Version)</button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        </details>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var text = document.getElementById("at-text");
+            var list = document.getElementById("at-preview-list");
+            var count = document.getElementById("at-count");
+            var dirty = document.getElementById("at-dirty");
+            var ver = document.getElementById("at-preview-ver");
+            var savedVer = ver.textContent;
+            var current = text.getAttribute("data-current");
+
+            // Same rules as TermsText on the server: one term per line, "1." or "-" at the start removed,
+            // everything escaped, only [text](https://...) or [text](/path) becomes a link.
+            function terms(value) {
+                return value.replace(/\r/g, "").split("\n")
+                    .map(function (l) { return l.trim().replace(/^(\d{1,2}[.)]|[-*•])\s+/, "").trim(); })
+                    .filter(function (l) { return l.length > 0; });
+            }
+            function esc(s) {
+                return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            }
+            function render(line) {
+                return esc(line).replace(/\[([^\]\[]{1,120})\]\(((?:https?:\/\/|\/)[^\s()<>"']{0,400})\)/g, function (m, label, url) {
+                    var ext = /^https?:/i.test(url);
+                    return '<a class="co-link" href="' + url + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + label + "</a>";
+                });
+            }
+            function update() {
+                var t = terms(text.value);
+                list.innerHTML = t.map(function (l) { return "<li>" + render(l) + "</li>"; }).join("") ||
+                    '<li class="at-none">Add at least one term.</li>';
+                var tooLong = t.filter(function (l) { return l.length > @TermsText.MaxTermLength; }).length;
+                count.textContent = t.length + " term" + (t.length === 1 ? "" : "s") +
+                    (t.length > @TermsText.MaxTerms ? " (too many)" : "") + (tooLong ? " · " + tooLong + " too long" : "");
+                count.classList.toggle("is-bad", t.length === 0 || t.length > @TermsText.MaxTerms || tooLong > 0);
+                var changed = terms(current).join("\n") !== t.join("\n");
+                dirty.hidden = !changed;
+                ver.textContent = changed ? "Draft · not saved yet" : savedVer;
+            }
+
+            text.addEventListener("input", update);
+            document.getElementById("at-reset").addEventListener("click", function () { text.value = current; update(); text.focus(); });
+            document.querySelectorAll(".at-load").forEach(function (b) {
+                b.addEventListener("click", function () {
+                    text.value = b.getAttribute("data-text");
+                    update();
+                    text.scrollIntoView({ behavior: "smooth", block: "center" });
+                    text.focus({ preventScroll: true });
+                });
+            });
+            document.getElementById("at-form").addEventListener("submit", function (e) {
+                if (dirty.hidden && !confirm("Nothing has changed. Save anyway?")) e.preventDefault();
+            });
+            window.addEventListener("beforeunload", function (e) { if (!dirty.hidden && !window.__atSaving) { e.preventDefault(); e.returnValue = ""; } });
+            document.getElementById("at-form").addEventListener("submit", function () { window.__atSaving = true; });
+            update();
+        })();
+    </script>
+}

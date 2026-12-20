@@ -1,0 +1,66 @@
+@model iTutor.Web.Models.LockedPageViewModel
+@{
+    ViewData["Title"] = "Unlock " + Model.Link.Name;
+    Layout = "_DashboardLayout";
+
+    var inr = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
+    string Rs(int value) => "₹" + value.ToString("N0", inr);
+    string Theme(string key) => key is "starter" or "premium" or "advance" ? key : "custom";
+    var cheapest = Model.Plans.OrderBy(p => p.PriceRupees).FirstOrDefault();
+    var names = Model.Plans.Select(p => p.Name).ToList();
+    // "It comes with the Premium plan, from ₹299." / "It comes with Premium and Advance, from ₹299."
+    var comesWith = names.Count switch
+    {
+        0 => null,
+        1 => $"It comes with the {names[0]} plan, from {Rs(cheapest!.PriceRupees)}.",
+        _ => $"It comes with {string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}, from {Rs(cheapest!.PriceRupees)}."
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-locked.css?v=1">
+}
+
+<section class="lk-page" aria-labelledby="lk-title">
+    <div class="lk-card">
+        <div class="lk-lock" aria-hidden="true">
+            <span class="lk-page-icon nb-icon" style="--nb-icon:url('/assets/neetbee/@(Model.Link.Icon).svg')"></span>
+            <span class="lk-badge"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        </div>
+        <p class="lk-kicker">Not included in your @(Model.IsFree ? "free access" : Model.CurrentPlanName + " plan")</p>
+        <h1 id="lk-title">Unlock @Model.Link.Name</h1>
+        <p class="lk-desc">@(Model.Link.Description.TrimEnd('.') + ".")@(comesWith is null ? null : " " + comesWith)</p>
+
+        @if (Model.Plans.Count > 0)
+        {
+            <div class="lk-plans">
+                @foreach (var plan in Model.Plans)
+                {
+                    var theme = Theme(plan.Key);
+                    <a class="lk-plan lk-t-@theme@(plan.IsFeatured ? " is-featured" : "")" href="@Url.Action("Checkout", "Study", new { plan = plan.Key })">
+                        @if (plan.IsFeatured)
+                        {
+                            <span class="lk-pop">MOST POPULAR</span>
+                        }
+                        <span class="lk-plan-art"><partial name="_PlanArt" model="theme" /></span>
+                        <span class="lk-plan-name">@plan.Name</span>
+                        <span class="lk-plan-sub">@plan.Subtitle</span>
+                        <span class="lk-plan-price">
+                            @if (plan.OldPriceRupees > plan.PriceRupees)
+                            {
+                                <s>@Rs(plan.OldPriceRupees)</s>
+                            }
+                            <strong>@Rs(plan.PriceRupees)</strong>
+                        </span>
+                        <span class="lk-plan-btn">Get @plan.Name <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="lk-actions">
+            <a class="lk-btn-solid" asp-controller="Study" asp-action="Pricing">Compare all plans</a>
+            <a class="lk-btn-ghost" asp-controller="@(Model.IsFree ? "Study" : "Dashboard")" asp-action="@(Model.IsFree ? "Welcome" : "Index")">@(Model.IsFree ? "Back to Welcome" : "Back to Dashboard")</a>
+        </div>
+    </div>
+</section>

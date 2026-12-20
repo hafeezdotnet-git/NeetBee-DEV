@@ -48,6 +48,8 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<iTutor.Web.Filters.ForcePasswordChangeFilter>();
     options.Filters.Add<iTutor.Web.Filters.ForceProfileFilter>();
+    // Member pages the member's plan does not include (Admin > Plan Links) are blocked, not just hidden from the menu.
+    options.Filters.Add<iTutor.Web.Filters.PlanAccessFilter>();
 }).UseServiceControllers(threeTier);
 
 // Lets the gateway handler below read the current request's correlation ID.
@@ -90,6 +92,9 @@ builder.Services.AddScoped<iTutor.Web.Services.EmailTemplateStore>();
 builder.Services.AddScoped<iTutor.Web.Services.PaymentPlanStore>();
 // Admin > Payments: payment list, member search, recording payments and reports.
 builder.Services.AddScoped<iTutor.Web.Services.PaymentAdminStore>();
+builder.Services.AddScoped<iTutor.Web.Services.CheckoutTermsStore>();
+builder.Services.AddScoped<iTutor.Web.Services.PlanAccessService>();
+builder.Services.AddScoped<iTutor.Web.Services.MemberPlanStore>();
 builder.Services.AddScoped<iTutor.Web.Services.ProviderSettingsStore>();
 builder.Services.AddScoped<iTutor.Web.Services.RevisionLessonStore>();
 // Performance Test / Mock Test history (Database\040_test_attempts.sql).

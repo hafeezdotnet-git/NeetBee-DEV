@@ -58,6 +58,8 @@
 .co-accept input:checked + .co-box svg { opacity: 1; }
 .co-accept input:focus-visible + .co-box { outline: 3px solid rgba(124, 58, 237, .45); outline-offset: 2px; }
 
+.co-terms-ver { margin: 8px 10px 0; font-size: 12.5px; color: var(--muted); }
+
 /* Notice: blue = accept the terms, purple = choose a method, green = ready. */
 .co-notice { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 14px; font-size: 16px; font-weight: 800; line-height: 1.35;
     color: #1e3a8a; background: linear-gradient(90deg, #eaf1ff, #f3f7ff); border: 1.5px solid #9db8f5; }

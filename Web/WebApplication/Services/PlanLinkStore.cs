@@ -7,7 +7,7 @@ namespace iTutor.Web.Services;
 /// <summary>
 /// Which member sidebar links each payment plan shows (dbo.SidebarLinkPlans), and the text of the Welcome page
 /// for members without a paid plan (dbo.WelcomePage). Both from Database\046_sidebar_link_plans.sql and
-/// edited in Admin > Plan Links. Links are only hidden from the menu; the pages themselves are not blocked.
+/// edited in Admin > Plan Links. Links are hidden from the menu, and PlanAccessFilter blocks the pages too.
 /// </summary>
 public sealed class PlanLinkStore(
     IConfiguration configuration, iTutor.Common.Caching.INeetBeeCache cache, PaymentPlanStore paymentPlans, ILogger<PlanLinkStore> logger)

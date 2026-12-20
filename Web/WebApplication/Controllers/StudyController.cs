@@ -560,13 +560,125 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
         });
     }
 
+    /// <summary>
+    /// Shown instead of a page the member's plan does not include (see PlanAccessFilter): what the page is and which
+    /// plans unlock it. If the plan now includes the page (e.g. they just upgraded), it opens the page instead.
+    /// </summary>
+    public async Task<IActionResult> Locked(string? page, [FromServices] PlanAccessService access, [FromServices] SidebarLinkStore sidebarLinks, CancellationToken ct)
+    {
+        var link = (await sidebarLinks.GetAllAsync(ct)).FirstOrDefault(l => string.Equals(l.Id, page, StringComparison.OrdinalIgnoreCase));
+        if (link is null) return RedirectToAction(nameof(Pricing));
+
+        var plan = await access.GetAsync(User, ct);
+        if (plan.Can(link.Controller, link.Action)) return RedirectToAction(link.Action, link.Controller);
+
+        var allowed = plan.PlansFor(link.Id);
+        IReadOnlyList<PaymentPlanRow> plans = [];
+        string currentName = "Free";
+        try
+        {
+            var active = await paymentPlans.ListActiveAsync(ct);
+            plans = active.Where(p => allowed.Count == 0 || allowed.Contains(p.Key, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (plan.PlanCode != PlanLinkStore.FreeCode)
+                currentName = (await paymentPlans.GetAsync(plan.PlanCode, ct))?.Name ?? plan.PlanCode;
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning(ex, "Locked page: plans could not be read");
+        }
+
+        logger.LogInformation("GET Study/Locked ({LinkId}) requested by {UserName}", link.Id, User.Identity?.Name);
+        return View(new LockedPageViewModel
+        {
+            Link = link,
+            CurrentPlanName = currentName,
+            IsFree = plan.PlanCode == PlanLinkStore.FreeCode,
+            Plans = plans
+        });
+    }
+
+    /// <summary>
+    /// My Plans: the member's current plan, every plan they have been enrolled in, and all their payments.
+    /// Only the signed-in member's own records are read.
+    /// </summary>
+    public async Task<IActionResult> MyPlans(
+        [FromServices] MemberPlanStore memberPlans, [FromServices] PaymentAdminStore payments, [FromServices] IUserPlanService userPlans,
+        CancellationToken ct)
+    {
+        logger.LogInformation("GET Study/MyPlans requested by {UserName}", User.Identity?.Name);
+        var planCode = await userPlans.GetPlanCodeAsync(User, ct);
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return View(new MyPlansViewModel { PlanCode = planCode, Loaded = false });
+
+        try
+        {
+            var now = DateTime.UtcNow;
+            var enrolled = await memberPlans.EnrolledAsync(userId, ct);
+            var paid = await payments.ListAsync(new PaymentFilter { UserId = userId }, 200, ct);
+            var active = await paymentPlans.ListActiveAsync(ct);
+            var current = planCode == PlanLinkStore.FreeCode ? null : await paymentPlans.GetAsync(planCode, ct);
+            return View(new MyPlansViewModel
+            {
+                PlanCode = planCode,
+                CurrentPlan = current,
+                CurrentEnrolment = enrolled.FirstOrDefault(e => e.PlanCode == planCode && e.State(now) == "active"),
+                Enrolled = enrolled,
+                Payments = paid,
+                Upgrades = active.Where(p => p.PriceRupees > (current?.PriceRupees ?? 0) && p.Key != planCode).ToList()
+            });
+        }
+        catch (SqlException ex)
+        {
+            logger.LogError(ex, "My Plans could not be loaded for {UserName}", User.Identity?.Name);
+            return View(new MyPlansViewModel { PlanCode = planCode, Loaded = false });
+        }
+    }
+
+    /// <summary>
+    /// The result of a payment: /Study/PaymentResult/{id} shows "Payment successful", "Payment failed" or
+    /// "Payment processing" for one of the signed-in member's own payments (anyone else's id gives 404).
+    /// /Study/PaymentResult?preview=success (or failed, pending) shows a labelled sample, no real payment.
+    /// The payment gateway should send members here when a payment ends.
+    /// </summary>
+    public async Task<IActionResult> PaymentResult(long? id, string? preview, [FromServices] PaymentAdminStore payments, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(preview))
+        {
+            var status = preview.ToLowerInvariant() is "failed" or "pending" ? preview.ToLowerInvariant() : "success";
+            PaymentPlanRow? samplePlan = null;
+            try { samplePlan = (await paymentPlans.ListActiveAsync(ct)).OrderByDescending(p => p.IsFeatured).FirstOrDefault(); }
+            catch (SqlException ex) { logger.LogWarning(ex, "Payment preview: plans could not be read"); }
+            var now = DateTime.UtcNow;
+            var sample = new PaymentRow(0, 0, User.Identity?.Name ?? "member", "", null, null,
+                samplePlan?.Key ?? "premium", samplePlan?.Name ?? "Premium", samplePlan?.PriceRupees ?? 299, "INR", "upi", "UPI",
+                status, "Preview", "preview", status == "failed" ? null : "PREVIEW-0000",
+                status == "failed" ? "The bank declined the payment. No money was taken." : null,
+                now, status == "success" ? now : null, null, null,
+                status == "success" ? now : null, status == "success" ? now.AddYears(1) : null);
+            return View(new PaymentResultViewModel { Payment = sample, Plan = samplePlan, IsPreview = true });
+        }
+
+        if (id is null || !int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return RedirectToAction(nameof(MyPlans));
+        var payment = (await payments.ListAsync(new PaymentFilter { UserId = userId }, 500, ct)).FirstOrDefault(p => p.Id == id);
+        if (payment is null) return NotFound();
+
+        PaymentPlanRow? plan = null;
+        if (payment.PlanCode is { Length: > 0 } code)
+        {
+            try { plan = await paymentPlans.GetAsync(code, ct); }
+            catch (SqlException ex) { logger.LogWarning(ex, "Payment result: plan {Plan} could not be read", code); }
+        }
+        logger.LogInformation("GET Study/PaymentResult/{Id} ({Status}) requested by {UserName}", payment.Id, payment.Status, User.Identity?.Name);
+        return View(new PaymentResultViewModel { Payment = payment, Plan = plan });
+    }
+
     public async Task<IActionResult> Pricing(CancellationToken ct)
     {
         logger.LogInformation("GET Study/Pricing requested by {UserName}", User.Identity?.Name);
         return View(await paymentPlans.ListActiveAsync(ct));
     }
 
-    public async Task<IActionResult> Checkout(string? plan, CancellationToken ct)
+    public async Task<IActionResult> Checkout(string? plan, [FromServices] CheckoutTermsStore checkoutTerms, CancellationToken ct)
     {
         var key = (plan ?? "premium").ToLowerInvariant();
         // A plan switched off in Admin > Payment Plans cannot be bought: fall back to Premium, then to any active plan.
@@ -576,6 +688,7 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
                   ?? active.FirstOrDefault();
         if (row is null) return RedirectToAction(nameof(Pricing));
         logger.LogInformation("GET Study/Checkout ({Plan}) requested by {UserName}", row.Key, User.Identity?.Name);
+        ViewData["CheckoutTerms"] = await checkoutTerms.GetCurrentAsync(ct);
         return View("Checkout", row);
     }
 

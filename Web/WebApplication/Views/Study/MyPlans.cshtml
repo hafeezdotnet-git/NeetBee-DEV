@@ -1,0 +1,174 @@
+@model iTutor.Web.Models.MyPlansViewModel
+@using iTutor.Web.Models
+@{
+    ViewData["Title"] = "My Plans";
+    Layout = "_DashboardLayout";
+
+    var inr = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
+    var india = TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromMinutes(330), "India", "India");
+    string Day(DateTime? utc) => utc is { } u ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), india).ToString("dd MMM yyyy") : "No end date";
+    string Rs(decimal value) => "₹" + value.ToString("N0", inr);
+    string Theme(string key) => key is "starter" or "premium" or "advance" ? key : "custom";
+    var now = DateTime.UtcNow;
+
+    var cur = Model.CurrentEnrolment;
+    int? daysLeft = cur?.ExpiresUtc is { } end ? Math.Max(0, (int)Math.Ceiling((end - now).TotalDays)) : null;
+    var usedPercent = cur?.ExpiresUtc is { } e2 && e2 > cur.StartsUtc
+        ? Math.Clamp((int)Math.Round((now - cur.StartsUtc).TotalSeconds / (e2 - cur.StartsUtc).TotalSeconds * 100), 0, 100) : 0;
+    var totalPaid = Model.Payments.Where(p => p.Status == "success").Sum(p => p.Amount);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-myplans.css?v=2">
+}
+
+<section class="mp-page" aria-labelledby="mp-title">
+    <header class="mp-hero">
+        <span class="mp-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg></span>
+        <div class="mp-hero-text">
+            <h1 id="mp-title">My <em>Plans</em></h1>
+            <p>Your current plan, every plan you've enrolled in, and all your payments.</p>
+        </div>
+        <a class="mp-hero-btn" asp-controller="Study" asp-action="Pricing">@(Model.CurrentPlan is null ? "Choose a plan" : "Compare plans")</a>
+    </header>
+
+    @if (!Model.Loaded)
+    {
+        <div class="mp-alert" role="alert">Your plans and payments could not be loaded just now. Please try again in a minute.</div>
+    }
+
+    @* ---------- Current plan ---------- *@
+    @if (Model.CurrentPlan is { } plan)
+    {
+        var theme = Theme(plan.Key);
+        <section class="mp-current mp-t-@theme" aria-label="Current plan">
+            <div class="mp-cur-art"><partial name="_PlanArt" model="theme" /></div>
+            <div class="mp-cur-main">
+                <p class="mp-cur-label"><span class="mp-pill is-active">Active</span> Current plan</p>
+                <h2>@plan.Name</h2>
+                <p class="mp-cur-sub">@plan.Subtitle</p>
+                <div class="mp-validity">
+                    <span>Valid until <b>@Day(cur?.ExpiresUtc)</b></span>
+                    @if (daysLeft is { } d)
+                    {
+                        <span class="mp-days">@(d == 1 ? "1 day left" : d + " days left")</span>
+                    }
+                </div>
+                @if (cur?.ExpiresUtc is not null)
+                {
+                    <div class="mp-bar" role="progressbar" aria-label="Plan time used" aria-valuenow="@usedPercent" aria-valuemin="0" aria-valuemax="100"><span style="width:@(usedPercent)%"></span></div>
+                }
+            </div>
+            <ul class="mp-cur-features">
+                @foreach (var f in plan.Features.Take(5))
+                {
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>@f</li>
+                }
+            </ul>
+        </section>
+    }
+    else
+    {
+        <section class="mp-current mp-free" aria-label="Current plan">
+            <div class="mp-cur-main">
+                <p class="mp-cur-label"><span class="mp-pill">Free</span> Current access</p>
+                <h2>You're on free access</h2>
+                <p class="mp-cur-sub">Choose a plan to unlock all MCQs, notes, audio Q&amp;A, mock tests and the AI doubt bot, valid till NEET 2027.</p>
+            </div>
+            <a class="mp-btn-solid" asp-controller="Study" asp-action="Pricing">See plans</a>
+        </section>
+    }
+
+    @if (Model.Upgrades.Count > 0)
+    {
+        <section class="mp-upgrades" aria-label="Upgrade options">
+            <h2 class="mp-h">@(Model.CurrentPlan is null ? "Plans you can choose" : "Upgrade your plan")</h2>
+            <div class="mp-up-grid">
+                @foreach (var up in Model.Upgrades)
+                {
+                    <a class="mp-up mp-t-@Theme(up.Key)" asp-controller="Study" asp-action="Checkout" asp-route-plan="@up.Key">
+                        <span class="mp-up-art"><partial name="_PlanArt" model="Theme(up.Key)" /></span>
+                        <span class="mp-up-text"><b>@up.Name</b><small>@up.Subtitle</small></span>
+                        <span class="mp-up-price">@Rs(up.PriceRupees)</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    @* ---------- Plans enrolled ---------- *@
+    <section class="mp-card" aria-labelledby="mp-enrolled-title">
+        <div class="mp-card-head">
+            <h2 class="mp-h" id="mp-enrolled-title">Plans enrolled</h2>
+            <span class="mp-count">@Model.Enrolled.Count</span>
+        </div>
+        @if (Model.Enrolled.Count == 0)
+        {
+            <p class="mp-empty">You haven't enrolled in a plan yet.</p>
+        }
+        else
+        {
+            <ol class="mp-enrolled">
+                @foreach (var e in Model.Enrolled)
+                {
+                    var state = e.State(now);
+                    <li class="mp-en is-@state">
+                        <span class="mp-en-art"><partial name="_PlanArt" model="Theme(e.PlanCode)" /></span>
+                        <span class="mp-en-main">
+                            <b>@e.PlanName</b>
+                            <small>@Day(e.StartsUtc) to @Day(e.ExpiresUtc)</small>
+                        </span>
+                        <span class="mp-pill is-@state">@(state == "active" ? "Active" : state == "expired" ? "Expired" : "Starts soon")</span>
+                        @if (e.Amount is { } amt)
+                        {
+                            <span class="mp-en-amt">@Rs(amt)</span>
+                        }
+                        @if (e.PaymentId is { } pid)
+                        {
+                            <a class="mp-link" asp-controller="Study" asp-action="PaymentResult" asp-route-id="@pid">Receipt</a>
+                        }
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    @* ---------- Payment history ---------- *@
+    <section class="mp-card" aria-labelledby="mp-pay-title">
+        <div class="mp-card-head">
+            <h2 class="mp-h" id="mp-pay-title">Payment history</h2>
+            @if (totalPaid > 0)
+            {
+                <span class="mp-total">Total paid <b>@Rs(totalPaid)</b></span>
+            }
+        </div>
+        @if (Model.Payments.Count == 0)
+        {
+            <p class="mp-empty">No payments yet. Payments you make for a plan will be listed here.</p>
+        }
+        else
+        {
+            <div class="mp-table-wrap">
+                <table class="mp-table">
+                    <thead>
+                        <tr><th scope="col">Date</th><th scope="col">Plan</th><th scope="col" class="mp-num">Amount</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Transaction</th><th scope="col"><span class="visually-hidden">Details</span></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pay in Model.Payments)
+                        {
+                            <tr>
+                                <td data-label="Date">@Day(pay.PaidUtc ?? pay.CreatedUtc)</td>
+                                <td data-label="Plan">@(pay.PlanName ?? pay.Description ?? "-")</td>
+                                <td data-label="Amount" class="mp-num">@Rs(pay.Amount)</td>
+                                <td data-label="Method">@PaymentLabels.Method(pay.Method)</td>
+                                <td data-label="Status"><span class="mp-pill is-@pay.Status">@PaymentLabels.Status(pay.Status)</span></td>
+                                <td data-label="Transaction">@("#" + pay.Id)@(string.IsNullOrWhiteSpace(pay.Reference) ? "" : " · " + pay.Reference)</td>
+                                <td class="mp-td-link"><a class="mp-link" asp-controller="Study" asp-action="PaymentResult" asp-route-id="@pay.Id" aria-label="Details of payment @pay.Id">Details</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>

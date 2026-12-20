@@ -1,4 +1,18 @@
+@inject iTutor.Web.Services.PlanAccessService PlanAccess
+@inject iTutor.Web.Services.PaymentPlanStore PaymentPlans
 @{
+    // Header links follow the member's plan (Admin > Plan Links), like the sidebar.
+    var access = await PlanAccess.GetAsync(User, Context.RequestAborted);
+
+    // The plan badge next to the bell: "Premium", "Advance"... or "Free".
+    var planLabel = "Free";
+    var planTheme = "free";
+    if (access.PlanCode != iTutor.Web.Services.PlanLinkStore.FreeCode)
+    {
+        try { planLabel = (await PaymentPlans.GetAsync(access.PlanCode, Context.RequestAborted))?.Name ?? access.PlanCode; }
+        catch (Microsoft.Data.SqlClient.SqlException) { planLabel = access.PlanCode; }
+        planTheme = access.PlanCode is "starter" or "premium" or "advance" ? access.PlanCode : "custom";
+    }
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var page = controller + "/" + action;
@@ -19,20 +33,50 @@
     </button>
 
     <nav class="nb-topnav" aria-label="Primary">
-        <a class="@(page == "Dashboard/Index" ? "active" : null)" asp-controller="Dashboard" asp-action="Index"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/dashboard.svg')" aria-hidden="true"></span>Home</a>
-        <a class="@(page == "Study/Courses" ? "active" : null)" asp-controller="Study" asp-action="Courses"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/book.svg')" aria-hidden="true"></span>Courses</a>
-        <a class="@(page == "Study/McqPractice" ? "active" : null)" asp-controller="Study" asp-action="McqPractice"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/target.svg')" aria-hidden="true"></span>Practice</a>
-        <a class="@(page == "Study/MockTests" ? "active" : null)" asp-controller="Study" asp-action="MockTests"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/clipboard.svg')" aria-hidden="true"></span>Mock Tests</a>
-        <a class="@(page == "Study/Features" ? "active" : null)" asp-controller="Study" asp-action="Features"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/book.svg')" aria-hidden="true"></span>Features</a>
-        <details class="nb-tools-menu">
-            <summary><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/atom.svg')" aria-hidden="true"></span>Study Tools ▾</summary>
-            <div class="nb-tools-list">
-                <a asp-controller="Study" asp-action="PreviousYearPapers">Previous Year Papers</a>
-                <a asp-controller="Study" asp-action="AudioLearning">Audio Learning</a>
-                <a asp-controller="Study" asp-action="QuestionBank">Questions &amp; Answers</a>
-                <a asp-controller="Study" asp-action="VoiceQa">Voice Q&amp;A</a>
-            </div>
-        </details>
+        @if (access.Can("Dashboard", "Index"))
+        {
+            <a class="@(page == "Dashboard/Index" ? "active" : null)" asp-controller="Dashboard" asp-action="Index"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/dashboard.svg')" aria-hidden="true"></span>Home</a>
+        }
+        else
+        {
+            @* Members whose plan has no Dashboard (e.g. free) start from the Welcome page. *@
+            <a class="@(page == "Study/Welcome" ? "active" : null)" asp-controller="Study" asp-action="Welcome"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/dashboard.svg')" aria-hidden="true"></span>Home</a>
+        }
+        @if (access.Can("Study", "Courses"))
+        {
+            <a class="@(page == "Study/Courses" ? "active" : null)" asp-controller="Study" asp-action="Courses"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/book.svg')" aria-hidden="true"></span>Courses</a>
+        }
+        @if (access.Can("Study", "McqPractice"))
+        {
+            <a class="@(page == "Study/McqPractice" ? "active" : null)" asp-controller="Study" asp-action="McqPractice"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/target.svg')" aria-hidden="true"></span>Practice</a>
+        }
+        @if (access.Can("Study", "MockTests"))
+        {
+            <a class="@(page == "Study/MockTests" ? "active" : null)" asp-controller="Study" asp-action="MockTests"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/clipboard.svg')" aria-hidden="true"></span>Mock Tests</a>
+        }
+        @if (access.Can("Study", "Features"))
+        {
+            <a class="@(page == "Study/Features" ? "active" : null)" asp-controller="Study" asp-action="Features"><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/book.svg')" aria-hidden="true"></span>Features</a>
+        }
+        @{
+            var tools = new (string Action, string Label)[]
+            {
+                ("PreviousYearPapers", "Previous Year Papers"), ("AudioLearning", "Audio Learning"),
+                ("QuestionBank", "Questions & Answers"), ("VoiceQa", "Voice Q&A")
+            }.Where(t => access.Can("Study", t.Action)).ToList();
+        }
+        @if (tools.Count > 0)
+        {
+            <details class="nb-tools-menu">
+                <summary><span class="nb-icon" style="--nb-icon:url('/assets/neetbee/atom.svg')" aria-hidden="true"></span>Study Tools ▾</summary>
+                <div class="nb-tools-list">
+                    @foreach (var tool in tools)
+                    {
+                        <a asp-controller="Study" asp-action="@tool.Action">@tool.Label</a>
+                    }
+                </div>
+            </details>
+        }
     </nav>
 
     <div class="nb-search-wrap">
@@ -46,6 +90,11 @@
     </div>
 
     <div class="nb-header-actions" id="nb-header-actions">
+        <a class="nb-plan-chip is-@planTheme" asp-controller="Study" asp-action="MyPlans" aria-label="Your plan: @planLabel. Open My Plans."
+           title="@(planTheme == "free" ? "You are on free access. See plans and payments." : "Your plan: " + planLabel + ". See your plans and payments.")">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg>
+            <span class="nb-plan-chip-text">@planLabel</span>
+        </a>
         <div class="nb-notify-wrap">
             <button class="nb-icon-btn" id="nb-notify-btn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="nb-notify-panel">
                 <span class="nb-icon" style="--nb-icon:url('/assets/neetbee/bell.svg')" aria-hidden="true"></span>
@@ -68,6 +117,10 @@
                 <svg class="nb-profile-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M6 9l6 6 6-6"/></svg>
             </summary>
             <div class="nb-popover nb-profile-list">
+                <a class="nb-profile-item" asp-controller="Study" asp-action="MyPlans">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg>
+                    My Plans &amp; Payments
+                </a>
                 <a class="nb-profile-item" asp-controller="Account" asp-action="ChangePassword">
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>
                     Change Password

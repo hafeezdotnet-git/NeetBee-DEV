@@ -68,6 +68,23 @@ body.nb-sidebar-collapsed .nb-nav-badge { display: none; }
 
 /* Phone bottom bar: five shortcuts now that Planner is included */
 @media (max-width: 760px) {
-    .nb-bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+    /* Equal columns for however many links the member's plan shows (2 to 5). */
+    .nb-bottom-nav { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .nb-bottom-nav a { font-size: 11px; }
 }
+
+/* Plan badge in the header (next to the bell): the member's plan with a small crown. Links to My Plans. */
+.nb-plan-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    text-decoration: none; white-space: nowrap; color: #5b21b6; background: #f1ebff; border: 1px solid #d8ccfb; transition: filter .15s, transform .15s; }
+.nb-plan-chip:hover { filter: brightness(.97); transform: translateY(-1px); }
+.nb-plan-chip:focus-visible { outline: 3px solid rgba(124, 58, 237, .45); outline-offset: 2px; }
+.nb-plan-chip svg { width: 17px; height: 17px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.nb-plan-chip.is-premium { color: #fff; background: linear-gradient(90deg, #7c3aed, #a855f7); border-color: transparent; }
+.nb-plan-chip.is-premium svg { color: #fde047; }
+.nb-plan-chip.is-advance { color: #fff; background: linear-gradient(90deg, #15803d, #22c55e); border-color: transparent; }
+.nb-plan-chip.is-advance svg { color: #fde047; }
+.nb-plan-chip.is-starter { color: #075985; background: #e0f2fe; border-color: #bae6fd; }
+.nb-plan-chip.is-custom { color: #9a3412; background: #ffedd5; border-color: #fed7aa; }
+.nb-plan-chip.is-free { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+.nb-plan-chip.is-free svg { fill: none; stroke-width: 1.8; }
+@media (max-width: 420px) { .nb-plan-chip { padding: 0 9px; } .nb-plan-chip-text { max-width: 72px; overflow: hidden; text-overflow: ellipsis; } }

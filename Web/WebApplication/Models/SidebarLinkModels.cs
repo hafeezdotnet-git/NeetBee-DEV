@@ -25,3 +25,12 @@ public sealed class WelcomeViewModel
     /// <summary>"free", "starter", "premium" or "advance".</summary>
     public string PlanCode { get; init; } = "free";
 }
+
+/// <summary>Study/Locked: a page the member's plan does not include, and the plans that do include it.</summary>
+public sealed class LockedPageViewModel
+{
+    public required SidebarLink Link { get; init; }
+    public required string CurrentPlanName { get; init; }
+    public bool IsFree { get; init; }
+    public IReadOnlyList<PaymentPlanRow> Plans { get; init; } = [];
+}

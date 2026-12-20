@@ -1,4 +1,5 @@
 @model iTutor.Web.Models.PaymentPlanRow
+@using iTutor.Web.Models
 @{
     ViewData["Title"] = "Checkout";
     ViewData["NoOffers"] = true;   // no ads while paying
@@ -7,11 +8,13 @@
     var inr = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
     string Rs(int value) => "₹" + value.ToString("N0", inr);
     var saving = Math.Max(0, Model.OldPriceRupees - Model.PriceRupees);
+    // The terms come from Admin > Terms & Conditions (the newest saved version).
+    var terms = ViewData["CheckoutTerms"] as CheckoutTermsVersion ?? iTutor.Web.Services.CheckoutTermsStore.BuiltIn;
     var theme = Model.Key is "starter" or "premium" or "advance" ? Model.Key : "custom";
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-checkout.css?v=10">
+    <link rel="stylesheet" href="/css/neetbee-checkout.css?v=11">
 }
 
 <section class="co-page" aria-labelledby="co-title">
@@ -49,11 +52,10 @@
                 </h2>
                 <div class="co-terms" tabindex="0" aria-label="Terms and Conditions">
                     <ol>
-                        <li>Your plan gives access to NEET BEE content until the NEET 2027 exam.</li>
-                        <li>Payments are made in Indian Rupees (INR). Prices shown include applicable taxes.</li>
-                        <li>Access is tied to your account. Sharing your login details is not permitted.</li>
-                        <li>Refunds, cancellations and plan upgrades follow our <a href="#" class="co-link">refund policy.</a></li>
-                        <li>Content is for your personal study only and may not be copied or redistributed.</li>
+                        @foreach (var term in terms.Terms)
+                        {
+                            <li>@TermsText.Render(term)</li>
+                        }
                     </ol>
                 </div>
                 <label class="co-accept">
@@ -61,6 +63,10 @@
                     <span class="co-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
                     <span>I have read and accept the Terms and Conditions.</span>
                 </label>
+                @if (terms.Version > 0)
+                {
+                    <p class="co-terms-ver">Version @terms.Version · updated @(TimeZoneInfo.ConvertTimeFromUtc(terms.CreatedUtc, TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromMinutes(330), "India", "India")).ToString("dd MMM yyyy"))</p>
+                }
             </div>
 
             <div class="co-notice" id="co-notice" role="status">

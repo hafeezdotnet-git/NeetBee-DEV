@@ -322,6 +322,7 @@ public sealed class AdminSystemController(
         ("Plan links", WebCacheKeys.PlanLinks),
         ("Welcome page", WebCacheKeys.WelcomePage),
         ("Payment plans", WebCacheKeys.PaymentPlans),
+        ("Checkout terms", WebCacheKeys.CheckoutTerms),
         ("Offers & ads", WebCacheKeys.Offers),
         ("Email provider settings", WebCacheKeys.EmailProvider),
         ("SMS / WhatsApp provider settings", WebCacheKeys.MessagingProvider),

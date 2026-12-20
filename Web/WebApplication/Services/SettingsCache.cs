@@ -14,6 +14,7 @@ public static class WebCacheKeys
     public const string SyllabusChapters = "settings:syllabus-chapters";
     public const string PlanLinks = "settings:plan-links";
     public const string WelcomePage = "settings:welcome-page";
+    public const string CheckoutTerms = "settings:checkout-terms";
 
     public static string EmailTemplate(int id) => $"settings:email-template:{id}";
 
