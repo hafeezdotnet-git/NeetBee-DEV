@@ -92,6 +92,19 @@ public sealed partial class NotificationDispatcher(
                 return fallback;
             }
 
+            // A security code (sign-in, register, password reset) must always reach the member: if its template is
+            // switched off, empty, or no longer contains {{Code}}, the built-in template is used instead.
+            var carriesCode = IsCodeEmail(type);
+            if (carriesCode && fallback is not null
+                && (!stored.IsActive || string.IsNullOrWhiteSpace(stored.Subject) || string.IsNullOrWhiteSpace(stored.HtmlContent)
+                    || stored.HtmlContent.IndexOf("{{Code}}", StringComparison.OrdinalIgnoreCase) < 0))
+            {
+                logger.LogWarning(
+                    "The \"{Name}\" email template is switched off, empty or has no {{{{Code}}}} placeholder; the built-in \"{Name}\" template was used so the {Type} code still reaches the user. Fix it in Admin > Message Templates.",
+                    name, name, type);
+                return fallback;
+            }
+
             if (!stored.IsActive)
             {
                 logger.LogWarning("The \"{Name}\" email template is switched off. {Type} email not sent.", name, type);
@@ -112,6 +125,10 @@ public sealed partial class NotificationDispatcher(
             return fallback;
         }
     }
+
+    /// <summary>Emails that carry a one-time code the user needs in order to sign in, register or reset a password.</summary>
+    private static bool IsCodeEmail(NotificationType type) =>
+        type is NotificationType.Otp or NotificationType.RegistrationCode or NotificationType.PasswordReset;
 
     /// <summary>
     /// The SMS text from Message Templates, with the values filled in. Null when the template has no SMS text
