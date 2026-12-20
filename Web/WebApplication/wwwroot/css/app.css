@@ -834,3 +834,11 @@ body.dark .reset-card .field input:not([type="hidden"]) { background-color: #0b1
         justify-content: center;
     }
 }
+
+/* Sign-in page: the padlock in the password box is drawn by its wrapper, not as the input's background image.
+   Chrome removes background images from boxes it autofills with a saved password, which hid the icon. */
+.login-card .login-password input,
+body.dark .login-card .login-password input { background-image: none !important; }
+.login-card .login-password .pw-wrap::before { content: ""; position: absolute; z-index: 1; left: 15px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); pointer-events: none; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+body.dark .login-card .login-password .pw-wrap::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9c9e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.login-card .login-password .pw-toggle { z-index: 2; }

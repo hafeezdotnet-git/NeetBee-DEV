@@ -981,6 +981,14 @@ public sealed class AuthService(
         return new AuthOutcome(AuthStatus.Ok);
     }
 
+    /// <summary>The user's own saved details, read only for the id in their token.</summary>
+    public Task<ProfileResponse?> GetProfileAsync(int userId, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking()
+            .Where(u => u.Id == userId && u.IsActive)
+            .Select(u => new ProfileResponse(u.UserName, u.Email, u.MobileNumber, u.FirstName, u.LastName,
+                u.Gender, u.Address, u.City, u.State, u.Pin))
+            .FirstOrDefaultAsync(cancellationToken);
+
     private static string ProfileText(string? value) => (value ?? string.Empty).Trim();
 
     /// <summary>

@@ -10,6 +10,9 @@ public interface IAuthService
     Task<AuthOutcome> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken cancellationToken);
     Task<AuthOutcome> UpdateProfileAsync(int userId, ProfileRequest request, CancellationToken cancellationToken);
 
+    /// <summary>The user's own saved details, or null when the account does not exist or is turned off.</summary>
+    Task<ProfileResponse?> GetProfileAsync(int userId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string query, CancellationToken cancellationToken);
 
     Task<AuthOutcome> AdminResetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken);

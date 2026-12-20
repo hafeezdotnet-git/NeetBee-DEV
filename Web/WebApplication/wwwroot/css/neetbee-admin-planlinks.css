@@ -1,0 +1,29 @@
+/* Admin > Plan Links (Views/AdminPlanLinks/Index.cshtml). Header and alerts come from neetbee-admin-plans.css. */
+.pl-card { margin: 0 0 26px; padding: 22px; background: #fff; border: 1.5px solid #e4dcf7; border-radius: 20px; box-shadow: 0 10px 30px rgba(51, 36, 107, .07); }
+.pl-table-wrap { overflow-x: auto; }
+.pl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pl-table th, .pl-table td { padding: 10px 12px; border-bottom: 1px solid #eee9fa; text-align: center; vertical-align: middle; }
+.pl-table thead th { position: sticky; top: 0; background: #faf7ff; color: #14183a; font-weight: 800; white-space: nowrap; }
+.pl-table thead th:first-child, .pl-table tbody th[scope=row] { text-align: left; }
+.pl-plan span { display: block; }
+.pl-plan-free { color: #64748b; }
+.pl-all { margin-top: 6px; padding: 3px 10px; border: 1px solid #d8ccf5; border-radius: 999px; background: #fff; color: #6d28d9; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pl-all:hover { background: #f3edff; }
+.pl-group th { padding-top: 18px; background: none; color: #7c3aed; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+.pl-name { display: block; font-weight: 700; color: #1b2550; }
+.pl-desc { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: #6b7390; }
+.pl-off { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #fef2f2; color: #b91c1c; font-size: 11.5px; font-weight: 700; }
+.pl-check { display: inline-flex; padding: 6px; cursor: pointer; }
+.pl-check input { width: 20px; height: 20px; accent-color: #7c3aed; cursor: pointer; }
+.pl-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+.pl-actions p { margin: 0; color: #6b7390; font-size: 13.5px; }
+.pl-save { padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(90deg, #7c3aed, #4c1d95); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.pl-save:disabled { opacity: .5; cursor: not-allowed; }
+.pl-welcome h2 { margin: 0 0 6px; font-size: 20px; color: #14183a; }
+.pl-help { margin: 0 0 16px; color: #5b6685; font-size: 14px; }
+.pl-help a { color: #6d28d9; font-weight: 700; }
+.pl-welcome label { display: block; margin: 14px 0 6px; font-weight: 800; font-size: 14px; color: #1b2550; }
+.pl-welcome input, .pl-welcome textarea { width: 100%; padding: 11px 14px; border: 1.5px solid #d8d4ef; border-radius: 12px; font: inherit; font-size: 15px; color: #14183a; box-sizing: border-box; }
+.pl-welcome input:focus, .pl-welcome textarea:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124, 58, 237, .14); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.dark .pl-card { background: #10244d; border-color: #2b416a; }

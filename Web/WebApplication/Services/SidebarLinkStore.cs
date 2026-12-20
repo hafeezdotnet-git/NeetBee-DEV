@@ -58,8 +58,11 @@ public sealed class SidebarLinkStore(IConfiguration configuration, iTutor.Common
         return await ReadAsync(command, ct);
     }
 
-    /// <summary>The enabled links students see, grouped in display order. Falls back to the built-in list if the table is unavailable.</summary>
-    public async Task<IReadOnlyList<SidebarGroup>> GroupedVisibleAsync(CancellationToken ct)
+    /// <summary>
+    /// The enabled links students see, grouped in display order. Falls back to the built-in list if the table is unavailable.
+    /// <paramref name="show"/> (link id -> shown?) hides the links the member's plan does not include (Admin > Plan Links).
+    /// </summary>
+    public async Task<IReadOnlyList<SidebarGroup>> GroupedVisibleAsync(CancellationToken ct, Func<string, bool>? show = null)
     {
         IReadOnlyList<SidebarLink> links;
         try
@@ -92,7 +95,7 @@ public sealed class SidebarLinkStore(IConfiguration configuration, iTutor.Common
             .ToList();
 
         return links
-            .Where(l => l.IsEnabled)
+            .Where(l => l.IsEnabled && (show is null || show(l.Id)))
             .GroupBy(l => l.GroupName)
             .Select(g => new SidebarGroup(g.Key, g.ToList()))
             .ToList();

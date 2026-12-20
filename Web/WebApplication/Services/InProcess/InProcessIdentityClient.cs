@@ -46,6 +46,16 @@ public sealed class InProcessIdentityClient(
                 input.MobileNumber, input.FirstName, input.LastName, input.Gender, input.Address, input.City, input.State, input.Pin), ct));
         });
 
+    public Task<GatewayResult<MemberProfile>> GetProfileAsync(string accessToken, CancellationToken ct) =>
+        RunAsync(async () =>
+        {
+            if (tokens.Read(accessToken) is not { } user) return Fail<MemberProfile>(NotSignedIn);
+            var p = await auth.GetProfileAsync(user.Id, ct);
+            return p is null
+                ? Fail<MemberProfile>("Account not found.")
+                : Ok(new MemberProfile(p.UserName, p.Email, p.MobileNumber, p.FirstName, p.LastName, p.Gender, p.Address, p.City, p.State, p.Pin));
+        });
+
     public Task<GatewayResult<TokenResponse>> LoginAsync(string username, string password, string captchaId, string captchaAnswer, CancellationToken ct) =>
         RunAsync(async () =>
         {

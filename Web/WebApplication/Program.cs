@@ -69,6 +69,8 @@ iTutor.Common.Caching.CachingServiceCollectionExtensions.AddCacheWarmer<iTutor.W
 
 // Plan check for the "Go Premium" button in the header (dbo.UserPlans).
 builder.Services.AddScoped<IUserPlanService, UserPlanService>();
+// Which sidebar links each payment plan shows, and the Welcome page text (Admin > Plan Links).
+builder.Services.AddScoped<iTutor.Web.Services.PlanLinkStore>();
 
 // Study Planner (Database\038_study_planner.sql): plans, schedule generation and progress, per member.
 builder.Services.AddSingleton<iTutor.Web.Services.PlannerClock>();

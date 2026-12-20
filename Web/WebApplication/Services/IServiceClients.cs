@@ -11,6 +11,8 @@ public interface IIdentityClient
     Task<GatewayResult<CaptchaChallenge>> GetCaptchaAsync(CancellationToken ct);
     Task<GatewayResult<AvailabilityResult>> CheckAvailabilityAsync(string userName, string email, CancellationToken ct);
     Task<GatewayResult<bool>> UpdateProfileAsync(string accessToken, ProfileInput input, CancellationToken ct);
+    /// <summary>The signed-in member's own saved details (the account comes from the access token).</summary>
+    Task<GatewayResult<MemberProfile>> GetProfileAsync(string accessToken, CancellationToken ct);
     Task<GatewayResult<TokenResponse>> LoginAsync(string username, string password, string captchaId, string captchaAnswer, CancellationToken ct);
     Task<GatewayResult<TokenResponse>> RefreshAsync(string refreshToken, CancellationToken ct);
     Task<GatewayResult<CurrentUser>> MeAsync(string accessToken, CancellationToken ct);

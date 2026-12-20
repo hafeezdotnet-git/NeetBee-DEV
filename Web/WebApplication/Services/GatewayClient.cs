@@ -24,6 +24,10 @@ public sealed record AvailabilityResult(bool UserNameTaken, bool EmailTaken);
 /// <summary>The details a member saves on the complete-profile page.</summary>
 public sealed record ProfileInput(string MobileNumber, string FirstName, string LastName, string Gender, string Address, string City, string State, string Pin);
 
+/// <summary>The signed-in member's own saved details, shown on Settings > Profile.</summary>
+public sealed record MemberProfile(string UserName, string Email, string? MobileNumber, string? FirstName, string? LastName,
+    string? Gender, string? Address, string? City, string? State, string? Pin);
+
 /// <summary>Calls the API Gateway (and through it, the authentication service) from the server.</summary>
 public sealed class GatewayClient(HttpClient http, IConfiguration configuration) : IIdentityClient
 {
@@ -78,6 +82,23 @@ public sealed class GatewayClient(HttpClient http, IConfiguration configuration)
                 : new GatewayResult<bool>(false, false, await ReadErrorAsync(response, ct));
         }
         catch (HttpRequestException) { return new(false, false, Unreachable); }
+    }
+
+    /// <summary>Reads the signed-in member's own details. The authentication service takes the account from the token.</summary>
+    public async Task<GatewayResult<MemberProfile>> GetProfileAsync(string accessToken, CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "api/auth/me/profile");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            using var response = await http.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GatewayResult<MemberProfile>(false, default, await ReadErrorAsync(response, ct));
+
+            var profile = await response.Content.ReadFromJsonAsync<MemberProfile>(JsonOptions, ct);
+            return profile is null ? new(false, default, Unexpected) : new(true, profile, null);
+        }
+        catch (HttpRequestException) { return new(false, default, Unreachable); }
     }
 
     public async Task<GatewayResult<TokenResponse>> LoginAsync(string username, string password, string captchaId, string captchaAnswer, CancellationToken ct)

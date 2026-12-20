@@ -1,0 +1,101 @@
+@model WelcomeViewModel
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_DashboardLayout";
+    var currentPlan = Model.Plans.FirstOrDefault(p => string.Equals(p.Key, Model.PlanCode, StringComparison.OrdinalIgnoreCase));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-welcome.css?v=1">
+}
+
+<div class="wl-page">
+    <section class="wl-hero">
+        <div class="wl-hero-copy">
+            @if (currentPlan is null)
+            {
+                <span class="wl-tag">FREE PLAN</span>
+            }
+            else
+            {
+                <span class="wl-tag wl-tag-paid">@currentPlan.Name.ToUpperInvariant() PLAN</span>
+            }
+            <h1>@Model.Text.Heading</h1>
+            @foreach (var paragraph in Model.Text.Message.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                <p>@paragraph</p>
+            }
+            @if (currentPlan is null)
+            {
+                <a class="wl-cta" asp-controller="Study" asp-action="Pricing">@Model.Text.ButtonText</a>
+            }
+            else
+            {
+                <a class="wl-cta" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
+            }
+        </div>
+        <img class="wl-hero-art" src="/img/register-students.png" alt="" width="1669" height="1024">
+    </section>
+
+    @if (currentPlan is null && Model.FreeLinks.Count > 0)
+    {
+        <section class="wl-section" aria-labelledby="wl-free-title">
+            <h2 id="wl-free-title">What you can use now</h2>
+            <div class="wl-links">
+                @foreach (var link in Model.FreeLinks)
+                {
+                    <a class="wl-link" asp-controller="@link.Controller" asp-action="@link.Action">
+                        <span class="wl-link-icon" style="--wl-icon:url('/assets/neetbee/@(link.Icon).svg')" aria-hidden="true"></span>
+                        <span>
+                            <b>@link.Name</b>
+                            <small>@link.Description</small>
+                        </span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.Plans.Count > 0)
+    {
+        <section class="wl-section" aria-labelledby="wl-plans-title">
+            <h2 id="wl-plans-title">@(currentPlan is null ? "Unlock more with a plan" : "Plans")</h2>
+            <div class="wl-plans">
+                @foreach (var plan in Model.Plans)
+                {
+                    var isCurrent = currentPlan?.Key == plan.Key;
+                    <article class="wl-plan@(plan.IsFeatured ? " is-featured" : "")@(isCurrent ? " is-current" : "")">
+                        @if (plan.IsFeatured)
+                        {
+                            <span class="wl-badge">MOST POPULAR</span>
+                        }
+                        <h3>@plan.Name</h3>
+                        <p class="wl-plan-sub">@plan.Subtitle</p>
+                        <p class="wl-price">
+                            @if (plan.OldPriceRupees > plan.PriceRupees)
+                            {
+                                <s>₹@(plan.OldPriceRupees)</s>
+                            }
+                            <b>₹@(plan.PriceRupees)</b>
+                        </p>
+                        <ul>
+                            @foreach (var feature in plan.Features.Take(5))
+                            {
+                                <li>@feature</li>
+                            }
+                        </ul>
+                        @if (isCurrent)
+                        {
+                            <span class="wl-plan-btn is-current">Your plan</span>
+                        }
+                        else
+                        {
+                            <a class="wl-plan-btn" asp-controller="Study" asp-action="Checkout" asp-route-plan="@plan.Key">Choose @plan.Name</a>
+                        }
+                    </article>
+                }
+            </div>
+            <p class="wl-more"><a asp-controller="Study" asp-action="Pricing">Compare all plan features</a></p>
+        </section>
+    }
+</div>

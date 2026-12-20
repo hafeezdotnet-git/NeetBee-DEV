@@ -67,3 +67,16 @@ public sealed class AdminChangePasswordForm
     [Display(Name = "Confirm new password")]
     public string ConfirmPassword { get; set; } = "";
 }
+
+/// <summary>Admin > Plan Links page.</summary>
+public sealed class AdminPlanLinksViewModel
+{
+    public IReadOnlyList<SidebarLink> Links { get; set; } = [];
+
+    /// <summary>Null before Database\046_sidebar_link_plans.sql has run (then every plan sees every link).</summary>
+    public PlanLinkMatrix? Matrix { get; set; }
+
+    public WelcomePageText Welcome { get; set; } = iTutor.Web.Services.PlanLinkStore.DefaultWelcome;
+
+    public string? LoadError { get; set; }
+}

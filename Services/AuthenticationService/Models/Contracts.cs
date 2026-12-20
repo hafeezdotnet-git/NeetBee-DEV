@@ -11,8 +11,8 @@ public sealed record RegisterRequest(
 
 /// <summary>Username or email plus password.</summary>
 public sealed record LoginRequest(
-    [Required, StringLength(50, MinimumLength = 3)] string Username,
-    [Required, StringLength(50, MinimumLength = 1)] string Password,
+    [Required, StringLength(80, MinimumLength = 3)] string Username,   // the sign-in page allows up to 80 characters
+    [Required, StringLength(80, MinimumLength = 1)] string Password,
     [Required, StringLength(64, MinimumLength = 32)] string CaptchaId,
     [Required, StringLength(6, MinimumLength = 6)] string CaptchaAnswer);
 
@@ -100,3 +100,7 @@ public sealed record AdminCreateUserRequest(
 
 /// <summary>The details the signed-in user saves. Every field is required.</summary>
 public sealed record ProfileRequest(string? MobileNumber, string? FirstName, string? LastName, string? Gender, string? Address, string? City, string? State, string? Pin);
+
+/// <summary>The signed-in user's own saved details (GET api/auth/me/profile).</summary>
+public sealed record ProfileResponse(string UserName, string Email, string? MobileNumber, string? FirstName, string? LastName,
+    string? Gender, string? Address, string? City, string? State, string? Pin);

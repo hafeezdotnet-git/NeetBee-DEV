@@ -1,0 +1,131 @@
+@model AdminPlanLinksViewModel
+@using iTutor.Web.Services
+@{
+    ViewData["Title"] = "Plan Links";
+    Layout = "_AdminLayout";
+    var plans = PlanLinkStore.Plans;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/neetbee-admin-plans.css?v=2">
+    <link rel="stylesheet" href="/css/neetbee-admin-planlinks.css?v=1">
+}
+
+<div class="ap-page pl-page">
+    <header class="ap-head">
+        <span class="ap-head-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/><path d="M19 15v6M16 18h6"/></svg>
+        </span>
+        <div>
+            <h1>Plan Links</h1>
+            <p>Choose which menu links members see for each payment plan. "No plan" is for members who have not paid.</p>
+        </div>
+    </header>
+
+    @if (TempData["Notice"] is string notice)
+    {
+        <div class="ap-alert is-ok" role="status">@notice</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="ap-alert is-error" role="alert">@error</div>
+    }
+    @if (Model.LoadError is not null)
+    {
+        <div class="ap-alert is-error" role="alert">@Model.LoadError</div>
+    }
+    @if (Model.Matrix is null && Model.LoadError is null)
+    {
+        <div class="ap-alert is-error" role="alert">
+            Run <code>Database\046_sidebar_link_plans.sql</code> first. Until then every member sees every link, and changes here cannot be saved.
+        </div>
+    }
+
+    <form class="pl-card" method="post" asp-controller="AdminPlanLinks" asp-action="Save">
+        @Html.AntiForgeryToken()
+        <div class="pl-table-wrap">
+            <table class="pl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Menu link</th>
+                        @foreach (var plan in plans)
+                        {
+                            <th scope="col" class="pl-plan pl-plan-@plan.Code">
+                                <span>@plan.Label</span>
+                                <button type="button" class="pl-all" data-plan="@plan.Code" aria-label="Tick or untick every link for @plan.Label">All</button>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in Model.Links.GroupBy(l => l.GroupName))
+                    {
+                        <tr class="pl-group"><th colspan="@(plans.Count + 1)" scope="colgroup">@(group.Key ?? "Main")</th></tr>
+                        foreach (var link in group)
+                        {
+                            <tr>
+                                <th scope="row">
+                                    <input type="hidden" name="links" value="@link.Id">
+                                    <span class="pl-name">@link.Name</span>
+                                    <span class="pl-desc">@link.Description</span>
+                                    @if (!link.IsEnabled)
+                                    {
+                                        <span class="pl-off" title="Turned off in Manage User Links, so no plan sees it">Off for everyone</span>
+                                    }
+                                </th>
+                                @foreach (var plan in plans)
+                                {
+                                    var on = PlanLinkStore.Shows(Model.Matrix, link.Id, plan.Code);
+                                    <td>
+                                        <label class="pl-check">
+                                            <input type="checkbox" name="plan_@plan.Code" value="@link.Id" data-plan="@plan.Code" checked="@on">
+                                            <span class="visually-hidden">@link.Name for @plan.Label</span>
+                                        </label>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pl-actions">
+            <p>Links are only hidden from the menu. Members are not blocked from a page if they open its address directly.</p>
+            <button type="submit" class="pl-save" disabled="@(Model.Matrix is null)">Save plan links</button>
+        </div>
+    </form>
+
+    <form id="welcome-page" class="pl-card pl-welcome" method="post" asp-controller="AdminPlanLinks" asp-action="SaveWelcome">
+        @Html.AntiForgeryToken()
+        <h2>Welcome page for members without a paid plan</h2>
+        <p class="pl-help">Members on "No plan" open this page after they sign in. It also lists their free links and the plans with prices from Payment Plans.
+            <a asp-controller="Study" asp-action="Welcome" target="_blank" rel="noopener">See it as a member</a></p>
+
+        <label for="wp-heading">Heading</label>
+        <input id="wp-heading" name="heading" value="@Model.Welcome.Heading" maxlength="120" required>
+
+        <label for="wp-message">Message</label>
+        <textarea id="wp-message" name="message" rows="4" maxlength="2000" required>@Model.Welcome.Message</textarea>
+
+        <label for="wp-button">Button text</label>
+        <input id="wp-button" name="buttonText" value="@Model.Welcome.ButtonText" maxlength="40" required>
+
+        <div class="pl-actions">
+            <p>The button opens Plans &amp; Pricing.</p>
+            <button type="submit" class="pl-save" disabled="@(Model.Matrix is null)">Save Welcome page</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // "All" in a column ticks every link for that plan, or unticks them all when they are already ticked.
+        document.querySelectorAll(".pl-all").forEach(function (button) {
+            button.addEventListener("click", function () {
+                var boxes = document.querySelectorAll('input[type=checkbox][data-plan="' + button.dataset.plan + '"]');
+                var allOn = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+                boxes.forEach(function (b) { b.checked = !allOn; });
+            });
+        });
+    </script>
+}

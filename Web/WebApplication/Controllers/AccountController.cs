@@ -76,7 +76,7 @@ public sealed class AccountController(IIdentityClient gateway, IConfiguration co
         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             return Redirect(model.ReturnUrl);
 
-        return RedirectToAction("Index", "Dashboard");
+        return RedirectAfterSignIn();
     }
 
     [HttpGet]
@@ -230,7 +230,7 @@ public sealed class AccountController(IIdentityClient gateway, IConfiguration co
         await SignInAsync(me.Value, signIn.Value);
         TempData.Remove("OtpEmail");
         logger.LogInformation("Email code sign-in completed for user {UserName}", me.Value.UserName);
-        return RedirectToAction("Index", "Dashboard");
+        return RedirectAfterSignIn();
     }
 
     /// <summary>
@@ -299,7 +299,7 @@ public sealed class AccountController(IIdentityClient gateway, IConfiguration co
         if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
             return Redirect(returnUrl);
 
-        return RedirectToAction("Index", "Dashboard");
+        return RedirectAfterSignIn();
     }
 
     /// <summary>Where Program.cs sends the user when Google reports a cancelled or failed sign-in.</summary>
@@ -607,7 +607,7 @@ public sealed class AccountController(IIdentityClient gateway, IConfiguration co
         logger.LogInformation("Profile completed by user {UserName}", userName);
 
         TempData["Toast"] = "Your details have been saved.";
-        return RedirectToAction("Index", "Dashboard");
+        return RedirectAfterSignIn();
     }
 
     /// <summary>Shown after an admin reset. The user picks a new password before using the app.</summary>
@@ -647,7 +647,7 @@ public sealed class AccountController(IIdentityClient gateway, IConfiguration co
         logger.LogInformation("Forced password change completed for user {UserName}", userName);
 
         TempData["Toast"] = "Your password has been changed.";
-        return RedirectToAction("Index", "Dashboard");
+        return RedirectAfterSignIn();
     }
 
     private async Task SignInAsync(CurrentUser user, TokenResponse tokens)
@@ -700,4 +700,10 @@ public sealed class AccountController(IIdentityClient gateway, IConfiguration co
 
         return value[..1] + "***" + value[at..];
     }
+
+    /// <summary>
+    /// Where a member goes straight after signing in: the Dashboard, which sends members without a paid plan
+    /// on to the Welcome page (Admin > Plan Links). The flag is only a hint; the plan is checked on the server.
+    /// </summary>
+    private RedirectToActionResult RedirectAfterSignIn() => RedirectToAction("Index", "Dashboard", new { signedIn = 1 });
 }

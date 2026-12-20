@@ -1,0 +1,46 @@
+/* Welcome page for members without a paid plan (Study/Welcome). Text is set in Admin > Plan Links. */
+.wl-page { max-width: 1240px; margin: 0 auto; padding: 18px 8px 40px; color: #1b2550; }
+.wl-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 24px; padding: 28px 32px; border-radius: 24px; background: radial-gradient(ellipse at 80% 30%, #e7d9ff, #eef7ff 45%, #fff 80%); box-shadow: 0 10px 30px rgba(30, 50, 110, .08); overflow: hidden; }
+.wl-tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.wl-tag-paid { background: #ecfdf3; color: #15803d; }
+.wl-hero h1 { margin: 12px 0 10px; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15; color: #0f173d; }
+.wl-hero p { margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: #44507a; }
+.wl-cta { display: inline-flex; margin-top: 10px; padding: 13px 26px; border-radius: 14px; background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 0 10px 22px rgba(91, 33, 214, .25); }
+.wl-cta:hover { filter: brightness(1.06); }
+.wl-hero-art { width: 100%; height: auto; max-height: 300px; object-fit: contain; }
+.wl-section { margin-top: 30px; }
+.wl-section h2 { margin: 0 0 14px; font-size: 22px; color: #0f173d; }
+.wl-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.wl-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #e3e8f7; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; transition: .15s; }
+.wl-link:hover { border-color: #a78bfa; box-shadow: 0 8px 20px rgba(91, 33, 214, .1); transform: translateY(-1px); }
+.wl-link-icon { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #f1ecff; position: relative; }
+.wl-link-icon::after { content: ""; position: absolute; inset: 9px; background: #6d28d9; -webkit-mask: var(--wl-icon) center / contain no-repeat; mask: var(--wl-icon) center / contain no-repeat; }
+.wl-link b { display: block; font-size: 15px; }
+.wl-link small { display: block; margin-top: 2px; color: #6b7390; font-size: 12.5px; }
+.wl-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.wl-plan { position: relative; display: flex; flex-direction: column; padding: 22px; border: 1.5px solid #e4dcf7; border-radius: 20px; background: #fff; box-shadow: 0 10px 26px rgba(51, 36, 107, .06); }
+.wl-plan.is-featured { border: 2px solid #a855f7; box-shadow: 0 14px 34px rgba(124, 58, 237, .16); }
+.wl-plan.is-current { border-color: #22c55e; }
+.wl-badge { position: absolute; top: -12px; right: 18px; padding: 4px 10px; border-radius: 999px; background: linear-gradient(90deg, #a855f7, #7c3aed); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+.wl-plan h3 { margin: 0; font-size: 20px; color: #14183a; }
+.wl-plan-sub { margin: 4px 0 10px; color: #6b7390; font-size: 14px; }
+.wl-price { margin: 0 0 12px; }
+.wl-price s { margin-right: 8px; color: #94a3b8; }
+.wl-price b { font-size: 30px; color: #0f173d; }
+.wl-plan ul { margin: 0 0 18px; padding: 0; list-style: none; flex: 1; }
+.wl-plan li { margin: 7px 0; padding-left: 22px; position: relative; font-size: 14px; color: #344166; }
+.wl-plan li::before { content: "✓"; position: absolute; left: 0; color: #16a34a; font-weight: 900; }
+.wl-plan-btn { display: block; padding: 12px; border-radius: 12px; background: #f1ecff; color: #5b21b6; font-weight: 800; text-align: center; text-decoration: none; }
+.wl-plan.is-featured .wl-plan-btn { background: linear-gradient(90deg, #7c3aed, #4c1d95); color: #fff; }
+.wl-plan-btn.is-current { background: #ecfdf3; color: #15803d; }
+.wl-more { margin: 14px 0 0; text-align: center; }
+.wl-more a { color: #6d28d9; font-weight: 800; }
+@media (max-width: 760px) {
+    .wl-hero { grid-template-columns: 1fr; padding: 22px; }
+    .wl-hero-art { display: none; }
+}
+body.dark .wl-hero { background: #10244d; }
+body.dark .wl-hero h1, body.dark .wl-section h2, body.dark .wl-plan h3, body.dark .wl-price b { color: #eaf2ff; }
+body.dark .wl-hero p { color: #c4d5f6; }
+body.dark .wl-link, body.dark .wl-plan { background: #10244d; border-color: #2b416a; color: #eaf2ff; }
+body.dark .wl-plan li { color: #c4d5f6; }

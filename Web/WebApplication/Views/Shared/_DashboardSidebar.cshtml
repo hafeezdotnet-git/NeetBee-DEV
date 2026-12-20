@@ -1,9 +1,15 @@
 @inject iTutor.Web.Services.SidebarLinkStore SidebarLinks
+@inject iTutor.Web.Services.PlanLinkStore PlanLinks
+@inject iTutor.Web.Services.IUserPlanService UserPlans
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var page = controller + "/" + action;
-    var groups = await SidebarLinks.GroupedVisibleAsync(Context.RequestAborted);
+    // Only the links the member's plan includes (Admin > Plan Links). "free" = no paid plan.
+    var planCode = await UserPlans.GetPlanCodeAsync(User, Context.RequestAborted);
+    var planLinks = await PlanLinks.GetAsync(Context.RequestAborted);
+    var groups = await SidebarLinks.GroupedVisibleAsync(Context.RequestAborted,
+        id => iTutor.Web.Services.PlanLinkStore.Shows(planLinks, id, planCode));
 }
 <aside id="nb-sidebar" class="nb-sidebar nb-sidebar-navy" aria-label="Dashboard navigation">
     <div class="nb-sidebar-head">

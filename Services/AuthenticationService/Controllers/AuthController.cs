@@ -341,6 +341,23 @@ public sealed class AuthController(IAuthService auth, CaptchaValidator captcha, 
         };
     }
 
+    /// <summary>The signed-in user's own saved details. The user id comes from the token, never from the request.</summary>
+    [HttpGet("me/profile")]
+    [Authorize]
+    [ProducesResponseType(typeof(ProfileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
+    {
+        var id = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (!int.TryParse(id, out var userId))
+            return Unauthorized();
+
+        var profile = await auth.GetProfileAsync(userId, cancellationToken);
+        logger.LogDebug("GET api/auth/me/profile for UserId {UserId}", userId);
+        return profile is null ? NotFound() : Ok(profile);
+    }
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]

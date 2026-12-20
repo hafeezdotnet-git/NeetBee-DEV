@@ -5,3 +5,20 @@ public sealed record SidebarLink(string Id, string? GroupName, string Controller
 
 /// <summary>A sidebar heading and its links, in display order.</summary>
 public sealed record SidebarGroup(string? Heading, IReadOnlyList<SidebarLink> Items);
+
+/// <summary>Link id -> plan codes that show it (dbo.SidebarLinkPlans). Available is false before script 046 has run.</summary>
+public sealed record PlanLinkMatrix(bool Available, Dictionary<string, List<string>> Plans);
+
+/// <summary>Editable text of the Welcome page for members without a paid plan (dbo.WelcomePage).</summary>
+public sealed record WelcomePageText(string Heading, string Message, string ButtonText);
+
+/// <summary>Study/Welcome: shown to members without a paid plan.</summary>
+public sealed class WelcomeViewModel
+{
+    public WelcomePageText Text { get; init; } = iTutor.Web.Services.PlanLinkStore.DefaultWelcome;
+    public IReadOnlyList<SidebarLink> FreeLinks { get; init; } = [];
+    public IReadOnlyList<PaymentPlanRow> Plans { get; init; } = [];
+
+    /// <summary>"free", "starter", "premium" or "advance".</summary>
+    public string PlanCode { get; init; } = "free";
+}

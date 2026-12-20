@@ -5,14 +5,48 @@ const settingsRoot = $("settings-app");
 const heroTitle = $("heroTitle"), heroSub = $("heroSub"), heroico = $("heroico");
 const panelTitle = $("panelTitle"), panelSub = $("panelSub"), panelico = $("panelico");
 const content = $("content"), photo = $("photo");
+
+// The signed-in member's own details, written into the page by the server (Views/Study/Settings.cshtml).
+const profileData = (function () { try { return JSON.parse($("profile-data").textContent || "{}"); } catch (e) { return {}; } })();
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function profileHtml(){
+  const d=profileData;
+  if(!d.loaded){return `<div class="hint">${esc(d.error||"Your profile could not be loaded. Please refresh the page.")}</div>`;}
+  const g=function(v){return `<option${d.gender===v?" selected":""}>${v}</option>`;};
+  return `<div class="formgrid" id="profileForm">
+<label class="field">First name *<input name="firstName" value="${esc(d.firstName)}" maxlength="50" autocomplete="given-name" required></label>
+<label class="field">Last name *<input name="lastName" value="${esc(d.lastName)}" maxlength="50" autocomplete="family-name" required></label>
+<label class="field">Username<input value="${esc(d.userName)}" readonly title="Your username cannot be changed"></label>
+<label class="field">Email address<input type="email" value="${esc(d.email)}" readonly title="Your email address cannot be changed here"></label>
+<label class="field">Mobile number *<div class="phone"><select disabled><option>🇮🇳 +91</option></select><input name="mobileNumber" value="${esc(d.mobileNumber)}" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" required></div></label>
+<label class="field">Gender *<select name="gender" required><option value=""${d.gender?"":" selected"}>Select</option>${g("Male")}${g("Female")}${g("Other")}</select></label>
+<label class="field full">Address *<input name="address" value="${esc(d.address)}" maxlength="200" autocomplete="street-address" required></label>
+<label class="field">City *<input name="city" value="${esc(d.city)}" maxlength="60" autocomplete="address-level2" required></label>
+<label class="field">State *<input name="state" value="${esc(d.state)}" maxlength="60" autocomplete="address-level1" required></label>
+<label class="field">PIN code *<input name="pin" value="${esc(d.pin)}" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="postal-code" required></label></div>
+<div class="hint" style="margin-top:15px">Your username and email address are used to sign in, so they cannot be changed here.</div>${footer("✓ Save changes")}`;
+}
+async function saveProfile(button){
+  const form=$("profileForm"); if(!form) return;
+  const val=function(n){const el=form.querySelector('[name="'+n+'"]');return el?el.value.trim():"";};
+  const body={firstName:val("firstName"),lastName:val("lastName"),mobileNumber:val("mobileNumber"),gender:val("gender"),address:val("address"),city:val("city"),state:val("state"),pin:val("pin")};
+  const tokenInput=settingsRoot.querySelector('input[name="__RequestVerificationToken"]');
+  button.disabled=true;
+  try{
+    const res=await fetch(profileData.saveUrl,{method:"POST",headers:{"Content-Type":"application/json","RequestVerificationToken":tokenInput?tokenInput.value:""},body:JSON.stringify(body)});
+    const result=await res.json().catch(function(){return {ok:false};});
+    if(!res.ok||!result.ok){toast(result.error||"Your details were not saved. Please try again.");return;}
+    Object.assign(profileData,body);
+    const name=(body.firstName+" "+body.lastName).trim();
+    if(name){$("profile-name").textContent=name;photo.textContent=name.split(/\s+/).slice(0,2).map(function(w){return w[0].toUpperCase();}).join("");}
+    const filled=["firstName","lastName","mobileNumber","gender","address","city","state","pin"].filter(function(k){return body[k];}).length;
+    const pct=Math.round(100*filled/8);$("profile-percent").textContent=pct+"%";$("profile-track").style.width=pct+"%";
+    toast("Your profile has been saved.");
+  }catch(e){toast("Your details were not saved. Check your connection and try again.");}
+  finally{button.disabled=false;}
+}
 const pages={
-profile:{title:"Profile Settings",sub:"Update your personal information and profile details.",icon:"♙",hero:"User Settings",heroSub:"Manage your profile, preferences, security and subscription.",html:`<div class="formgrid">
-<label class="field">Full name *<input value="Hafsa Muskan"></label><label class="field">Username *<input value="hafsamuskan735"></label>
-<label class="field">Email address *<input type="email" value="hafsamuskan735@gmail.com"></label><label class="field">Date of birth<input type="date" value="2010-11-12"></label>
-<label class="field">Mobile number<div class="phone"><select><option>🇮🇳 +91</option></select><input value="98765 43210"></div></label>
-<label class="field">Target NEET year<select><option>NEET 2027</option><option>NEET 2028</option><option>NEET 2029</option></select></label>
-<label class="field full">About me<textarea maxlength="250">NEET aspirant passionate about Biology, Chemistry and Physics.</textarea></label></div>
-<div class="hint" style="margin-top:15px">📷 Upload a JPG or PNG profile photo (maximum 2 MB) using the photo control on the left.</div>${footer("✓ Save changes")}`},
+profile:{title:"Profile Settings",sub:"Update your personal information and profile details.",icon:"♙",hero:"User Settings",heroSub:"Manage your profile, preferences, security and subscription.",html:profileHtml},
 security:{title:"Account & Security",sub:"Protect your account and manage how you sign in.",icon:"⬡",hero:"Account & Security",heroSub:"Your account safety is our priority.",html:`<div class="cols"><div class="box"><h3>🔐 Change password</h3><label class="field">Current password<input type="password" placeholder="Current password"></label><label class="field">New password<input type="password" placeholder="Create a strong password"></label><label class="field">Confirm new password<input type="password" placeholder="Re-enter new password"></label>${footer("Update password")}</div><div class="box"><h3>✓ Password guidelines</h3><div class="hint">Choose a password that is unique and difficult to guess.</div><ul class="checks"><li>At least 8 characters</li><li>Uppercase and lowercase letters</li><li>At least one number</li><li>One special character</li></ul></div></div>
 <div class="box"><h3>Account protection</h3>${toggle("🛡","Two-factor authentication","Add an extra verification step when signing in.",true)}${toggle("✉","New login alerts","Get notified when a new device signs in.",true)}</div>
 <div class="box"><h3>Recent login activity</h3><div class="saved"><span class="bookmark">💻</span><div class="savedmain"><b>Windows · Chrome</b><small>Current session · Hyderabad, India</small></div><span class="tag">This device</span></div><div class="saved"><span class="bookmark">📱</span><div class="savedmain"><b>Mobile browser</b><small>Previous session · 2 days ago</small></div></div></div>${footer("Save security settings")}`},
@@ -27,7 +61,7 @@ saved:{title:"Devices Registered",sub:"Devices where your NEETBEE account is sig
 function footer(label){return `<div class="foot"><button class="btn secondary">Cancel</button><button class="btn primary save">${label}</button></div>`}
 function toggle(icon,title,desc,on){return `<div class="toggle"><div><b>${icon}　${title}</b><small>${desc}</small></div><label class="switch"><input type="checkbox" ${on?"checked":""}><span class="slider"></span></label></div>`}
 function toast(msg="Your settings have been saved."){let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
-function render(key){let p=pages[key];settingsRoot.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===key));heroTitle.textContent=p.hero;heroSub.textContent=p.heroSub;heroico.textContent=p.icon;panelTitle.textContent=p.title;panelSub.textContent=p.sub;panelico.textContent=p.icon;content.innerHTML=p.html;wire()}
-function wire(){settingsRoot.querySelectorAll(".save").forEach(b=>b.onclick=()=>toast());settingsRoot.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{settingsRoot.querySelectorAll("[data-theme-choice]").forEach(x=>x.classList.remove("on"));b.classList.add("on");settingsRoot.classList.toggle("dark",b.dataset.themeChoice==="dark")});settingsRoot.querySelectorAll(".chip,.pref-chip").forEach(b=>b.onclick=()=>b.classList.toggle("on"));}
+function render(key){let p=pages[key];settingsRoot.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===key));heroTitle.textContent=p.hero;heroSub.textContent=p.heroSub;heroico.textContent=p.icon;panelTitle.textContent=p.title;panelSub.textContent=p.sub;panelico.textContent=p.icon;content.innerHTML=typeof p.html==="function"?p.html():p.html;wire(key)}
+function wire(key){settingsRoot.querySelectorAll(".save").forEach(b=>b.onclick=()=>key==="profile"?saveProfile(b):toast());if(key==="profile")settingsRoot.querySelectorAll(".foot .secondary").forEach(b=>b.onclick=()=>render("profile"));settingsRoot.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{settingsRoot.querySelectorAll("[data-theme-choice]").forEach(x=>x.classList.remove("on"));b.classList.add("on");settingsRoot.classList.toggle("dark",b.dataset.themeChoice==="dark")});settingsRoot.querySelectorAll(".chip,.pref-chip").forEach(b=>b.onclick=()=>b.classList.toggle("on"));}
 settingsRoot.querySelectorAll(".nav").forEach(b=>b.onclick=()=>render(b.dataset.page));document.getElementById("photoFile").onchange=e=>{let f=e.target.files[0];if(!f)return;if(!["image/jpeg","image/png"].includes(f.type)||f.size>2*1024*1024){toast("Choose a JPG or PNG under 2 MB.");return}let r=new FileReader();r.onload=()=>{photo.innerHTML=`<img src="${r.result}" alt="Profile photo">`;toast("Photo preview updated.")};r.readAsDataURL(f)};render("profile");
 })();

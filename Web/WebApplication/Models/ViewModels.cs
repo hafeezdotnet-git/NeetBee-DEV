@@ -5,12 +5,12 @@ namespace iTutor.Web.Models;
 public sealed class LoginViewModel
 {
     [Required(ErrorMessage = "Enter your email or username.")]
-    [StringLength(50, MinimumLength = 3, ErrorMessage = "Enter 3 to 50 characters.")]
+    [StringLength(80, MinimumLength = 3, ErrorMessage = "Enter 3 to 80 characters.")]
     [Display(Name = "Email or username")]
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Enter your password.")]
-    [StringLength(50, ErrorMessage = "Password must be 50 characters or fewer.")]
+    [StringLength(80, ErrorMessage = "Password must be 80 characters or fewer.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 

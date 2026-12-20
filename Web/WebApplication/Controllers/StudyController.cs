@@ -524,6 +524,42 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
         return View();
     }
 
+    /// <summary>
+    /// Welcome page for members without a paid plan: the text set in Admin > Plan Links, the links their free plan
+    /// includes, and the plans with prices. Members on "No plan" land here after signing in (see DashboardController).
+    /// </summary>
+    public async Task<IActionResult> Welcome(
+        [FromServices] PlanLinkStore planLinks, [FromServices] SidebarLinkStore sidebarLinks, [FromServices] IUserPlanService userPlans,
+        CancellationToken ct)
+    {
+        logger.LogInformation("GET Study/Welcome requested by {UserName}", User.Identity?.Name);
+
+        var matrix = await planLinks.GetAsync(ct);
+        var freeLinks = (await sidebarLinks.GroupedVisibleAsync(ct, id => PlanLinkStore.Shows(matrix, id, "free")))
+            .SelectMany(g => g.Items)
+            .Where(l => !string.Equals(l.Id, "welcome", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        IReadOnlyList<PaymentPlanRow> plans;
+        try
+        {
+            plans = await paymentPlans.ListAsync(ct);
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning(ex, "Payment plans unavailable for the Welcome page");
+            plans = [];
+        }
+
+        return View(new WelcomeViewModel
+        {
+            Text = await planLinks.GetWelcomeAsync(ct),
+            FreeLinks = freeLinks,
+            Plans = plans,
+            PlanCode = await userPlans.GetPlanCodeAsync(User, ct)
+        });
+    }
+
     public async Task<IActionResult> Pricing(CancellationToken ct)
     {
         logger.LogInformation("GET Study/Pricing requested by {UserName}", User.Identity?.Name);
@@ -545,7 +581,58 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
 
     public IActionResult Achievements() => View();
 
-    public IActionResult Settings() => View();
+    /// <summary>
+    /// Settings: the Profile section shows the signed-in member's own saved details, read with their access token,
+    /// so one member can never see another member's data.
+    /// </summary>
+    public async Task<IActionResult> Settings(
+        [FromServices] IIdentityClient identity, [FromServices] IUserPlanService userPlans, CancellationToken ct)
+    {
+        var model = new MemberSettingsViewModel
+        {
+            UserName = User.Identity?.Name ?? string.Empty,
+            PlanCode = await userPlans.GetPlanCodeAsync(User, ct)
+        };
+
+        var accessToken = await HttpContext.GetTokenAsync("access_token");
+        if (string.IsNullOrEmpty(accessToken))
+        {
+            model.LoadError = "Your session has expired. Please sign in again to see your profile.";
+            return View(model);
+        }
+
+        var profile = await identity.GetProfileAsync(accessToken, ct);
+        if (profile.Ok && profile.Value is not null)
+        {
+            model.Profile = profile.Value;
+        }
+        else
+        {
+            logger.LogWarning("Settings: profile could not be loaded for {UserName}: {Error}", User.Identity?.Name, profile.Error);
+            model.LoadError = "Your profile could not be loaded right now. Please refresh the page.";
+        }
+        return View(model);
+    }
+
+    /// <summary>Saves the signed-in member's own profile from Settings > Profile (JSON from settings.js).</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveProfile([FromBody] ProfileInput input, [FromServices] IIdentityClient identity, CancellationToken ct)
+    {
+        var accessToken = await HttpContext.GetTokenAsync("access_token");
+        if (string.IsNullOrEmpty(accessToken))
+            return Json(new { ok = false, error = "Your session has expired. Please sign in again." });
+
+        var clean = new ProfileInput(
+            (input.MobileNumber ?? "").Trim(), (input.FirstName ?? "").Trim(), (input.LastName ?? "").Trim(), (input.Gender ?? "").Trim(),
+            (input.Address ?? "").Trim(), (input.City ?? "").Trim(), (input.State ?? "").Trim(), (input.Pin ?? "").Trim());
+        var saved = await identity.UpdateProfileAsync(accessToken, clean, ct);
+        if (!saved.Ok)
+            return Json(new { ok = false, error = saved.Error ?? "Your details were not saved. Please try again." });
+
+        logger.LogInformation("Profile updated from Settings by {UserName}", User.Identity?.Name);
+        return Json(new { ok = true });
+    }
 
     public IActionResult HelpSupport() => View();
 

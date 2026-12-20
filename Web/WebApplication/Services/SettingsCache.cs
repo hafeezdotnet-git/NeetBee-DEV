@@ -12,6 +12,8 @@ public static class WebCacheKeys
     public const string MessagingProvider = "settings:messaging-provider";
     public const string EmailTemplates = "settings:email-templates";
     public const string SyllabusChapters = "settings:syllabus-chapters";
+    public const string PlanLinks = "settings:plan-links";
+    public const string WelcomePage = "settings:welcome-page";
 
     public static string EmailTemplate(int id) => $"settings:email-template:{id}";
 

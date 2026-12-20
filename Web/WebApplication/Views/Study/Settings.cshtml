@@ -1,6 +1,8 @@
+@model MemberSettingsViewModel
 @{
     ViewData["Title"] = "Settings";
     Layout = "_DashboardLayout";
+    var p = Model.Profile;
 }
 
 @section Styles {
@@ -8,10 +10,28 @@
 }
 
 @section Scripts {
-    <script src="/js/settings.js?v=6"></script>
+    @* The signed-in member's own details for the Profile section (read on the server with their access token). *@
+    <script type="application/json" id="profile-data">@Json.Serialize(new
+    {
+        loaded = p is not null,
+        error = Model.LoadError,
+        userName = p?.UserName ?? Model.UserName,
+        email = p?.Email ?? "",
+        firstName = p?.FirstName ?? "",
+        lastName = p?.LastName ?? "",
+        mobileNumber = p?.MobileNumber ?? "",
+        gender = p?.Gender ?? "",
+        address = p?.Address ?? "",
+        city = p?.City ?? "",
+        state = p?.State ?? "",
+        pin = p?.Pin ?? "",
+        saveUrl = Url.Action("SaveProfile", "Study")
+    })</script>
+    <script src="/js/settings.js?v=7"></script>
 }
 
 <div id="settings-app" class="settings-app">
+@Html.AntiForgeryToken()
 <div class="layout">
 
 <main>
@@ -26,9 +46,9 @@
 </nav>
 <div class="grid">
 <div class="leftcol">
-<aside class="profile"><div class="photo" id="photo">HM</div><label class="upload" for="photoFile">✎ Change photo</label><input id="photoFile" type="file" accept="image/png,image/jpeg" hidden>
-<h2>Hafsa Muskan</h2><p>hafsamuskan735@@gmail.com</p><span class="premium">✦ Premium Member</span>
-<div class="completion"><span>Profile completion</span><b>85%</b></div><div class="track"><i></i></div><p class="tip">A complete profile helps us personalise your NEET preparation.</p></aside>
+<aside class="profile"><div class="photo" id="photo">@Model.Initials</div><label class="upload" for="photoFile">✎ Change photo</label><input id="photoFile" type="file" accept="image/png,image/jpeg" hidden>
+<h2 id="profile-name">@Model.FullName</h2><p>@(p?.Email ?? Model.UserName)</p><span class="premium">✦ @Model.PlanLabel</span>
+<div class="completion"><span>Profile completion</span><b id="profile-percent">@Model.CompletionPercent%</b></div><div class="track"><i id="profile-track" style="width:@(Model.CompletionPercent)%"></i></div><p class="tip">A complete profile helps us personalise your NEET preparation.</p></aside>
 
 </div>
 <section class="panel"><div class="panelhead"><div class="panelico" id="panelico">♙</div><div><h2 id="panelTitle">Profile Settings</h2><p id="panelSub">Update your personal information and profile details.</p></div></div><div id="content" class="content"></div></section>
