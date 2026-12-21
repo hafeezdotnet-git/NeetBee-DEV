@@ -103,7 +103,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=31">
+    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=35">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
@@ -164,11 +164,6 @@
         </div>
         <div class="vqa-head-tools">
             <div class="vqa-menu">
-                <button type="button" class="vqa-engine vqa-voice-btn" id="vqa-menu-btn" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
-                <span id="vqa-engine-label">@(Model.AiawaazEnabled ? (Model.AzureSpeechEnabled ? "Aiawaaz voice" : "Aiawaaz voices unavailable") : (Model.AzureSpeechEnabled ? "Azure neural voice" : "Device voice"))</span>
-                    <svg class="vqa-voice-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
                 <div class="vqa-menu-panel" id="vqa-menu-panel" role="group" aria-label="Voice, speed and reading" hidden>
                     <label class="vqa-field">
                         <span>Voice</span>
@@ -300,7 +295,7 @@
                 <span class="vqa-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             </button>
             <span class="vqa-play-menu">
-                <button type="button" class="vqa-mini-settings vqa-play-settings" id="vqa-play-settings" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel">
+                <button type="button" class="vqa-mini-settings vqa-play-settings" id="vqa-play-settings" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel" style="background-color:#facc15;color:#24164f;border:2px solid #fff3a3;outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #facc15,0 0 20px 7px rgba(250,204,21,.72)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
                     <span class="vqa-mini-settings-label">Voice settings</span>
                     <svg class="vqa-voice-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -387,7 +382,7 @@
             </button>
         </span>
         <span class="vqa-mini-menu">
-            <button type="button" class="vqa-mini-settings" id="vqa-mini-settings" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel">
+            <button type="button" class="vqa-mini-settings" id="vqa-mini-settings" title="Voice, speed and reading settings" aria-haspopup="true" aria-expanded="false" aria-controls="vqa-menu-panel" style="background-color:#facc15;color:#24164f;border:2px solid #fff3a3;outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #facc15,0 0 20px 7px rgba(250,204,21,.72)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
                 <span class="vqa-mini-settings-label">Voice settings</span>
                 <svg class="vqa-voice-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -530,6 +525,6 @@
     <script src="/js/saved-questions.js?v=1"></script>
     <!-- In the Android app: the phone's text-to-speech as speechSynthesis. Must load before voice-qa.js. -->
     <script src="/js/native-speech.js?v=1"></script>
-    <script src="/js/voice-qa.js?v=24"></script>
+    <script src="/js/voice-qa.js?v=25"></script>
     <script src="/js/styled-select.js?v=2"></script>
 }

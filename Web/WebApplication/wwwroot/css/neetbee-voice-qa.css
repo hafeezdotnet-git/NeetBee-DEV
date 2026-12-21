@@ -1255,3 +1255,27 @@ body.neetbee-theme.dark .vqa-voice-btn svg { color: #b4a9ff; }
         min-width: 0;
     }
 }
+
+/* Highlight the player voice settings control. */
+.vqa-play-settings,
+.vqa-mini-settings {
+    border: 2px solid #fff3a3;
+    background: #facc15;
+    color: #24164f;
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #facc15, 0 0 20px 7px rgba(250, 204, 21, .72);
+}
+.vqa-play-settings svg,
+.vqa-mini-settings svg { color: #24164f; }
+
+.vqa-play-settings:hover,
+.vqa-play-settings[aria-expanded="true"],
+.vqa-mini-settings:hover,
+.vqa-mini-settings[aria-expanded="true"] {
+    border-color: #ffffff;
+    background: #ffe45c;
+    color: #24164f;
+    outline-color: #ffffff;
+    box-shadow: 0 0 0 6px #facc15, 0 0 24px 9px rgba(250, 204, 21, .82);
+}

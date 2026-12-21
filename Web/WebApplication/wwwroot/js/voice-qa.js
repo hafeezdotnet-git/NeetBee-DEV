@@ -615,7 +615,7 @@
                         }
                         useAzure = false;
                         audio = null;
-                        els.engine.textContent = "Device voice";
+                        if (els.engine) els.engine.textContent = "Device voice";
                         describeBrowserVoice();
                         continue; // retry the same piece with browser speech
                     }
@@ -912,14 +912,14 @@
     if (els.mode) els.mode.addEventListener("change", saveSettings);
     if (els.repeat) els.repeat.addEventListener("change", saveSettings);
 
-    // ---------- Kebab menu ----------
-    // One settings panel (Voice, Speed, Read, Speak only), opened from the header button or from the play bar's
+    // ---------- Voice settings menu ----------
+    // One settings panel (Voice, Speed, Read, Speak only), opened from the play bar's
     // "Voice settings" buttons (main Play bar and floating play bar). It moves under whichever button opened it, so the same controls (and their saved
     // values) are used in both places.
-    let menuBtn = $("vqa-menu-btn");
-    const headerMenuBtn = menuBtn;
+    const headerMenuBtn = $("vqa-menu-btn");
     const miniMenuBtn = $("vqa-mini-settings");
     const playMenuBtn = $("vqa-play-settings");
+    let menuBtn = headerMenuBtn || playMenuBtn || miniMenuBtn;
     const menuPanel = $("vqa-menu-panel");
     const headerMenuHome = menuPanel ? menuPanel.parentElement : null;
     const miniMenuHome = miniMenuBtn ? miniMenuBtn.parentElement : null;
@@ -938,15 +938,15 @@
         if (home && menuPanel.parentElement !== home) home.appendChild(menuPanel);
         setMenu(true, fromKeyboard);
     }
-    // Used by the play bar: when it hides, a panel opened from it closes and goes back under the header button.
+    // Used by the play bar: when it hides, a panel opened from it closes and returns to its header container.
     const closeMiniMenu = () => {
         if (!menuPanel || menuBtn !== miniMenuBtn) return;
         setMenu(false);
-        menuBtn = headerMenuBtn;
+        menuBtn = headerMenuBtn || playMenuBtn || miniMenuBtn;
         if (headerMenuHome && menuPanel.parentElement !== headerMenuHome) headerMenuHome.appendChild(menuPanel);
     };
-    if (headerMenuBtn && menuPanel) {
-        headerMenuBtn.addEventListener("click", (event) => {
+    if (menuPanel && menuBtn) {
+        if (headerMenuBtn) headerMenuBtn.addEventListener("click", (event) => {
             event.stopPropagation();
             openFrom(headerMenuBtn, headerMenuHome, event.detail === 0);
         });
