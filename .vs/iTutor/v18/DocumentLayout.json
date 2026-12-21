@@ -1,12 +1,56 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6A1E5B3C-7D2F-4E8A-9B1C-2F3D4E5A6B03}|Web\\WebApplication\\iTutor.WebApplication.csproj|d:\\github\\neet-bee\\neetbee-dev\\web\\webapplication\\web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
+      "RelativeMoniker": "D:0:0:{6A1E5B3C-7D2F-4E8A-9B1C-2F3D4E5A6B03}|Web\\WebApplication\\iTutor.WebApplication.csproj|solutionrelative:web\\webapplication\\web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A1E5B3C-7D2F-4E8A-9B1C-2F3D4E5A6B03}|Web\\WebApplication\\iTutor.WebApplication.csproj|d:\\github\\neet-bee\\neetbee-dev\\web\\webapplication\\itutor.webapplication.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{6A1E5B3C-7D2F-4E8A-9B1C-2F3D4E5A6B03}|Web\\WebApplication\\iTutor.WebApplication.csproj|solutionrelative:web\\webapplication\\itutor.webapplication.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Web.config",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Web\\WebApplication\\Web.config",
+              "RelativeDocumentMoniker": "Web\\WebApplication\\Web.config",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Web\\WebApplication\\Web.config",
+              "RelativeToolTip": "Web\\WebApplication\\Web.config",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
+              "WhenOpened": "2026-12-21T14:30:38.634Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "iTutor.WebApplication",
+              "DocumentMoniker": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Web\\WebApplication\\iTutor.WebApplication.csproj",
+              "RelativeDocumentMoniker": "Web\\WebApplication\\iTutor.WebApplication.csproj",
+              "ToolTip": "D:\\Github\\NEET-Bee\\NeetBee-DEV\\Web\\WebApplication\\iTutor.WebApplication.csproj",
+              "RelativeToolTip": "Web\\WebApplication\\iTutor.WebApplication.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-21T14:30:34.419Z",
+              "EditorCaption": "",
+              "OwnerCaption": "iTutor.WebApplication"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

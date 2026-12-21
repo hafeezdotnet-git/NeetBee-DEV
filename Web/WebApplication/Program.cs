@@ -25,6 +25,16 @@ builder.AddNeetBeeLogging("web");
 // ---- Architecture ("Architecture:EnableThreeTier"): Y = three-tier, anything else = the existing architecture ----
 var architecture = ArchitectureSettings.From(builder.Configuration);
 var threeTier = architecture.Mode == ArchitectureMode.ThreeTier;
+var configuredJwtSigningKey = builder.Configuration["Authentication:Jwt:SigningKey"];
+Log.Information(
+    "Startup configuration: environment={Environment}; contentRoot={ContentRoot}; architecture={Architecture}; architectureSettingPresent={ArchitectureSettingPresent}; connectionStringConfigured={ConnectionStringConfigured}; jwtSigningKeyConfigured={JwtSigningKeyConfigured}; jwtSigningKeyLength={JwtSigningKeyLength}",
+    builder.Environment.EnvironmentName,
+    builder.Environment.ContentRootPath,
+    architecture.Mode,
+    !string.IsNullOrWhiteSpace(architecture.ConfiguredValue),
+    !string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("NeetBee")),
+    !string.IsNullOrWhiteSpace(configuredJwtSigningKey),
+    configuredJwtSigningKey?.Length ?? 0);
 
 // Site root holding the static NEET BEE pages (index.html, css, js, assets, login).
 // Default: this project folder (backend\WebApplication).
@@ -116,8 +126,16 @@ builder.Services.AddHttpClient<iTutor.Web.Services.WhatsAppClient>(client =>
 });
 
 // Accounts, tutorial and email: in this process (three-tier) or over HTTP (existing architecture).
-if (threeTier) builder.Services.AddThreeTierServices(builder.Configuration);
-else builder.Services.AddRemoteServices(builder.Configuration);
+try
+{
+    if (threeTier) builder.Services.AddThreeTierServices(builder.Configuration);
+    else builder.Services.AddRemoteServices(builder.Configuration);
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Startup failed while registering services for architecture {Architecture}", architecture.Mode);
+    throw;
+}
 
 // The access and refresh tokens live inside this encrypted, HttpOnly cookie. JavaScript never sees them.
 var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -8,7 +8,7 @@
 		and cannot be built with the .NET 11 SDK and its android/ios workloads.
 	-->
 	<PropertyGroup>
-		<TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
+		<TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>iTutor.Mobile</RootNamespace>
