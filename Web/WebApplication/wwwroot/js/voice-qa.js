@@ -374,6 +374,12 @@
         await new Promise((resolve, reject) => {
             audio = sharedAudio;
             audio.src = url;
+            // Aiawaaz returns rendered MP3 audio without a rate option in the
+            // current API request, so apply the selected rate to the player.
+            // Azure already synthesizes at the requested rate server-side.
+            audio.playbackRate = useAiawaaz ? (Number(rate) || 1) : 1;
+            if ("preservesPitch" in audio) audio.preservesPitch = true;
+            else if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
             finishCurrent = resolve;
             audio.onended = resolve;
             audio.onerror = () => reject(Object.assign(new Error("Audio playback failed"), { fallback: true }));

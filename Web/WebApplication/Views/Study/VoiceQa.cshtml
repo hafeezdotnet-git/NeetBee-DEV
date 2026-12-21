@@ -103,7 +103,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=26">
+    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=28">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
 }
 
@@ -172,7 +172,7 @@
                 <div class="vqa-menu-panel" id="vqa-menu-panel" role="group" aria-label="Voice, speed and reading" hidden>
                     <label class="vqa-field">
                         <span>Voice</span>
-                        <span class="vqa-select-wrap @(Model.AiawaazEnabled ? "" : "vqa-select-flag")">
+                        <span class="vqa-select-wrap vqa-voice-select @(Model.AiawaazEnabled ? "" : "vqa-select-flag")">
                             @if (!Model.AiawaazEnabled)
                             {
                                 <span class="vqa-flag" aria-hidden="true"></span>
@@ -184,7 +184,7 @@
                                 }
                                 @if (Model.Voices.Count == 0)
                                 {
-                                    <option value="">No English voices available</option>
+                                    <option value="">No voices available</option>
                                 }
                             </select>
                         </span>
@@ -466,19 +466,22 @@
             var bodyId = $"vqa-body-{q.Number}";
             <li class="vqa-card@(first ? " is-open" : null)" data-q="@q.Number" data-id="@q.Id">
                 <div class="vqa-card-head">
-                    <span class="vqa-num" aria-hidden="true">@q.Number</span>
+                    <div class="vqa-card-meta">
+                        <span class="vqa-num" aria-hidden="true">@q.Number</span>
+                        <span class="vqa-tag vqa-tag-@q.Subject.ToLowerInvariant()">@q.Subject › NEET @q.Year@(string.IsNullOrEmpty(q.Topic) ? null : " › " + q.Topic)</span>
+                        <button type="button" class="vqa-icon-btn vqa-bookmark" aria-pressed="false" aria-label="Bookmark question @q.Number" data-bookmark="@q.Id" data-question="@(System.Text.Json.JsonSerializer.Serialize(new { id = q.Id, subject = q.Subject, year = q.Year, topic = q.Topic, text = q.Text, options = q.Options, correctIndex = q.CorrectIndex, explanation = q.Explanation }))">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+                        </button>
+                        <button type="button" class="vqa-icon-btn vqa-chevron" tabindex="-1" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                    </div>
                     <h2 class="vqa-q" data-seg="q@(q.Number)" data-say="Question @q.Number. @q.Text">
                         <button type="button" class="vqa-toggle" aria-expanded="@(first ? "true" : "false")" aria-controls="@bodyId">
                             <span class="vqa-tag vqa-tag-@q.Subject.ToLowerInvariant()">@q.Subject · NEET @q.Year@(string.IsNullOrEmpty(q.Topic) ? null : " · " + q.Topic)</span>
                             <span class="visually-hidden">Question @q.Number: </span>@q.Text
                         </button>
                     </h2>
-                    <button type="button" class="vqa-icon-btn vqa-bookmark" aria-pressed="false" aria-label="Bookmark question @q.Number" data-bookmark="@q.Id" data-question="@(System.Text.Json.JsonSerializer.Serialize(new { id = q.Id, subject = q.Subject, year = q.Year, topic = q.Topic, text = q.Text, options = q.Options, correctIndex = q.CorrectIndex, explanation = q.Explanation }))">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-                    </button>
-                    <button type="button" class="vqa-icon-btn vqa-chevron" tabindex="-1" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
                 </div>
 
                 <div class="vqa-card-body" id="@bodyId" @(first ? null : "hidden")>
@@ -527,6 +530,6 @@
     <script src="/js/saved-questions.js?v=1"></script>
     <!-- In the Android app: the phone's text-to-speech as speechSynthesis. Must load before voice-qa.js. -->
     <script src="/js/native-speech.js?v=1"></script>
-    <script src="/js/voice-qa.js?v=23"></script>
+    <script src="/js/voice-qa.js?v=24"></script>
     <script src="/js/styled-select.js?v=2"></script>
 }

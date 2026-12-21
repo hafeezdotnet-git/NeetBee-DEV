@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using System.Text.RegularExpressions;
 using System.Text.Json;
 using iTutor.Web.Models;
 
@@ -9,7 +8,7 @@ namespace iTutor.Web.Services;
 public interface IAiawaazSpeechService
 {
     bool IsConfigured { get; }
-    Task<IReadOnlyList<SpeechVoice>> GetEnglishVoicesAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<SpeechVoice>> GetVoicesAsync(CancellationToken cancellationToken);
     Task<SpeechResult> SpeakAsync(string text, string voice, CancellationToken cancellationToken);
 }
 
@@ -19,7 +18,7 @@ public sealed class AiawaazSpeechService(HttpClient http, IConfiguration configu
     private string? ApiKey => configuration["Aiawaaz:ApiKey"];
     public bool IsConfigured => !string.IsNullOrWhiteSpace(ApiKey);
 
-    public async Task<IReadOnlyList<SpeechVoice>> GetEnglishVoicesAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SpeechVoice>> GetVoicesAsync(CancellationToken cancellationToken)
     {
         if (!IsConfigured) return [];
 
@@ -31,7 +30,7 @@ public sealed class AiawaazSpeechService(HttpClient http, IConfiguration configu
         if (voices is null) return [];
 
         return voices.Value.EnumerateArray().Select(ParseVoice).Where(v => v is not null)
-            .Select(v => v!).Where(IsEnglishVoice).Select(ToSpeechVoice).ToList();
+            .Select(v => v!).Select(ToSpeechVoice).ToList();
     }
 
     public async Task<SpeechResult> SpeakAsync(string text, string voice, CancellationToken cancellationToken)
@@ -77,10 +76,7 @@ public sealed class AiawaazSpeechService(HttpClient http, IConfiguration configu
         if (string.IsNullOrWhiteSpace(id)) return null;
         var name = ReadString(item, "name", "display_name", "displayName", "voice_name", "voice") ?? id;
         var gender = ReadString(item, "gender", "sex", "voice_gender", "gender_name") ?? "Voice";
-        // Aiawaaz account/API versions expose locale metadata under different property names and
-        // sometimes nest it. Search the full voice record so those variants still filter correctly.
-        var language = name + " " + item.ToString();
-        return new VoiceCandidate(id, name, gender, language);
+        return new VoiceCandidate(id, name, gender);
     }
 
     private static string? ReadString(JsonElement value, params string[] names)
@@ -96,16 +92,6 @@ public sealed class AiawaazSpeechService(HttpClient http, IConfiguration configu
         return null;
     }
 
-    private static bool IsEnglishVoice(VoiceCandidate voice)
-    {
-        var info = voice.LanguageInfo;
-        return info.Contains("english", StringComparison.OrdinalIgnoreCase)
-            || info.Contains("en-in", StringComparison.OrdinalIgnoreCase)
-            || info.Contains("en_in", StringComparison.OrdinalIgnoreCase)
-            // Some catalog records use ISO language codes instead of a language name.
-            || Regex.IsMatch(info, "(?<![a-z])(?:en|eng)(?:[-_][a-z]{2})?(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    }
-
     private static SpeechVoice ToSpeechVoice(VoiceCandidate voice)
     {
         var gender = voice.Gender.Equals("male", StringComparison.OrdinalIgnoreCase) ? "Male"
@@ -115,5 +101,5 @@ public sealed class AiawaazSpeechService(HttpClient http, IConfiguration configu
         return new SpeechVoice(voice.Id, displayName, voice.Gender, voice.Name);
     }
 
-    private sealed record VoiceCandidate(string Id, string Name, string Gender, string LanguageInfo);
+    private sealed record VoiceCandidate(string Id, string Name, string Gender);
 }

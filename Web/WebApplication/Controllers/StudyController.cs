@@ -115,7 +115,7 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
                 speechEnabled = false;
                 try
                 {
-                    voices = await aiawaaz.GetEnglishVoicesAsync(cancellationToken);
+                    voices = await aiawaaz.GetVoicesAsync(cancellationToken);
                     speechEnabled = aiawaaz.IsConfigured && voices.Count > 0;
                 }
                 catch (HttpRequestException ex)
