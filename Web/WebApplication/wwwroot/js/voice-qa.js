@@ -225,7 +225,8 @@
     };
     const totalQuestions = Number(root.dataset.total) || 0;
 
-    let useAzure = root.dataset.azure === "true";
+    const useAiawaaz = root.dataset.aiawaaz === "true";
+    let useAzure = root.dataset.azure === "true" || useAiawaaz;
     let session = 0;          // bumped on every start/stop; stale callbacks compare against it
     let state = "idle";       // idle | playing | paused
     let queue = [];
@@ -350,7 +351,7 @@
                 headers: { "Content-Type": "application/json", "RequestVerificationToken": antiForgery },
                 body: JSON.stringify({ text, voice, rate: Number(rate) })
             }).then(async (res) => {
-                if (res.status === 503) throw Object.assign(new Error("Azure speech is not configured"), { fallback: true });
+                if (res.status === 503) throw Object.assign(new Error(useAiawaaz ? "Aiawaaz is not configured" : "Azure speech is not configured"), { fallback: true });
                 if (!res.ok) throw Object.assign(new Error(`Speech request failed (${res.status})`), { fallback: true });
                 return URL.createObjectURL(await res.blob());
             });
@@ -601,6 +602,11 @@
                 } catch (err) {
                     if (id !== session) return;
                     if (useAzure && err.fallback) {
+                        if (useAiawaaz) {
+                            showNote(`Could not play Aiawaaz audio: ${err.message}`);
+                            stop();
+                            return;
+                        }
                         useAzure = false;
                         audio = null;
                         els.engine.textContent = "Device voice";

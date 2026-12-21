@@ -13,7 +13,7 @@ namespace iTutor.Web.Controllers;
 /// inside the dashboard layout. Voice Q&amp;A data, saved progress and speech come from TutorialService.
 /// </summary>
 [Authorize]
-public sealed class StudyController(ILogger<StudyController> logger, ITutorialClient tutorial, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans, TestAttemptStore testAttempts) : Controller
+public sealed class StudyController(ILogger<StudyController> logger, ITutorialClient tutorial, IAiawaazSpeechService aiawaaz, IConfiguration configuration, QuestionCache questionCache, RevisionLessonStore revisionLessons, PaymentPlanStore paymentPlans, TestAttemptStore testAttempts) : Controller
 {
     /// <summary>Cookie that remembers the rows-per-page choice (set by voice-qa.js).</summary>
     private const string VoiceQaSizeCookie = "neetbee-vqa-size";
@@ -106,8 +106,26 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
                 result = await tutorial.GetQuestionsAsync(accessToken, filter, shownPage, pageSize, cancellationToken);
             }
 
+            var useAiawaaz = (configuration["AUDIO_VENDOR"] ?? "").Contains("aiawaaz", StringComparison.OrdinalIgnoreCase);
+            IReadOnlyList<SpeechVoice> voices = meta.Voices;
+            var speechEnabled = meta.SpeechConfigured;
+            if (useAiawaaz)
+            {
+                voices = [];
+                speechEnabled = false;
+                try
+                {
+                    voices = await aiawaaz.GetEnglishVoicesAsync(cancellationToken);
+                    speechEnabled = aiawaaz.IsConfigured && voices.Count > 0;
+                }
+                catch (HttpRequestException ex)
+                {
+                    logger.LogWarning(ex, "Aiawaaz voice list could not be loaded");
+                }
+            }
             return View(new VoiceQaPage(result.Questions, shownPage, rows, result.Total, filter,
-                meta.Subjects, years, meta.Voices, meta.SpeechConfigured, Resume: resume));
+                meta.Subjects, years, voices, speechEnabled,
+                Resume: resume, AiawaazEnabled: useAiawaaz));
         }
         catch (HttpRequestException ex)
         {
@@ -157,7 +175,10 @@ public sealed class StudyController(ILogger<StudyController> logger, ITutorialCl
 
         try
         {
-            var result = await tutorial.SpeakAsync(accessToken, request.Text ?? "", request.Voice ?? "", request.Rate, cancellationToken);
+            var useAiawaaz = (configuration["AUDIO_VENDOR"] ?? "").Contains("aiawaaz", StringComparison.OrdinalIgnoreCase);
+            var result = useAiawaaz
+                ? await aiawaaz.SpeakAsync(request.Text ?? "", request.Voice ?? "", cancellationToken)
+                : await tutorial.SpeakAsync(accessToken, request.Text ?? "", request.Voice ?? "", request.Rate, cancellationToken);
             if (result.Audio is null) return StatusCode(result.StatusCode);
 
             return File(result.Audio, "audio/mpeg");

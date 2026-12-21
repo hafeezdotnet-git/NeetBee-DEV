@@ -131,6 +131,8 @@ services:
       Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
       ConnectionStrings__NeetBee: "Server=neetbee-sqlserver,1433;Database=NEET_BEE;User ID=sa;Password=${SA_PASSWORD:?Set SA_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
       Gateway__BaseUrl: http://gateway:8080
+      AUDIO_VENDOR: ${AUDIO_VENDOR:-}
+      Aiawaaz__ApiKey: ${AIAWAAZ_API_KEY:-}
       # Google sign-in. Optional: when empty, the Google buttons show a "not set up" message.
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}

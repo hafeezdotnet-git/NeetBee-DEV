@@ -55,6 +55,11 @@ builder.Services.AddControllersWithViews(options =>
 // Lets the gateway handler below read the current request's correlation ID.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<CorrelationIdHandler>();
+builder.Services.AddHttpClient<iTutor.Web.Services.IAiawaazSpeechService, iTutor.Web.Services.AiawaazSpeechService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["Aiawaaz:BaseUrl"] ?? "https://app.aiawaaz.io/");
+    client.Timeout = TimeSpan.FromMinutes(2);
+});
 
 // Learning progress for the dashboard. Returns empty progress until a progress store is connected.
 builder.Services.AddScoped<IStudentProgressService, StudentProgressService>();

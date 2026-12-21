@@ -62,7 +62,8 @@ public sealed record VoiceQaPage(
     IReadOnlyList<SpeechVoice> Voices,
     bool AzureSpeechEnabled,
     string? LoadError = null,
-    VoiceQaResume? Resume = null)
+    VoiceQaResume? Resume = null,
+    bool AiawaazEnabled = false)
 {
     public int TotalPages => Filter.ShowAll ? 1 : Math.Max(1, (int)Math.Ceiling(TotalQuestions / (double)PageSize));
     public int FirstNumber => TotalQuestions == 0 ? 0 : Filter.ShowAll ? 1 : (Page - 1) * PageSize + 1;
