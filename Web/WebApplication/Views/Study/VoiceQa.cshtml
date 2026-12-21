@@ -103,8 +103,29 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=35">
+    <link rel="stylesheet" href="/css/neetbee-voice-qa.css?v=37">
     <link rel="stylesheet" href="/css/neetbee-dropdown.css?v=1">
+    <style>
+        .vqa .vqa-card-head { display: block !important; width: 100%; }
+        .vqa .vqa-card-meta { display: flex !important; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+        .vqa .vqa-card-meta > .vqa-tag {
+            display: inline-block !important;
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .vqa .vqa-q {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0;
+            margin: 12px 0 0 !important;
+            flex: none;
+        }
+        .vqa .vqa-q .vqa-toggle { display: block; width: 100%; }
+    </style>
 }
 
 @Html.AntiForgeryToken()
@@ -164,6 +185,9 @@
         </div>
         <div class="vqa-head-tools">
             <div class="vqa-menu">
+                <button type="button" id="vqa-menu-btn" hidden aria-hidden="true" tabindex="-1">
+                    <span id="vqa-engine-label">@(Model.AiawaazEnabled ? (Model.AzureSpeechEnabled ? "Aiawaaz voice" : "Aiawaaz voices unavailable") : (Model.AzureSpeechEnabled ? "Azure neural voice" : "Device voice"))</span>
+                </button>
                 <div class="vqa-menu-panel" id="vqa-menu-panel" role="group" aria-label="Voice, speed and reading" hidden>
                     <label class="vqa-field">
                         <span>Voice</span>
@@ -473,7 +497,6 @@
                     </div>
                     <h2 class="vqa-q" data-seg="q@(q.Number)" data-say="Question @q.Number. @q.Text">
                         <button type="button" class="vqa-toggle" aria-expanded="@(first ? "true" : "false")" aria-controls="@bodyId">
-                            <span class="vqa-tag vqa-tag-@q.Subject.ToLowerInvariant()">@q.Subject · NEET @q.Year@(string.IsNullOrEmpty(q.Topic) ? null : " · " + q.Topic)</span>
                             <span class="visually-hidden">Question @q.Number: </span>@q.Text
                         </button>
                     </h2>
@@ -525,6 +548,6 @@
     <script src="/js/saved-questions.js?v=1"></script>
     <!-- In the Android app: the phone's text-to-speech as speechSynthesis. Must load before voice-qa.js. -->
     <script src="/js/native-speech.js?v=1"></script>
-    <script src="/js/voice-qa.js?v=25"></script>
+    <script src="/js/voice-qa.js?v=26"></script>
     <script src="/js/styled-select.js?v=2"></script>
 }
