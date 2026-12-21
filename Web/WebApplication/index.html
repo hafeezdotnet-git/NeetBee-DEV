@@ -571,7 +571,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <span class="nb-abs" style="--x:62;--g:10.500"><svg class="nb-i gold" style="--w:24" aria-hidden="true"><use href="#nb-trophy"/></svg><span class="nb-t " style="letter-spacing:-0.0167em;margin-right:0.0167em">Trusted by 1 Lakh+ NEET Aspirants</span></span><i class="nb-sep" style="--x:354"></i>
 <span class="nb-abs nb-top-2" style="--x:382;--g:11"><svg class="nb-i " style="--w:24" aria-hidden="true"><use href="#nb-play"/></svg><span class="nb-t " style="letter-spacing:-0.0103em;margin-right:0.0103em">Expert Faculty</span></span><i class="nb-sep nb-top-2" style="--x:535.500"></i>
 <span class="nb-abs nb-top-3" style="--x:558;--g:12.500"><svg class="nb-i " style="--w:26" aria-hidden="true"><use href="#nb-layers"/></svg><span class="nb-t " style="letter-spacing:-0.0248em;margin-right:0.0248em">Concepts&nbsp; •&nbsp; Practice&nbsp; •&nbsp; Revision&nbsp; •&nbsp; Tests</span></span>
-<a class="nb-abs nb-top-phone" href="tel:+919876543210" style="--x:1393;--g:10"><svg class="nb-i " style="--w:21" aria-hidden="true"><use href="#nb-phone"/></svg><span class="nb-t " style="letter-spacing:-0.0381em;margin-right:0.0381em">+91 98765 43210</span></a><i class="nb-sep nb-top-phone" style="--x:1554"></i>
+<a class="nb-abs nb-top-phone" href="tel:+918688137007" style="--x:1393;--g:10"><svg class="nb-i " style="--w:21" aria-hidden="true"><use href="#nb-phone"/></svg><span class="nb-t " style="letter-spacing:-0.0381em;margin-right:0.0381em">+91 86881 37007</span></a><i class="nb-sep nb-top-phone" style="--x:1554"></i>
 <a class="nb-abs nb-top-mail" href="mailto:support@neetbee.com" style="--x:1574.500;--g:11"><svg class="nb-i " style="--w:23.5" aria-hidden="true"><use href="#nb-mail"/></svg><span class="nb-t " style="letter-spacing:-0.0222em;margin-right:0.0222em">support@neetbee.com</span></a>
 </div>
 <div class="nb-bar">
@@ -764,7 +764,7 @@ document.querySelectorAll('[data-course]').forEach(a=>a.addEventListener('click'
 </script>
 <script src="/js/native-speech.js?v=1"></script>
 <script>
-/* Voice Question & Answer: reads the sample questions (the same "bank" as MCQ Practice) with the device's own voice. */
+/* Voice Question & Answer: reads the sample questions with the configured online voice or device speech. */
 (()=>{
 const el=id=>document.getElementById(id),root=el('vq'),synth=window.speechSynthesis,PAGE=5,KEY='neetbee-voice-qa-v1';
 /* Spoken explanations, matched by question text */
@@ -788,11 +788,11 @@ const all=['Biology','Chemistry','Physics'].flatMap(s=>bank[s].map(q=>({s,q:q[0]
 const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
 const say=t=>t.replace(/m\/s²/g,' metres per second squared').replace(/10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,n,d)=>'10 to the power '+(n?'minus ':'')+[...d].map(c=>sup.indexOf(c)).join('')).replace(/mc²/g,'m c squared').replace(/×/g,' times ').replace(/^([A-Z])=([a-zA-Z])([a-zA-Z])(.*)$/,'$1 equals $2 $3$4').replace(/^Na$/,'N a');
 let sub='',year='',i=0,state='idle',parts=[],at=0,run=0,kind='q',round=1,showAll=false,live=null,voices=[];
-/* Online voice: phones whose browser cannot read aloud (some Android and in-app browsers) get MP3 audio from
-   NEET BEE (POST /api/public/speak, Azure AI Speech). srv = {available, voices} once /status has answered. */
-const native=!!(synth&&window.SpeechSynthesisUtterance),au=new Audio(),clips=new Map();let srv=null,forceSrv=false,guard=0;
+/* Online voice: public speech is generated server-side by the configured vendor (Aiawaaz or Azure).
+   The Aiawaaz API key remains on the server. srv = {available, vendor, voices} once /status has answered. */
+const native=!!(synth&&window.SpeechSynthesisUtterance),au=new Audio(),clips=new Map();let srv=null,serverVendor=null,forceSrv=false,guard=0;
 au.preload='auto';
-const srvReady=fetch('/api/public/speak/status').then(r=>r.ok?r.json():null).then(j=>{srv=j&&j.available&&j.voices&&j.voices.length?j:null;load()}).catch(()=>{});
+const srvReady=fetch('/api/public/speak/status').then(r=>r.ok?r.json():null).then(j=>{serverVendor=j&&j.vendor||null;srv=j&&j.available&&j.voices&&j.voices.length?j:null;load()}).catch(()=>{});
 const pick=()=>el('vqVoice').value||'';
 const online=()=>!!srv&&(forceSrv||!native||pick().startsWith('az:')||!voices.length);
 const srvVoice=()=>pick().startsWith('az:')?pick().slice(3):srv.voices[0].id;
@@ -844,7 +844,7 @@ function clipFor(text){const voice=srvVoice(),rate=+el('vqRate').value,key=voice
   .then(r=>{if(!r.ok){clips.delete(key);throw r.status}return r.blob()}).then(b=>URL.createObjectURL(b)));
  return clips.get(key)}
 function speakOnline(me){const text=parts[at];
- clipFor(text).then(url=>{if(me!==run)return;au.src=url;au.onended=()=>{if(me===run){at++;speak()}};
+ clipFor(text).then(url=>{if(me!==run)return;au.src=url;au.playbackRate=srv&&srv.vendor==='aiawaaz'?(+el('vqRate').value||1):1;au.onended=()=>{if(me===run){at++;speak()}};
    au.onerror=()=>{if(me!==run)return;hush();state='idle';draw();msg('The audio could not be played. Please check your internet connection and try again.')};
    const p=au.play();if(p&&p.catch)p.catch(()=>{if(me!==run)return;hush();state='pause';draw();msg('Tap Play to start the audio.')});
    if(at+1<parts.length)clipFor(parts[at+1]).catch(()=>{})})
@@ -876,13 +876,14 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 el('vqYear').insertAdjacentHTML('beforeend',years.map(y=>`<option value="${y}">NEET ${y}</option>`).join(''));
 el('vqYear').addEventListener('change',e=>{const y=e.target.value;el('vqYearNote').hidden=!y;el('vqYearNote').firstElementChild.textContent=`These sample questions are not sorted by year. For NEET ${y} questions, log in.`});
 /* voices: Indian English first */
-function load(){const s=el('vqVoice'),was=s.value||mem.voice;voices=native?synth.getVoices().filter(v=>/^en/i.test(v.lang)):[];const ind=v=>/en[-_]IN/i.test(v.lang);voices.sort((a,b)=>ind(b)-ind(a));
+function load(){const s=el('vqVoice'),was=mem.voice||(srv&&srv.vendor==='aiawaaz'?'':s.value);voices=native?synth.getVoices().filter(v=>/^en/i.test(v.lang)):[];const ind=v=>/en[-_]IN/i.test(v.lang);voices.sort((a,b)=>ind(b)-ind(a));
  s.innerHTML='';
  if(voices.length){const g=document.createElement('optgroup');g.label='Voices on this device';voices.forEach(v=>g.appendChild(new Option((ind(v)?'Indian English – ':'')+v.name,v.voiceURI)));s.appendChild(g)}
- if(srv){const g=document.createElement('optgroup');g.label='NEET BEE online voices (work on every phone)';srv.voices.forEach(v=>g.appendChild(new Option(v.name+' – Indian English','az:'+v.id)));s.appendChild(g)}
+ if(srv){const g=document.createElement('optgroup');g.label=srv.vendor==='aiawaaz'?'Aiawaaz voices (online)':'NEET BEE online voices (work on every phone)';srv.voices.forEach(v=>g.appendChild(new Option(v.name+' – Indian English','az:'+v.id)));s.appendChild(g)}
  if(!s.options.length)s.add(new Option(native?'Default device voice':'No voice available',''));
- if([...s.options].some(o=>o.value===was))s.value=was;else if(!voices.length&&srv)s.value='az:'+srv.voices[0].id;
- el('vqVoiceNote').textContent=online()?'Online voice: the audio comes from NEET BEE, so it works on every phone (needs internet).'
+ if([...s.options].some(o=>o.value===was))s.value=was;else if(srv&&(srv.vendor==='aiawaaz'||!voices.length))s.value='az:'+srv.voices[0].id;
+ el('vqVoiceNote').textContent=!srv&&serverVendor==='aiawaaz'?'Aiawaaz is not available. Check AUDIO_VENDOR and Aiawaaz:ApiKey in the hosted app settings.'
+  :online()?(srv&&srv.vendor==='aiawaaz'?'Online voice: Aiawaaz audio is used (needs internet).':'Online voice: the audio comes from NEET BEE, so it works on every phone (needs internet).')
   :voices.some(ind)?'Voices come from your phone or computer.'+(srv?' If you hear nothing, choose a NEET BEE online voice.':'')
   :'No Indian English voice was found on this device, so its default English voice is used.'+(srv?' Or choose a NEET BEE online voice.':'')}
 load();if(native&&synth.addEventListener)synth.addEventListener('voiceschanged',load);

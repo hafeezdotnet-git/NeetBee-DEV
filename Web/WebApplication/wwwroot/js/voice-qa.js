@@ -226,6 +226,7 @@
     const totalQuestions = Number(root.dataset.total) || 0;
 
     const useAiawaaz = root.dataset.aiawaaz === "true";
+    const aiawaazVendor = root.dataset.aiawaazVendor === "true";
     let useAzure = root.dataset.azure === "true" || useAiawaaz;
     let session = 0;          // bumped on every start/stop; stale callbacks compare against it
     let state = "idle";       // idle | playing | paused
@@ -440,6 +441,10 @@
 
     function describeBrowserVoice() {
         if (useAzure) return;
+        if (aiawaazVendor) {
+            showNote("Aiawaaz voices could not be loaded. Check AUDIO_VENDOR and Aiawaaz:ApiKey in the hosted app settings, then reload this page.");
+            return;
+        }
         if (!synth) {
             showNote("This browser cannot speak text. Try Microsoft Edge or Google Chrome.");
             return;
@@ -462,8 +467,7 @@
                 showNote("");   // the chosen Indian English voice is on this device
             }
         } else {
-            showNote(`This browser has no Indian English voice, so "${voice.name}" is used. ` +
-                "For Indian voices, open this page in Microsoft Edge, Safari or Chrome on Android.");
+            showNote(`No Indian English voice is installed in this browser, so "${voice.name}" is used.`);
         }
     }
 
