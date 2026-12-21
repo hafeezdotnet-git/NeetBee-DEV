@@ -659,6 +659,17 @@ body.neetbee-theme:not(.dark) .nb-nav a.active .nb-nav-desc { color: rgba(255, 2
 }
 @media (prefers-reduced-motion: reduce) { .nb-topbar.nb-search-open .nb-search { animation: none; } }
 
+/* Live menu suggestions under the signed-in header search. */
+.nb-search { overflow: visible; }
+.nb-search-suggestions { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 140; max-height: min(60vh, 420px); overflow-y: auto; padding: 6px; border: 1px solid var(--nb-border); border-radius: 14px; background: var(--nb-panel); color: var(--nb-text); box-shadow: 0 14px 34px rgba(7, 20, 48, .28); }
+.nb-search-suggestions[hidden] { display: none !important; }
+.nb-search-option { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.nb-search-option:hover, .nb-search-option[aria-selected="true"] { background: rgba(73, 135, 230, .16); }
+.nb-search-option span { font-weight: 750; }
+.nb-search-option small, .nb-search-empty { color: var(--nb-muted); font-size: 12px; }
+.nb-search-empty { padding: 12px; }
+.nb-search-input[aria-expanded="true"] { min-width: 0; }
+
 /* ---------- Hide / show the sidebar (arrow button on its border; wide screens only) ---------- */
 .nb-sidebar-toggle {
     position: fixed;

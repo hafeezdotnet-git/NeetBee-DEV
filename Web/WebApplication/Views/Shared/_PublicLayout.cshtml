@@ -19,7 +19,7 @@
     <partial name="_LoadingIndicator" />
 
     <script src="/js/pwa-install.js?v=1"></script>
-    <script src="/js/offers.js?v=2"></script>
+    <script src="/js/offers.js?v=3"></script>
     <script src="/js/no-copy.js?v=1"></script>
     <script src="/js/captcha.js?v=1"></script>
 
@@ -80,38 +80,6 @@
                 });
             }
 
-            // The search box is already in the header, just before the icon. The icon shows it and hides it.
-            var searchBtn = document.querySelector('.search-trigger');
-            var searchBox = document.getElementById('site-search');
-            if (searchBtn && searchBox) {
-                var setSearch = function (open) {
-                    searchBox.hidden = !open;
-                    searchBtn.setAttribute('aria-expanded', String(open));
-                    if (open) searchBox.focus();
-                };
-
-                searchBtn.addEventListener('click', function () {
-                    setSearch(searchBox.hidden);
-                });
-
-                searchBox.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter') {
-                        var q = searchBox.value.trim().toLowerCase();
-                        if (!q) return;
-                        // Each topic is a section of the single-page index.html.
-                        location.href = q.includes('audio') ? '/index.html#audio'
-                            : q.includes('voice') ? '/index.html#voice'
-                            : q.includes('paper') || q.includes('pyq') ? '/index.html#papers'
-                            : q.includes('mock') ? '/index.html#mock'
-                            : q.includes('plan') && !q.includes('price') ? '/index.html#planner'
-                            : q.includes('price') || q.includes('pricing') ? '/index.html#pricing'
-                            : q.includes('course') ? '/index.html#courses'
-                            : q.includes('about') ? '/index.html#about'
-                            : '/index.html#mcq';
-                    }
-                    if (e.key === 'Escape') setSearch(false);
-                });
-            }
         })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)

@@ -431,11 +431,11 @@ body.neetbee-theme.dark .vqa-ctl-stop { color: #f87171; border-color: #f87171; }
     .vqa-tag { flex: 1; min-width: 0; margin: 0; padding: 8px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 999px; font-size: 13px; font-weight: 700; }
     .vqa-card-meta .vqa-icon-btn { width: 36px; height: 40px; }
     .vqa-card-meta .vqa-icon-btn svg { width: 24px; height: 24px; }
-    .vqa-q { margin: 20px 2px 0; font-size: 19px; line-height: 1.42; }
+    .vqa-q { margin: 20px 2px 0; font-size: 17px; line-height: 1.42; }
     .vqa-toggle { padding: 0; font-weight: 800; }
     .vqa-card-body { padding: 20px 16px 18px; }
     .vqa-options { display: grid; gap: 8px; margin-bottom: 18px; }
-    .vqa-option { gap: 16px; min-height: 48px; padding: 7px 10px; border: 1px solid #e8e8f6; border-radius: 16px; background: #ffffff; box-shadow: 0 2px 4px rgba(20, 24, 58, .05); font-size: 16px; line-height: 1.35; }
+    .vqa-option { gap: 16px; min-height: 48px; padding: 7px 10px; border: 1px solid #e8e8f6; border-radius: 16px; background: #ffffff; box-shadow: 0 2px 4px rgba(20, 24, 58, .05); font-size: 15px; line-height: 1.35; }
     .vqa-letter { width: 34px; height: 34px; background: #efedff; font-size: 16px; font-weight: 700; }
     .vqa-option.is-correct { border: 2px solid #29db5b; background: #effff2; color: #14532d; font-weight: 600; }
     .vqa-option.is-correct .vqa-letter { width: 34px; height: 34px; background: #2bd957; color: #ffffff; }

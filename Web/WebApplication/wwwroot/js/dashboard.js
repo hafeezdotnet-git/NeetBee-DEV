@@ -51,24 +51,74 @@
         });
     }
 
-    // Search: Enter opens the most relevant Study page; Escape clears the box.
+    // Search the member-visible sidebar menu and navigate to the chosen result.
     var searchInput = document.getElementById("site-search");
-    var routes = [
-        { match: /audio|podcast|listen/i, url: "/Study/AudioLearning" },
-        { match: /previous|year|paper/i, url: "/Study/PreviousYearPapers" },
-        { match: /mock|test/i, url: "/Study/MockTests" },
-        { match: /price|plan|pricing|subscribe/i, url: "/Study/Pricing" },
-        { match: /course|topic|lesson|chapter/i, url: "/Study/Courses" }
-    ];
-    function runSearch() {
-        if (!searchInput) return;
-        var query = searchInput.value.trim();
-        if (!query) { searchInput.focus(); return; }
-        var target = "/Study/McqPractice";
-        for (var i = 0; i < routes.length; i++) {
-            if (routes[i].match.test(query)) { target = routes[i].url; break; }
+    var suggestions = document.getElementById("nb-search-suggestions");
+    var menuItems = Array.prototype.map.call(document.querySelectorAll("#nb-sidebar .nb-nav a"), function (link) {
+        var name = link.querySelector(".nb-nav-name");
+        var description = link.querySelector(".nb-nav-desc");
+        return { label: (name ? name.textContent : link.textContent).trim(), description: description ? description.textContent.trim() : "", href: link.href };
+    });
+    var activeSuggestion = -1;
+    function closeSuggestions() {
+        if (!suggestions || !searchInput) return;
+        suggestions.hidden = true;
+        searchInput.setAttribute("aria-expanded", "false");
+        searchInput.removeAttribute("aria-activedescendant");
+        activeSuggestion = -1;
+    }
+    function selectSuggestion(index) {
+        var option = suggestions && suggestions.querySelectorAll("[role=option]")[index];
+        if (option && option.dataset.href) window.location.assign(option.dataset.href);
+    }
+    function showSuggestions() {
+        if (!searchInput || !suggestions) return;
+        var query = searchInput.value.trim().toLocaleLowerCase();
+        suggestions.replaceChildren();
+        activeSuggestion = -1;
+        if (!query) { closeSuggestions(); return; }
+        var matches = menuItems.filter(function (item) {
+            return (item.label + " " + item.description).toLocaleLowerCase().includes(query);
+        }).slice(0, 8);
+        if (!matches.length) {
+            var empty = document.createElement("div");
+            empty.className = "nb-search-empty";
+            empty.textContent = "No matching menus";
+            suggestions.appendChild(empty);
+        } else {
+            matches.forEach(function (item, index) {
+                var option = document.createElement("button");
+                option.type = "button";
+                option.id = "nb-search-option-" + index;
+                option.className = "nb-search-option";
+                option.setAttribute("role", "option");
+                option.setAttribute("aria-selected", "false");
+                option.dataset.href = item.href;
+                var label = document.createElement("span");
+                label.textContent = item.label;
+                option.appendChild(label);
+                if (item.description) {
+                    var detail = document.createElement("small");
+                    detail.textContent = item.description;
+                    option.appendChild(detail);
+                }
+                option.addEventListener("mousedown", function (event) { event.preventDefault(); });
+                option.addEventListener("click", function () { selectSuggestion(index); });
+                suggestions.appendChild(option);
+            });
         }
-        window.location.href = target;
+        suggestions.hidden = false;
+        searchInput.setAttribute("aria-expanded", "true");
+    }
+    function highlightSuggestion(index) {
+        if (!suggestions) return;
+        var options = suggestions.querySelectorAll("[role=option]");
+        if (!options.length) return;
+        activeSuggestion = (index + options.length) % options.length;
+        Array.prototype.forEach.call(options, function (option, i) {
+            option.setAttribute("aria-selected", i === activeSuggestion ? "true" : "false");
+        });
+        searchInput.setAttribute("aria-activedescendant", options[activeSuggestion].id);
     }
     var searchToggle = document.querySelector("[data-nb-search-toggle]");
     var searchPanel = document.getElementById("nb-header-search");
@@ -77,6 +127,7 @@
     function setSearch(open) {
         if (!searchToggle || !searchPanel || !searchTopbar) return;
         searchPanel.hidden = !open;
+        if (!open) closeSuggestions();
         searchTopbar.classList.toggle("nb-search-open", open);
         searchToggle.setAttribute("aria-expanded", open ? "true" : "false");
         searchToggle.setAttribute("aria-label", open ? "Close search" : "Open search");
@@ -86,11 +137,23 @@
         event.stopPropagation();
         setSearch(searchPanel ? searchPanel.hidden : false);
     });
+    if (searchInput) {
+        searchInput.addEventListener("input", showSuggestions);
+        searchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") { closeSuggestions(); setSearch(false); searchToggle && searchToggle.focus(); }
+            else if (event.key === "ArrowDown") { event.preventDefault(); if (suggestions.hidden) showSuggestions(); highlightSuggestion(activeSuggestion + 1); }
+            else if (event.key === "ArrowUp") { event.preventDefault(); highlightSuggestion(activeSuggestion < 0 ? 0 : activeSuggestion - 1); }
+            else if (event.key === "Enter") {
+                event.preventDefault();
+                if (activeSuggestion >= 0) selectSuggestion(activeSuggestion);
+                else if (suggestions && suggestions.querySelector("[role=option]")) selectSuggestion(0);
+            }
+        });
+    }
     var searchSubmit = document.querySelector("[data-nb-search-submit]");
-    if (searchSubmit) searchSubmit.addEventListener("click", runSearch);
-    if (searchInput) searchInput.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") { setSearch(false); searchToggle && searchToggle.focus(); }
-        else if (event.key === "Enter") { event.preventDefault(); runSearch(); }
+    if (searchSubmit) searchSubmit.addEventListener("click", function () {
+        if (suggestions && suggestions.querySelector("[role=option]")) selectSuggestion(activeSuggestion >= 0 ? activeSuggestion : 0);
+        else if (searchInput) searchInput.focus();
     });
     document.addEventListener("click", function (event) {
         if (searchWrap && !searchWrap.contains(event.target)) setSearch(false);

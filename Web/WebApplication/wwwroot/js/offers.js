@@ -74,7 +74,8 @@
             // allow-same-origin only lets this script measure the content; without allow-scripts nothing inside can run.
             frame.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
             frame.srcdoc = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
-                "<style>html,body{margin:0;font-family:Arial,sans-serif;overflow-wrap:anywhere}img{max-width:100%}</style>" + o.html;
+                "<style>html,body{margin:0;font-family:Arial,sans-serif;overflow-wrap:anywhere}img{max-width:100%}</style>" + o.html +
+                '<style>html,body{background:transparent!important}body{width:100%;max-width:100%;box-sizing:border-box}</style>';
             item.fit = function () {
                 var w = Math.min(o.width, maxWidth()), h = o.height, doc = frame.contentDocument;
                 item.style.width = w + "px";
@@ -219,7 +220,7 @@
         box.setAttribute("role", "dialog");
         box.setAttribute("aria-modal", "true");
         box.setAttribute("aria-label", "Offer: " + o.title);
-        var item = build(o, function () { return innerWidth - 44; }, function () { return innerHeight - 70; }, function () { });
+        var item = build(o, function () { return Math.min(800, innerWidth - 44); }, function () { return innerHeight - 70; }, function () { });
         var x = closeButton(close);
         item.insertBefore(x, item.firstChild);
         box.appendChild(item);
@@ -253,7 +254,7 @@
         return new Promise(function (done) {
             var link = el("link");
             link.rel = "stylesheet";
-            link.href = "/css/neetbee-offers.css?v=2";
+            link.href = "/css/neetbee-offers.css?v=3";
             link.onload = link.onerror = done;
             document.head.appendChild(link);
         });

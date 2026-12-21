@@ -466,6 +466,62 @@ body.dark .loading-spinner { border-color: #2b416a; border-top-color: #5aa2ff; }
 body.dark .loading-text { color: #7fb6ff; }
 body.dark .loading-subtext { color: #b9c9e6; }
 
+/* Login / signup utility icons follow the public header reference. */
+.topbar .public-auth-tools { gap: 14px; }
+.public-header-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid #345d91;
+  border-radius: 50%;
+  background: rgba(8, 28, 70, .55);
+  color: #fff;
+  text-decoration: none;
+}
+.public-header-icon > svg { display: block; width: 25px; height: 25px; }
+.public-header-icon:hover { border-color: #7ca9df; background: rgba(34, 74, 134, .5); }
+.public-header-icon:focus-visible, .public-auth-links:focus-visible { outline: 3px solid #25d5f2; outline-offset: 3px; }
+.public-header-icon.theme-toggle { border-color: #56679b; background: rgba(42, 35, 89, .5); }
+.public-header-icon.theme-toggle .theme-icon { width: 25px; height: 25px; }
+.public-auth-links {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #13d6ee, #13c3e7);
+  color: #07355b;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.public-auth-links { color: #07355b; text-decoration: none; }
+.public-auth-links:hover { filter: brightness(1.06); }
+@media (max-width: 1250px) {
+  .topbar .public-auth-tools { gap: 8px; }
+  .public-header-icon { flex-basis: 46px; width: 46px; height: 46px; }
+  .public-auth-links { min-height: 48px; padding-inline: 14px; font-size: 14px; }
+}
+@media (max-width: 1000px) {
+  .topbar .public-auth-tools { gap: 8px; }
+  .public-header-icon { flex-basis: 40px; width: 40px; height: 40px; }
+  .public-header-icon > svg, .public-header-icon.theme-toggle .theme-icon { width: 20px; height: 20px; }
+}
+@media (max-width: 640px) {
+  .topbar .public-auth-tools { gap: 4px; }
+  .public-header-icon { flex-basis: 34px; width: 34px; height: 34px; }
+  .public-header-icon > svg, .public-header-icon.theme-toggle .theme-icon { width: 18px; height: 18px; }
+}
+
+/* Keep login and registration layouts about ten percent more compact. */
+.auth-layout, .register-layout { zoom: .9; }
+
 /* The global reduced-motion rule above stops the animations; keep the dots readable and the ring visible. */
 @media (prefers-reduced-motion: reduce) {
   .loading-dots span { opacity: 1; }
